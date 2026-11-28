@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../device.dart';
 import '../theme.dart';
 
 /// Фон: тёмно-синий градиент и медленно плывущие мятные и синие пятна.
@@ -217,11 +218,17 @@ class _FocusRingState extends State<FocusRing> {
 
   @override
   Widget build(BuildContext context) {
-    final show = _focused &&
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    // На телевизоре касаний нет, и Flutter там может так и не переключиться
+    // в режим клавиатуры: рамку показываем всегда, когда кнопка выбрана.
+    final show =
+        _focused &&
+        (Device.isTv ||
+            FocusManager.instance.highlightMode ==
+                FocusHighlightMode.traditional);
     final shape = widget.circle ? BoxShape.circle : BoxShape.rectangle;
-    final radius =
-        widget.circle ? null : BorderRadius.circular(widget.radius + 3);
+    final radius = widget.circle
+        ? null
+        : BorderRadius.circular(widget.radius + 3);
     return AnimatedScale(
       scale: show ? 1.06 : 1,
       duration: const Duration(milliseconds: 120),

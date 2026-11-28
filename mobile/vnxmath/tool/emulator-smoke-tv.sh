@@ -116,6 +116,13 @@ shot typed
 key 20 20 20
 key 22 22
 shot check-focused
+# Рамка фокуса переехала с «1» на «Проверить» — снимки обязаны отличаться.
+if cmp -s "$OUT/tv-03-typed.png" "$OUT/tv-04-check-focused.png"; then
+  echo "::error::После стрелок экран не изменился: рамки фокуса не видно."
+  fail=1
+else
+  summary "- рамка фокуса видна и ходит за стрелками"
+fi
 key 23
 if wait_for 'Верно!|Correct!'; then
   summary "- первый уровень пройден одним пультом"

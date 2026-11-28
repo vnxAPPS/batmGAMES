@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vnxmath/device.dart';
 import 'package:vnxmath/main.dart';
 import 'package:vnxmath/progress.dart';
 import 'package:vnxmath/progress_scope.dart';
@@ -23,12 +24,18 @@ void _still(WidgetTester tester) {
 
 /// Телевизор 1080p: 1920×1080 пикселей при плотности 2 — это 960×540.
 void _tv(WidgetTester tester, {bool overscan = false}) {
+  Device.isTv = true;
+  addTearDown(() => Device.isTv = false);
   tester.view.physicalSize = const Size(1920, 1080);
   tester.view.devicePixelRatio = 2;
   if (overscan) {
     // Те же 5% от краёв, что добавляет приложение на телевизоре.
-    tester.view.padding =
-        const FakeViewPadding(left: 96, right: 96, top: 54, bottom: 54);
+    tester.view.padding = const FakeViewPadding(
+      left: 96,
+      right: 96,
+      top: 54,
+      bottom: 54,
+    );
   }
   addTearDown(tester.view.reset);
 }
@@ -52,11 +59,16 @@ bool _focused(WidgetTester tester, Finder f) {
 }
 
 const _digits = [
-  LogicalKeyboardKey.digit0, LogicalKeyboardKey.digit1,
-  LogicalKeyboardKey.digit2, LogicalKeyboardKey.digit3,
-  LogicalKeyboardKey.digit4, LogicalKeyboardKey.digit5,
-  LogicalKeyboardKey.digit6, LogicalKeyboardKey.digit7,
-  LogicalKeyboardKey.digit8, LogicalKeyboardKey.digit9,
+  LogicalKeyboardKey.digit0,
+  LogicalKeyboardKey.digit1,
+  LogicalKeyboardKey.digit2,
+  LogicalKeyboardKey.digit3,
+  LogicalKeyboardKey.digit4,
+  LogicalKeyboardKey.digit5,
+  LogicalKeyboardKey.digit6,
+  LogicalKeyboardKey.digit7,
+  LogicalKeyboardKey.digit8,
+  LogicalKeyboardKey.digit9,
 ];
 
 Future<void> _typeKeys(WidgetTester tester, String number) async {
@@ -66,18 +78,28 @@ Future<void> _typeKeys(WidgetTester tester, String number) async {
   }
 }
 
+/// Сколько мятных рамок фокуса сейчас видно.
+int _rings(WidgetTester tester) =>
+    tester.widgetList<Container>(find.byType(Container)).where((c) {
+      final d = c.foregroundDecoration;
+      return d is BoxDecoration &&
+          d.border is Border &&
+          (d.border! as Border).top.color == Palette.mintLight;
+    }).length;
+
 Widget _screen(Progress progress, int level) => ProgressScope(
-      progress: progress,
-      child: MaterialApp(
-        theme: buildTheme(),
-        shortcuts: VnxMathApp.shortcuts,
-        home: PuzzleScreen(key: ValueKey(level), level: level),
-      ),
-    );
+  progress: progress,
+  child: MaterialApp(
+    theme: buildTheme(),
+    shortcuts: VnxMathApp.shortcuts,
+    home: PuzzleScreen(key: ValueKey(level), level: level),
+  ),
+);
 
 void main() {
-  testWidgets('телевизор: от «Играть» до второго уровня одним пультом',
-      (tester) async {
+  testWidgets('телевизор: от «Играть» до второго уровня одним пультом', (
+    tester,
+  ) async {
     _still(tester);
     _tv(tester, overscan: true);
     final progress = await _progress();
@@ -90,6 +112,8 @@ void main() {
     await _press(tester, LogicalKeyboardKey.select);
     expect(find.text('Level 1'), findsOneWidget);
     expect(_focused(tester, find.byKey(const Key('key-1'))), isTrue);
+    // Рамка видна сразу, ещё до первой стрелки: на телевизоре касаний нет.
+    expect(_rings(tester), 1);
 
     // Цифры пульта вводят ответ сразу.
     await _typeKeys(tester, '10');
@@ -125,11 +149,14 @@ void main() {
     expect(find.text('12'), findsNothing);
   });
 
-  testWidgets('телевизор: список уровней открывается на текущем уровне',
-      (tester) async {
+  testWidgets('телевизор: список уровней открывается на текущем уровне', (
+    tester,
+  ) async {
     _still(tester);
     _tv(tester, overscan: true);
-    final progress = await _progress({'solved': ['0', '1', '2']});
+    final progress = await _progress({
+      'solved': ['0', '1', '2'],
+    });
     await tester.pumpWidget(VnxMathApp(progress: progress, tv: true));
     await tester.pumpAndSettle();
     await _press(tester, LogicalKeyboardKey.arrowDown);
@@ -141,14 +168,18 @@ void main() {
     expect(ctx, isNotNull);
     expect(
       find.descendant(
-          of: find.byElementPredicate((e) => e == ctx), matching: find.text('4')),
+        of: find.byElementPredicate((e) => e == ctx),
+        matching: find.text('4'),
+      ),
       findsOneWidget,
     );
   });
 
   // Каждый уровень на телевизоре: и задача, и карточка «Верно!» помещаются в
   // горизонтальный экран с отступами от краёв.
-  testWidgets('телевизор: все уровни и их объяснения помещаются', (tester) async {
+  testWidgets('телевизор: все уровни и их объяснения помещаются', (
+    tester,
+  ) async {
     _still(tester);
     _tv(tester, overscan: true);
     final progress = await _progress();
@@ -156,35 +187,49 @@ void main() {
       await tester.pumpWidget(_screen(progress, i));
       await tester.pump();
       expect(tester.takeException(), isNull, reason: 'уровень ${i + 1}');
-      expect(find.text(levels[i].task.en), findsOneWidget,
-          reason: 'уровень ${i + 1}: задание');
+      expect(
+        find.text(levels[i].task.en),
+        findsOneWidget,
+        reason: 'уровень ${i + 1}: задание',
+      );
       await _typeKeys(tester, '${levels[i].answer}');
       await tester.tap(find.byKey(const Key('check')));
       await tester.pump(const Duration(seconds: 1));
-      expect(tester.takeException(), isNull, reason: 'уровень ${i + 1}, «Верно!»');
-      expect(find.text(levels[i].explanation.en), findsOneWidget,
-          reason: 'уровень ${i + 1}: объяснение');
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'уровень ${i + 1}, «Верно!»',
+      );
+      expect(
+        find.text(levels[i].explanation.en),
+        findsOneWidget,
+        reason: 'уровень ${i + 1}: объяснение',
+      );
     }
   });
 
   for (final size in const [Size(320, 640), Size(430, 932)]) {
     testWidgets(
-        'телефон ${size.width}×${size.height}: карточка «Верно!» помещается '
-        'и у фигур показывает решение', (tester) async {
-      _still(tester);
-      tester.view.physicalSize = size * 3;
-      tester.view.devicePixelRatio = 3;
-      addTearDown(tester.view.reset);
-      final progress = await _progress();
-      final shapes = levels.indexWhere((p) => p is ShapesPuzzle && p.answer == 12);
-      expect(shapes, isNonNegative);
-      await tester.pumpWidget(_screen(progress, shapes));
-      await tester.pump();
-      await _typeKeys(tester, '12');
-      await tester.tap(find.byKey(const Key('check')));
-      await tester.pump(const Duration(seconds: 1));
-      expect(tester.takeException(), isNull);
-      expect(find.text('Solution: ■ = 4, ▲ = 3'), findsOneWidget);
-    });
+      'телефон ${size.width}×${size.height}: карточка «Верно!» помещается '
+      'и у фигур показывает решение',
+      (tester) async {
+        _still(tester);
+        tester.view.physicalSize = size * 3;
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        final progress = await _progress();
+        final shapes = levels.indexWhere(
+          (p) => p is ShapesPuzzle && p.answer == 12,
+        );
+        expect(shapes, isNonNegative);
+        await tester.pumpWidget(_screen(progress, shapes));
+        await tester.pump();
+        await _typeKeys(tester, '12');
+        await tester.tap(find.byKey(const Key('check')));
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+        expect(find.text('Solution: ■ = 4, ▲ = 3'), findsOneWidget);
+      },
+    );
   }
 }
