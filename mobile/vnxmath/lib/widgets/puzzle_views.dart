@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../l10n.dart';
 import '../puzzles/model.dart';
 import '../theme.dart';
 
@@ -133,7 +132,6 @@ class _PyramidView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = L10n.of(context);
     return LayoutBuilder(builder: (context, c) {
       const gap = 6.0;
       final size =
@@ -155,8 +153,6 @@ class _PyramidView extends StatelessWidget {
                 ],
               ),
             ),
-          const SizedBox(height: 8),
-          Text(l.pyramidTip, style: font(13, 600, color: Palette.textDim)),
         ],
       );
     });

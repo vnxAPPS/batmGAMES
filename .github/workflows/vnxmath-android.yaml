@@ -234,3 +234,45 @@ jobs:
           name: screens-${{ needs.build.outputs.artifact }}
           path: smoke/
           retention-days: 30
+
+  smoke-tv:
+    name: Android TV и пульт
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: dist-math
+
+      - name: Включить KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Flutter собирает только 64-битный x86, а образ Android TV с x86_64
+      # у Google есть только для API 36.
+      - name: Телевизор 1080p, прохождение уровня пультом, скриншоты
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: android-tv
+          profile: tv_1080p
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash mobile/vnxmath/tool/emulator-smoke-tv.sh dist-math/vnxMATH.apk
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: screens-tv-${{ needs.build.outputs.artifact }}
+          path: smoke-tv/
+          retention-days: 30

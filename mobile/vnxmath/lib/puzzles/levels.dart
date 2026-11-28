@@ -20,8 +20,8 @@ final List<Puzzle> levels = [
   const SequencePuzzle([1, 2, 4, 8, null], MulRule(2), 16),
   PyramidPuzzle([2, 3, 4, 1], {(0, 0), (0, 1), (0, 2), (0, 3)}, (3, 0)),
   ShapesPuzzle(['S+S+S=12', 'S+T=7', 'T*S=?'], {sq: 4, tri: 3}, 12,
-      const Tr('Три одинаковых квадрата дают 12 — значит, один квадрат…',
-          'Three equal squares make 12, so one square is…')),
+      const Tr('Три одинаковых квадрата дают 12. Сколько тогда один квадрат?',
+          'Three equal squares make 12. So what is one square worth?')),
   const SequencePuzzle([20, 17, 14, 11, null], AddRule(-3), 8),
 
   // 11–20.

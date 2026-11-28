@@ -19,6 +19,15 @@ void main() {
     for (final (i, p) in levels.indexed) {
       expect(p.hint.ru.trim(), isNotEmpty, reason: 'уровень ${i + 1}');
       expect(p.hint.en.trim(), isNotEmpty, reason: 'уровень ${i + 1}');
+      // Задание и объяснение тоже есть, и ни один текст не обрывается на
+      // многоточии: тестировщики принимали его за не влезший текст.
+      for (final t in [p.task, p.hint, p.explanation, p.solution]) {
+        for (final text in [t.ru, t.en]) {
+          expect(text.trim(), isNotEmpty, reason: 'уровень ${i + 1}');
+          expect(text.trimRight().endsWith('…') || text.trimRight().endsWith('...'),
+              isFalse, reason: 'уровень ${i + 1}: «$text»');
+        }
+      }
       expect(p.solution.ru, contains('${p.answer}'), reason: 'уровень ${i + 1}');
     }
   });

@@ -32,8 +32,15 @@ sealed class Puzzle {
 
   int get answer;
 
+  /// Что нужно сделать — одинаково понятно для каждого типа задач. Это
+  /// условие, а не подсказка: правило конкретной задачи оно не раскрывает.
+  Tr get task;
+
   /// Подсказка: как устроено правило, без готового ответа.
   Tr get hint;
+
+  /// Объяснение после верного ответа: законченная фраза, без обрыва на «…».
+  Tr get explanation => hint;
 
   /// Разбор: правило и ответ целиком.
   Tr get solution => Tr(
@@ -98,8 +105,8 @@ class GrowingAddRule extends SeqRule {
   @override
   Tr get hint {
     final steps = [for (var i = 0; i < 3; i++) _signed(first + inc * i)];
-    return Tr('Шаг растёт: ${steps.join(', ')}…',
-        'The step grows: ${steps.join(', ')}…');
+    return Tr('Шаг каждый раз растёт: ${steps.join(', ')} и так далее',
+        'The step grows each time: ${steps.join(', ')} and so on');
   }
 }
 
@@ -127,8 +134,9 @@ class SquareRule extends SeqRule {
   int next(List<int> prev) => (prev.length + 1) * (prev.length + 1);
 
   @override
-  Tr get hint => const Tr('Это числа, умноженные сами на себя: 1×1, 2×2, 3×3…',
-      'These are numbers multiplied by themselves: 1×1, 2×2, 3×3…');
+  Tr get hint => const Tr(
+      'Это числа, умноженные сами на себя: 1×1, 2×2, 3×3 и так далее',
+      'These are numbers multiplied by themselves: 1×1, 2×2, 3×3 and so on');
 }
 
 class CubeRule extends SeqRule {
@@ -144,8 +152,8 @@ class CubeRule extends SeqRule {
   }
 
   @override
-  Tr get hint => const Tr('Это кубы чисел: 1×1×1, 2×2×2, 3×3×3…',
-      'These are cubes: 1×1×1, 2×2×2, 3×3×3…');
+  Tr get hint => const Tr('Это кубы чисел: 1×1×1, 2×2×2, 3×3×3 и так далее',
+      'These are cubes: 1×1×1, 2×2×2, 3×3×3 and so on');
 }
 
 class PrimeRule extends SeqRule {
@@ -236,6 +244,11 @@ class SequencePuzzle extends Puzzle {
   final int answer;
 
   @override
+  Tr get task => const Tr(
+      'Числа в ряду идут по одному правилу. Какое число вместо «?»?',
+      'The numbers in the row follow one rule. Which number replaces the “?”');
+
+  @override
   Tr get hint => rule.hint;
 }
 
@@ -305,6 +318,13 @@ class TrianglePuzzle extends Puzzle {
   final int answer;
 
   @override
+  Tr get task => const Tr(
+      'Число в центре каждого треугольника получается из трёх чисел по углам — '
+          'везде по одному правилу. Какое число вместо «?»?',
+      'The number in the middle of each triangle comes from its three corner '
+          'numbers by the same rule. Which number replaces the “?”');
+
+  @override
   Tr get hint => rule.hint;
 }
 
@@ -359,6 +379,19 @@ class GridPuzzle extends Puzzle {
   final bool byColumns;
   @override
   final int answer;
+
+  @override
+  Tr get task => byColumns
+      ? const Tr(
+          'В каждом столбце нижнее число получается из двух верхних по одному '
+              'правилу. Какое число вместо «?»?',
+          'In every column, the bottom number comes from the two above it by '
+              'the same rule. Which number replaces the “?”')
+      : const Tr(
+          'В каждой строке третье число получается из двух первых по одному '
+              'правилу. Какое число вместо «?»?',
+          'In every row, the third number comes from the first two by the same '
+              'rule. Which number replaces the “?”');
 
   @override
   Tr get hint => byColumns
@@ -490,16 +523,27 @@ class ShapesPuzzle extends Puzzle {
   final Tr _hint;
 
   @override
-  Tr get hint => _hint;
+  Tr get task => const Tr(
+      'Каждая фигура означает число: одинаковые фигуры — одинаковые числа. '
+          'Узнай их и реши последнюю строку.',
+      'Each shape stands for a number: the same shape, the same number. '
+          'Work them out and solve the last line.');
 
   @override
-  Tr get solution {
-    const ru = {
+  Tr get hint => _hint;
+
+  String get _values {
+    const symbols = {
       Shape.triangle: '▲', Shape.circle: '●', Shape.square: '■', Shape.star: '★',
     };
-    final v = values.entries.map((e) => '${ru[e.key]} = ${e.value}').join(', ');
-    return Tr('$v. Ответ: $answer', '$v. Answer: $answer');
+    return values.entries.map((e) => '${symbols[e.key]} = ${e.value}').join(', ');
   }
+
+  @override
+  Tr get explanation => Tr('Решение: $_values', 'Solution: $_values');
+
+  @override
+  Tr get solution => Tr('$_values. Ответ: $answer', '$_values. Answer: $answer');
 }
 
 // --- Пирамида сумм ---------------------------------------------------------
@@ -535,6 +579,14 @@ class PyramidPuzzle extends Puzzle {
   int get answer => full[question.$1][question.$2];
 
   @override
-  Tr get hint => const Tr('Каждый блок равен сумме двух блоков под ним',
-      'Each block is the sum of the two blocks below it');
+  Tr get task => const Tr(
+      'Каждый блок равен сумме двух блоков прямо под ним. Какое число вместо «?»?',
+      'Each block is the sum of the two blocks right below it. '
+          'Which number replaces the “?”');
+
+  @override
+  Tr get hint => const Tr(
+      'Сложи два соседних блока — получится блок над ними. Иди снизу вверх',
+      'Add two neighbouring blocks to get the block above them. '
+          'Work from the bottom up');
 }
