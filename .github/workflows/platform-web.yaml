@@ -1,0 +1,72 @@
+# batmGAMES — сайт игр (docs/, GitHub Pages).
+#
+# Проверки: каталог games.json, файлы каждой игры, локальные ссылки,
+# SDK batm.js (юнит-тесты), затем браузерный прогон всех игр на экране
+# телефона — в обычном браузере и внутри Telegram (сценарный
+# Telegram.WebApp). Скриншоты — в артефакте platform-screens.
+name: platform-web
+
+on:
+  push:
+    paths:
+      - docs/**
+      - tests/**
+      - .github/workflows/platform-web.yaml
+  pull_request:
+    paths:
+      - docs/**
+      - tests/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-web-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+  PLAYWRIGHT_VERSION: 1.57.0
+
+jobs:
+  checks:
+    name: Каталог, ссылки, SDK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Unit tests (node --test)
+        run: node --test --test-reporter=spec tests/platform/*.test.mjs
+      - name: JSON is well-formed
+        run: |
+          for f in docs/games.json docs/games.schema.json docs/vnxmath/play/manifest.json; do
+            [ -f "$f" ] || continue
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "ok $f"
+          done
+
+  smoke:
+    name: Все игры в браузере
+    needs: [checks]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@${PLAYWRIGHT_VERSION}
+          npx playwright install --with-deps chromium
+      - name: Smoke (phone viewport, browser + Telegram)
+        run: node --test --test-reporter=spec tests/e2e/smoke.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: platform-screens
+          path: tests/e2e/out/
+          retention-days: 14

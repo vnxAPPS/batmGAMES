@@ -320,6 +320,33 @@ describe('pages and apps', () => {
     });
   }
 
+  test('vnxmath: cloud progress reaches the game and the record', async (t) => {
+    if (!existsSync(join(DOCS, 'vnxmath/play/index.html'))) { t.skip('not built'); return; }
+    const context = await browser.newContext({ ...PHONE, locale: 'ru-RU' });
+    await context.route('https://telegram.org/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+    await context.addInitScript(telegramScript);
+    // Progress saved on another device: levels 1-3 solved, 2 with a hint.
+    await context.addInitScript(() => {
+      window.__tg.cloud.progress = JSON.stringify({ v: { solved: [0, 1, 2], hinted: [1] }, t: 1 });
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${origin}${BASE_PATH}vnxmath/play/`);
+    await page.waitForFunction(() => window.batm?.records.get('vnxmath')?.score === 3, null, { timeout: 30000 });
+    const local = await page.evaluate(() => JSON.parse(localStorage.getItem('flutter.solved')));
+    assert.deepEqual([...local].sort(), ['0', '1', '2']);
+    await page.waitForSelector('#splash', { state: 'detached', timeout: 30000 });
+    await page.waitForTimeout(1500);
+    await shot(page, 'app-vnxmath-synced');
+    // Back on the home screen leaves for the catalogue.
+    await page.evaluate(() => window.__tg.backHandlers.forEach((h) => h()));
+    await page.waitForURL(`**${BASE_PATH}`, { timeout: 10000 });
+    await page.waitForSelector('#grid-live .card');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
   test('territory: a win is recorded', async () => {
     const { page, context, errors } = await openPage('territory/', { telegram: true });
     await page.evaluate(() => document.getElementById('ov-btn').click());

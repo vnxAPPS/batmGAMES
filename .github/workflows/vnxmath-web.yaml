@@ -1,0 +1,83 @@
+# vnxMATH для batmGAMES — веб-сборка Flutter (mobile/vnxmath → docs/vnxmath/play).
+#
+# Тесты → сборка с базой /batmGAMES/vnxmath/play/ → публикация в docs/
+# (tool/publish_web.sh: одна сборка CanvasKit, без CDN Google) →
+# браузерный прогон всего сайта с новой сборкой (в том числе синхронизация
+# прогресса с облаком Telegram) → коммит сборки обратно в ветку.
+#
+# В main сборка попадает только через PR: сюда CI не пишет.
+name: vnxmath-web
+
+on:
+  push:
+    paths:
+      - mobile/vnxmath/lib/**
+      - mobile/vnxmath/web/**
+      - mobile/vnxmath/assets/**
+      - mobile/vnxmath/pubspec.*
+      - mobile/vnxmath/tool/publish_web.sh
+      - .github/workflows/vnxmath-web.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vnxmath-web-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.47.6
+  PLAYWRIGHT_VERSION: 1.57.0
+
+jobs:
+  web:
+    name: Сборка, публикация, прогон
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Tests
+        working-directory: mobile/vnxmath
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+      - name: Build and publish to docs/vnxmath/play
+        working-directory: mobile/vnxmath
+        run: tool/publish_web.sh
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Site tests with the new build
+        run: |
+          npm install --no-save --no-package-lock playwright@${PLAYWRIGHT_VERSION}
+          npx playwright install --with-deps chromium
+          node --test --test-reporter=spec tests/platform/*.test.mjs
+          node --test --test-reporter=spec tests/e2e/smoke.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vnxmath-web
+          path: |
+            docs/vnxmath/play/
+            tests/e2e/out/
+          retention-days: 14
+
+      - name: Commit the build to this branch
+        if: github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop'
+        run: |
+          git add -A docs/vnxmath/play
+          if git diff --cached --quiet; then
+            echo "docs/vnxmath/play is up to date"
+            exit 0
+          fi
+          git -c user.name=vnx-ci -c user.email=ci@vnxapps.dev \
+            commit -m "vnxMATH web: publish build of ${GITHUB_SHA::7}"
+          git push
