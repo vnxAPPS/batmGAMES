@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'device.dart';
+import 'host/host.dart';
 import 'progress.dart';
 import 'progress_scope.dart';
 import 'puzzles/levels.dart';
@@ -29,7 +30,10 @@ Future<void> main() async {
     ),
   );
   final prefs = await SharedPreferences.getInstance();
-  runApp(VnxMathApp(progress: Progress(prefs, levels.length), tv: Device.isTv));
+  final progress = Progress(prefs, levels.length);
+  // В batmGAMES подтягиваем прогресс из облака Telegram; в приложении — ничего.
+  await Host.instance.attach(progress);
+  runApp(VnxMathApp(progress: progress, tv: Device.isTv));
 }
 
 class VnxMathApp extends StatelessWidget {
@@ -60,6 +64,7 @@ class VnxMathApp extends StatelessWidget {
         supportedLocales: const [Locale('en'), Locale('ru')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         shortcuts: shortcuts,
+        navigatorObservers: [Host.instance.navigatorObserver],
         // Телевизор может обрезать края кадра: Google советует держать
         // кнопки и текст в 5% от краёв. Фон при этом идёт до самого края —
         // отступ добавляется к безопасной зоне, которую учитывают экраны.

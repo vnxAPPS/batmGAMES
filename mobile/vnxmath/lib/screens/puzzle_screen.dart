@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../host/host.dart';
 import '../l10n.dart';
 import '../progress_scope.dart';
 import '../puzzles/levels.dart';
@@ -89,7 +90,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
 
   void _press(String key) {
     if (_solved) return;
-    HapticFeedback.selectionClick();
+    Host.instance.haptic(Haptic.selection);
     setState(() {
       _message = null;
       if (key == '⌫') {
@@ -106,7 +107,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
     final progress = ProgressScope.of(context);
     final l = L10n.of(context);
     if (int.tryParse(_input) == puzzle.answer) {
-      HapticFeedback.mediumImpact();
+      Host.instance.haptic(Haptic.correct);
       setState(() => _solved = true);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _nextFocus.requestFocus();
@@ -115,7 +116,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
       if (_hint || _answer) await progress.markHinted(widget.level);
       await progress.markSolved(widget.level);
     } else {
-      HapticFeedback.heavyImpact();
+      Host.instance.haptic(Haptic.wrong);
       _shake.forward(from: 0);
       setState(() {
         _wrong++;

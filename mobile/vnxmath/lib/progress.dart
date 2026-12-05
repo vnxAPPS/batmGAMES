@@ -53,6 +53,28 @@ class Progress extends ChangeNotifier {
     }
   }
 
+  /// Решённые уровни, по порядку.
+  List<int> get solvedLevels => _solved.toList()..sort();
+
+  /// Уровни с подсказкой, по порядку.
+  List<int> get hintedLevels => _hinted.toList()..sort();
+
+  /// Добавляет прогресс с другого устройства (облако Telegram в batmGAMES).
+  /// Прогресс только растёт, поэтому объединение множеств ничего не теряет.
+  /// Номера вне игры отбрасываются. Возвращает true, если что-то добавилось.
+  Future<bool> merge(Iterable<int> solved, Iterable<int> hinted) async {
+    bool valid(int i) => i >= 0 && i < total;
+    final addSolved = solved.where(valid).where((i) => !_solved.contains(i)).toList();
+    final addHinted = hinted.where(valid).where((i) => !_hinted.contains(i)).toList();
+    if (addSolved.isEmpty && addHinted.isEmpty) return false;
+    _solved.addAll(addSolved);
+    _hinted.addAll(addHinted);
+    notifyListeners();
+    await _prefs.setStringList(_solvedKey, [for (final i in _solved) '$i']);
+    await _prefs.setStringList(_hintedKey, [for (final i in _hinted) '$i']);
+    return true;
+  }
+
   Future<void> reset() async {
     _solved.clear();
     _hinted.clear();
