@@ -6,6 +6,28 @@
   <title>batmGAMES</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="_platform/styles.css">
+  <style>
+    /* v4: Telegram height and safe areas; Telegram draws its own back button. */
+    #platform-shell { height: var(--batm-vh, 100dvh); }
+    #platform-header {
+      padding-top: calc(12px + var(--batm-safe-top, 0px));
+      padding-left: calc(16px + var(--batm-safe-left, 0px));
+      padding-right: calc(16px + var(--batm-safe-right, 0px));
+    }
+    #game-container { margin-bottom: var(--batm-safe-bottom, 0px); }
+    [data-batm-telegram="1"] #back-btn { visibility: hidden; }
+    #character-avatar { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    #error-screen p { color: var(--muted); max-width: 280px; text-align: center; line-height: 1.4; }
+    #error-screen .emoji { font-size: 56px; }
+    #platform-toast {
+      position: fixed; left: 50%; bottom: calc(24px + var(--batm-safe-bottom, 0px));
+      transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
+      padding: 10px 20px; border-radius: 999px; background: rgba(22,29,43,0.95);
+      border: 1px solid rgba(255,255,255,0.1); color: var(--text); font-size: 13px; font-weight: 700;
+      transition: opacity .2s, transform .2s; z-index: 300;
+    }
+    #platform-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
 </head>
 <body>
   <!-- ══════════════════════════════════════════════════════════════ -->
@@ -44,6 +66,21 @@
         </div>
       </div>
 
+      <!-- Error Screen -->
+      <div id="error-screen" class="screen hidden" role="alert">
+        <div class="emoji">🕹</div>
+        <h2 id="error-title" class="screen-title"></h2>
+        <p id="error-body"></p>
+        <div class="buttons-group">
+          <div class="btn-base btn-base--orange">
+            <button id="error-retry" class="liquid-glass-btn liquid-glass-btn--small"></button>
+          </div>
+          <div class="btn-base btn-base--blue">
+            <button id="error-menu" class="liquid-glass-btn liquid-glass-btn--small"></button>
+          </div>
+        </div>
+      </div>
+
       <!-- Game Over Screen -->
       <div id="gameover-screen" class="screen hidden">
         <div id="character-result"></div>
@@ -70,20 +107,11 @@
   <script type="module">
     import Platform from './_platform/platform.js';
 
-    // Get game slug from URL: /play.html?game=runner
-    const urlParams = new URLSearchParams(window.location.search);
-    const gameSlug = urlParams.get('game');
-
-    if (!gameSlug) {
-      console.error('No game specified in URL');
-      window.location.href = 'index.html';
-    } else {
-      // Initialize platform
-      Platform.init();
-
-      // Load game
-      Platform.loadGame(gameSlug);
-    }
+    // play.html?game=runner — the slug is checked against games.json.
+    const slug = new URLSearchParams(location.search).get('game');
+    Platform.init();
+    if (!slug) location.replace('index.html');
+    else Platform.loadGame(slug);
   </script>
 </body>
 </html>

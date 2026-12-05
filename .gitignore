@@ -9,3 +9,7 @@ __pycache__/
 .env
 .venv/
 venv/
+
+# Browser smoke screenshots
+tests/e2e/out/
+node_modules/

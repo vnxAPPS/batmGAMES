@@ -1,87 +1,49 @@
-﻿/**
- * batmGAMES Platform SDK v2
- * ─────────────────────────────────────────────────────────────────
- * Единая точка доступа к возможностям платформы.
- * Импорт: import Platform from '/_platform/sdk.js';
- *
- * Platform.user()             → данные игрока
- * Platform.save(key, val)     → сохранить значение
- * Platform.load(key, def)     → загрузить значение
- * Platform.saveRecord(slug, score) → сохранить рекорд
- * Platform.getRecord(slug)    → лучший рекорд
- * Platform.haptic(type)       → вибрация
- * Platform.toast(msg, type)   → всплывающее уведомление
- * Platform.expand()           → раскрыть Telegram окно
- * ─────────────────────────────────────────────────────────────────
+/**
+ * batmGAMES SDK v2 — compatibility layer
+ * ══════════════════════════════════════════════════════════════
+ * Kept so older standalone pages keep working. Everything that stores
+ * or talks to Telegram now goes through the v4 SDK (batm.js), so
+ * records and the character are shared with the catalogue and synced
+ * to Telegram CloudStorage. New code should import batm.js directly.
+ * ══════════════════════════════════════════════════════════════
  */
 
-const TG = window.Telegram?.WebApp;
+import batm from './batm.js';
 
-// ── Init ────────────────────────────────────────────────────────
-if (TG) { TG.ready(); }
+batm.init();
+
+const DEFAULT_CHARACTER = {
+  legs_color:   '#2d4fd6',
+  torso_color:  '#22c55e',
+  arms_color:   '#ffd23e',
+  head_color:   '#ffd23e',
+  hair_style:   'default',
+  face_emotion: 'smile',
+};
 
 // ── User ────────────────────────────────────────────────────────
 function user() {
-  const u = TG?.initDataUnsafe?.user || {};
-  const character = JSON.parse(localStorage.getItem('batm_character') || 'null') || {
-    name:         u.first_name || 'Игрок',
-    legs_color:   '#2d4fd6',
-    torso_color:  '#22c55e',
-    arms_color:   '#ffd23e',
-    head_color:   '#ffd23e',
-    hair_style:   'default',
-    face_emotion: 'smile',
-  };
-  return {
-    id:         u.id || 0,
-    username:   u.username   || 'guest',
-    first_name: u.first_name || 'Игрок',
-    character,
-  };
+  const u = batm.user();
+  return { ...u, character: { name: u.first_name, ...DEFAULT_CHARACTER, ...(batm.character.get() || {}) } };
 }
 
 // ── Storage ─────────────────────────────────────────────────────
-function save(key, value) {
-  localStorage.setItem(`batm_${key}`, JSON.stringify(value));
-}
+function save(key, value) { batm.store.set(`v2_${key}`, value); }
 
-function load(key, defaultValue = null) {
-  const raw = localStorage.getItem(`batm_${key}`);
-  try { return raw !== null ? JSON.parse(raw) : defaultValue; }
-  catch { return defaultValue; }
-}
+function load(key, defaultValue = null) { return batm.store.get(`v2_${key}`, defaultValue); }
 
 // ── Records ─────────────────────────────────────────────────────
 function saveRecord(gameSlug, score, meta = {}) {
-  const u   = user();
-  const key = `record_${gameSlug}_${u.id}`;
-  const cur = load(key, { score: 0 });
-  if (score > cur.score) {
-    save(key, { score, meta, date: new Date().toISOString() });
-    haptic('success');
-    return true; // новый рекорд
-  }
-  return false;
+  const better = batm.records.save(gameSlug, score, meta);
+  if (better) batm.haptic('success');
+  return better;
 }
 
-function getRecord(gameSlug) {
-  const u = user();
-  return load(`record_${gameSlug}_${u.id}`, null);
-}
+function getRecord(gameSlug) { return batm.records.get(gameSlug); }
 
 // ── Haptics ─────────────────────────────────────────────────────
-/**
- * @param {'light'|'medium'|'heavy'|'error'|'success'|'warning'} type
- */
-function haptic(type = 'light') {
-  const hf = TG?.HapticFeedback;
-  if (!hf) return;
-  if (type === 'error' || type === 'success' || type === 'warning') {
-    hf.notificationOccurred(type);
-  } else {
-    hf.impactOccurred(type);
-  }
-}
+/** @param {'light'|'medium'|'heavy'|'error'|'success'|'warning'|'selection'} type */
+function haptic(type = 'light') { batm.haptic(type); }
 
 // ── Toast ────────────────────────────────────────────────────────
 let _toastEl = null;
@@ -136,9 +98,7 @@ function toast(message, type = 'info', duration = 2500) {
 }
 
 // ── Expand ───────────────────────────────────────────────────────
-function expand() {
-  if (TG) TG.expand();
-}
+function expand() { batm.init(); }
 
 // ── Back button ─────────────────────────────────────────────────
 /**
@@ -185,6 +145,12 @@ function createBackButton(container, href = '../') {
       }
     `;
     document.head.appendChild(style);
+  }
+
+  // Inside Telegram the native back button does the job; the neon one hides.
+  if (batm.back.available) {
+    batm.back.show(() => { location.href = a.href; });
+    a.style.display = 'none';
   }
 
   if (container) container.prepend(a);
