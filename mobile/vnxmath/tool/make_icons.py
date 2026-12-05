@@ -188,14 +188,46 @@ def tv():
     banner(1280, 720).save(STORE / "tv-banner-1280x720.png")
 
 
+def ios():
+    """Значок iOS: один 1024×1024 без прозрачности, остальные размеры
+    Xcode делает сам; углы скругляет система."""
+    out = ROOT / "ios/Runner/Assets.xcassets/AppIcon.appiconset"
+    for old in out.glob("*.png"):
+        old.unlink()
+    icon = background(1024)
+    mark = logo(600)
+    icon.alpha_composite(mark, (212, 212))
+    icon.convert("RGB").save(out / "AppIcon-1024.png")
+    (out / "Contents.json").write_text(
+        '{\n'
+        '  "images" : [\n'
+        '    {\n'
+        '      "filename" : "AppIcon-1024.png",\n'
+        '      "idiom" : "universal",\n'
+        '      "platform" : "ios",\n'
+        '      "size" : "1024x1024"\n'
+        '    }\n'
+        '  ],\n'
+        '  "info" : {\n'
+        '    "author" : "xcode",\n'
+        '    "version" : 1\n'
+        '  }\n'
+        '}\n',
+        encoding="utf-8",
+    )
+
+
 if __name__ == "__main__":
     import sys
 
     # «tv» — только баннеры телевизора, остальные картинки не трогаем.
     if sys.argv[1:] == ["tv"]:
         tv()
+    elif sys.argv[1:] == ["ios"]:
+        ios()
     else:
         adaptive()
         store()
         tv()
+        ios()
     print("готово")
