@@ -33,7 +33,7 @@ describe('docs/games.json', () => {
 
   test('every module file is listed, so nothing is orphaned', () => {
     const listed = new Set(catalog.games.filter((g) => g.type === 'module').map((g) => g.slug));
-    for (const slug of ['2048', 'fnf-beat', 'minesweeper', 'runner', 'slide9', 'snake', 'tetris']) {
+    for (const slug of ['2048', 'fnf-beat', 'memory', 'minesweeper', 'orbital', 'runner', 'slide9', 'snake', 'tetris']) {
       assert.ok(listed.has(slug), `${slug}.js is not in games.json`);
     }
   });
@@ -97,7 +97,8 @@ describe('links and sections', () => {
   test('play.html only runs live modules', () => {
     assert.ok(playableModule(catalog, 'snake'));
     assert.equal(playableModule(catalog, 'vnxmath'), null, 'an app is not a module');
-    assert.equal(playableModule(catalog, 'memory'), null, 'soon is not playable');
+    assert.equal(playableModule(catalog, 'fnf-beat'), null, 'soon is not playable');
+    assert.equal(playableModule(catalog, 'slide9'), null, 'hidden is not playable');
     assert.equal(playableModule(catalog, '../evil'), null);
   });
 });

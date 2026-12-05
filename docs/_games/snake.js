@@ -55,6 +55,7 @@ export default {
 
     this.isPlaying = true;
     this.score = 0;
+    this.updateInterval = 150; // every round starts at the same speed
     this.lastUpdate = Date.now();
 
     // Initialize snake in center

@@ -281,7 +281,7 @@ describe('canvas games', () => {
     await context.close();
   });
 
-  for (const slug of ['memory', 'not-a-game', '..%2F_platform%2Fbatm']) {
+  for (const slug of ['fnf-beat', 'not-a-game', '..%2F_platform%2Fbatm']) {
     test(`play.html?game=${slug} shows a friendly error`, async () => {
       if (catalog.games.some((g) => g.slug === slug && g.status === 'live')) return;
       const { page, context, errors } = await openPage(`play.html?game=${slug}`);
