@@ -29,5 +29,19 @@ mkdir -p "$DEST/canvaskit"
 cp "$SRC"/{index.html,flutter_bootstrap.js,main.dart.js,manifest.json,favicon.png,version.json} "$DEST/"
 cp -r "$SRC/icons" "$SRC/assets" "$DEST/"
 cp "$SRC/canvaskit/canvaskit.js" "$SRC/canvaskit/canvaskit.wasm" "$DEST/canvaskit/"
+
+# flutter build lists the wasm hashes in a random order; sort them so an
+# unchanged build gives an unchanged file (and CI makes no empty commits).
+python3 - "$DEST/flutter_bootstrap.js" <<'PY'
+import json, re, sys
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+def norm(m):
+    return "_flutter.buildConfig = " + json.dumps(json.loads(m.group(1)), sort_keys=True, separators=(",", ":")) + ";"
+text, n = re.subn(r"_flutter\.buildConfig = (\{.*?\});", norm, text, count=1)
+if n != 1:
+    sys.exit("buildConfig not found in flutter_bootstrap.js")
+open(path, "w", encoding="utf-8").write(text)
+PY
 echo "published to ${DEST#"$ROOT"/}:"
 du -sh "$DEST"
