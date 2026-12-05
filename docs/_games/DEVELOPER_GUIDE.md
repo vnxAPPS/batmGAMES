@@ -179,30 +179,35 @@ const isNewRecord = platform.saveRecord('game-slug', score);
 
 // Получить текущий рекорд
 const record = platform.getRecord('game-slug');
-// { score: 1250, date: '2026-08-20...' }
+// { score: 1250, date: '2026-12-05T…', meta: {} }
 ```
 
 ---
 
-## Шаг 3: Добавьте игру в главное меню
+## Шаг 3: Добавьте игру в каталог
 
-Отредактируйте `docs/index.html`, добавьте карточку:
+Карточки на главной строятся из `docs/games.json` — HTML править не нужно.
+Добавьте запись (slug совпадает с `meta.slug` и именем файла):
 
-```html
-<a class="card your-game" href="/play.html?game=your-game">
-  <div class="glow"></div>
-  <span class="emoji">🎮</span>
-  <span class="badge play">ИГРАТЬ</span>
-  <h2>Название игры</h2>
-  <p>Краткое описание игры</p>
-</a>
+```json
+{
+  "slug": "your-game",
+  "type": "module",
+  "status": "soon",
+  "title": { "ru": "Название игры", "en": "Game title" },
+  "description": { "ru": "Краткое описание", "en": "Short description" },
+  "emoji": "🎮",
+  "color": "#FF7000",
+  "category": "arcade",
+  "badge": "play"
+}
 ```
 
-И добавьте стиль свечения в CSS (опционально):
+Пока игра в работе — `"status": "soon"` (карточка «Скоро», запуск закрыт).
+Когда готова — `"live"`. Схема: `docs/games.schema.json`.
 
-```css
-.card.your-game .glow { background: #ff7000; }
-```
+Рекорды хранятся в SDK (`batm.records`) и синхронизируются с Telegram CloudStorage —
+сохранять их вручную через localStorage не нужно.
 
 ---
 
@@ -211,6 +216,12 @@ const record = platform.getRecord('game-slug');
 Откройте:
 ```
 http://localhost:8000/play.html?game=your-game
+```
+
+Автотесты (каталог, файлы игры и запуск в браузере):
+```
+node --test tests/platform/*.test.mjs
+node --test tests/e2e/smoke.test.mjs
 ```
 
 Или на GitHub Pages:
@@ -301,7 +312,7 @@ export default {
 - [ ] Игра адаптируется к разным размерам экрана
 - [ ] Работает и на мобильных, и на десктопе
 - [ ] Нет `console.log` в production-коде
-- [ ] Карточка добавлена в главное меню
+- [ ] Запись в `docs/games.json` со статусом `live`, тесты зелёные
 
 ---
 
