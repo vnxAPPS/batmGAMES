@@ -372,6 +372,8 @@ describe('character', () => {
     await page.waitForFunction(() => 'char' in window.__tg.cloud, null, { timeout: 3000 });
     const calls = await page.evaluate(() => window.__tg.calls);
     assert.ok(!calls.some((c) => c.startsWith('sendData')), 'sendData from an inline launch');
+    // Inside Telegram the native back button replaces the page's own.
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.back-btn')).visibility === 'hidden', null, { timeout: 2000 });
     await shot(page, 'character');
     await page.goto(`${origin}${BASE_PATH}`);
     await page.waitForSelector('#avatar-canvas');
