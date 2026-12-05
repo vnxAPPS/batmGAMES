@@ -428,7 +428,12 @@ function createSdk() {
       if (tg && inTelegram()) {
         try { tg.ready(); } catch { /* ignore */ }
         if (expand) { try { tg.expand(); } catch { /* ignore */ } }
-        if (lockSwipes && versionAtLeast('7.7')) { try { tg.disableVerticalSwipes(); } catch { /* ignore */ } }
+        // Games lock the swipe-down-to-close gesture so a swipe in the game
+        // does not close it; pages that scroll (the catalogue) unlock it,
+        // since Telegram keeps the setting across page loads.
+        if (versionAtLeast('7.7')) {
+          try { if (lockSwipes) tg.disableVerticalSwipes(); else tg.enableVerticalSwipes(); } catch { /* ignore */ }
+        }
         if (headerColor && versionAtLeast('6.1')) { try { tg.setHeaderColor(headerColor); } catch { /* ignore */ } }
         if (backgroundColor && versionAtLeast('6.1')) { try { tg.setBackgroundColor(backgroundColor); } catch { /* ignore */ } }
         for (const ev of ['safeAreaChanged', 'contentSafeAreaChanged', 'viewportChanged']) {

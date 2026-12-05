@@ -209,6 +209,15 @@ describe('Telegram integration', () => {
     assert.equal(browser.style.vars['--batm-vh'], '700px');
   });
 
+  test('a scrolling page gives the swipe-to-close gesture back', async () => {
+    const fake = fakeTelegram();
+    browser = installBrowser({ tg: fake.tg });
+    const sdk = _createSdk();
+    await sdk.init({ lockSwipes: false });
+    assert.ok(fake.calls.includes('enableVerticalSwipes'));
+    assert.ok(!fake.calls.includes('disableVerticalSwipes'));
+  });
+
   test('older clients skip what they do not support', async () => {
     const fake = fakeTelegram({ version: '6.0' });
     browser = installBrowser({ tg: fake.tg });

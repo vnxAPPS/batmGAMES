@@ -82,6 +82,7 @@ function telegramScript() {
       expand: () => calls.push('expand'),
       close: () => calls.push('close'),
       disableVerticalSwipes: () => calls.push('disableVerticalSwipes'),
+      enableVerticalSwipes: () => calls.push('enableVerticalSwipes'),
       setHeaderColor: (c) => calls.push(`header:${c}`),
       setBackgroundColor: (c) => calls.push(`background:${c}`),
       onEvent: () => {},
@@ -185,7 +186,7 @@ describe('catalogue', () => {
       await shot(page, `catalogue-${mode}`);
       if (telegram) {
         const calls = await page.evaluate(() => window.__tg.calls);
-        for (const c of ['ready', 'expand', 'disableVerticalSwipes', 'header:#05070c']) {
+        for (const c of ['ready', 'expand', 'enableVerticalSwipes', 'header:#05070c']) {
           assert.ok(calls.includes(c), `Telegram ${c} not called`);
         }
         const padTop = await page.evaluate(() => getComputedStyle(document.body).paddingTop);
@@ -248,6 +249,7 @@ describe('canvas games', () => {
       await shot(page, `game-${game.slug}`);
       const calls = await page.evaluate(() => window.__tg.calls);
       assert.ok(calls.includes('back:show'), 'Telegram back button not shown');
+      assert.ok(calls.includes('disableVerticalSwipes'), 'a swipe in the game could close it');
       // Telegram back during a round stops it and shows the start screen.
       const state = await page.evaluate(() => {
         window.__tg.backHandlers.forEach((h) => h());

@@ -44,6 +44,7 @@ export function fakeTelegram({
     expand: () => calls.push('expand'),
     close: () => calls.push('close'),
     disableVerticalSwipes: () => calls.push('disableVerticalSwipes'),
+    enableVerticalSwipes: () => calls.push('enableVerticalSwipes'),
     setHeaderColor: (c) => calls.push(`header:${c}`),
     setBackgroundColor: (c) => calls.push(`background:${c}`),
     onEvent: (name) => calls.push(`on:${name}`),

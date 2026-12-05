@@ -59,7 +59,7 @@ docs/
 | Возможность | Android | iOS | batmGAMES (Telegram) |
 |---|---|---|---|
 | Сохранение прогресса | на устройстве | на устройстве | Telegram CloudStorage — у игрока на всех устройствах |
-| Достижения, рейтинги | Play Games | Game Center | рекорды площадки (`_platform/sdk.js`), позже общий профиль vnxID |
+| Достижения, рейтинги | Play Games | Game Center | рекорды площадки (`batm.records`), позже общий профиль vnxID |
 | Просьба об оценке | In-App Review | StoreKit | нет |
 | Покупка полной версии | Google Play Billing | покупки в App Store | Telegram Stars (Telegram требует Stars для цифровых товаров в Mini Apps) |
 | «Назад» | системная кнопка | жест от края | кнопка «Назад» Telegram (BackButton) |
@@ -67,20 +67,26 @@ docs/
 
 ## Публикация на batmGAMES
 
-1. CI собирает веб: `flutter build web --release --base-href /batmGAMES/<игра>/play/`.
-2. Сборка кладётся в `docs/<игра>/play/`, в каталог `docs/index.html`
-   добавляется карточка.
+1. CI (`vnxmath-web`) собирает веб и кладёт его в `docs/<игра>/play/`:
+   `tool/publish_web.sh` (база `/batmGAMES/<игра>/play/`, одна сборка
+   CanvasKit, без CDN Google), затем прогоняет сайт в браузере и коммитит
+   сборку в ветку.
+2. В `docs/games.json` у игры запись с `"type": "app"` — карточка в каталоге
+   появляется сама.
 3. После слияния в `main` GitHub Pages публикует её по адресу
    `https://vnxapps.github.io/batmGAMES/<игра>/play/`. Бот открывает каталог
    `GAMES_BASE_URL/`, и игра сразу видна в @batmGAMES_bot.
 
 Проверить на сервере: в `.env` бота `GAMES_BASE_URL` должен быть
-`https://vnxapps.github.io/batmGAMES` **без** `/games`. В `.env.example` стоит
-`/games`, а этот адрес отвечает 404.
+`https://vnxapps.github.io/batmGAMES` **без** `/games` (адрес с `/games`
+отвечает 404; `.env.example` исправлен).
 
-Для Telegram в веб-сборку добавляются: подключение `telegram-web-app.js`,
-`ready()` и `expand()`, кнопка «Назад» Telegram, отклик, тема и безопасные
-отступы, заставка в цветах игры на время первой загрузки.
+Что делает веб-сборка vnxMATH (`mobile/vnxmath/web/`, `lib/host/`): грузит
+`telegram-web-app.js` и SDK `batm.js` до Flutter, показывает заставку в цветах
+игры, рисует игру внутри безопасной зоны Telegram, сливает прогресс с облаком
+Telegram, ставит рекорд «решено уровней», кнопка «Назад» Telegram закрывает
+экраны и с главного возвращает в каталог, отклик идёт через Telegram. На
+Android и iOS этот код — заглушка, приложение работает как раньше.
 
 ## iOS: что понадобится
 
@@ -95,20 +101,22 @@ docs/
   нужен; для VPN-приложения в App Store Apple требует аккаунт организации.
 - Сборка для iOS требует macOS: свой Mac или сборка в GitHub Actions на
   macOS (для открытого репозитория бесплатно, для закрытого минуты macOS
-  дороже).
+  дороже). **Уже есть:** `mobile/vnxmath/ios/` (bundle id `com.vnxapps.math`,
+  как у Android) и CI `vnxmath-ios`: сборка без подписи → артефакт
+  `vnxMATH-unsigned.ipa` и запуск на симуляторе iPhone со скриншотами.
 - Сертификаты и профили подписи храним в секретах GitHub, как ключ Android.
 - Страница в App Store: скриншоты iPhone и iPad, описание, политика
   конфиденциальности (уже есть), анкета App Privacy.
 
 ## Порядок для vnxMATH
 
-1. Слить в `main` ветку 0.2.0 (`claude/vnxmath-tv-and-texts`).
-2. Веб-версия: папка `web/`, мост к Telegram, заставка, сборка в CI,
-   карточка в каталоге. Сборку для Android это не меняет, поэтому закрытому
-   тесту не мешает.
+1. ✅ Ветка 0.2.0 влита в `claude/batmgames-v4`; осталось слить её в `main`.
+2. ✅ Веб-версия: папка `web/`, мост к Telegram, заставка, сборка в CI,
+   карточка в каталоге. Сборку для Android это не меняет.
 3. Вынести общее в `vnx_kit` и перевести интерфейс на навигацию iOS (шеврон,
    смахивание назад, листы).
-4. iOS: аккаунт Apple, сборка в CI на macOS, TestFlight, App Store.
+4. iOS: ✅ проект и сборка в CI на macOS; дальше — аккаунт Apple,
+   подпись, TestFlight, App Store.
 
 ## batmGAMES: аудит 2026-12-03 и предложение v4
 
@@ -135,9 +143,12 @@ API для игр на canvas и общая оболочка `play.html`, Telegr
 
 Порядок:
 
-1. **v4, основа** (небольшая работа): манифест, тип «app» и мост, один SDK с
-   CloudStorage и функциями Telegram, удаление дублей, README. Первая игра
-   типа «app» — vnxMATH.
+1. ✅ **v4, основа** (ветка `claude/batmgames-v4`): манифест `games.json`,
+   тип «app» и мост, один SDK `batm.js` с CloudStorage и функциями Telegram,
+   дубли заменены переадресацией, README. Первая игра типа «app» — vnxMATH.
+   Новые игры Memory Palace и Orbital.
 2. **Сервер**: HTTPS API в боте (проверка `initData`), рекорды и таблицы
-   лидеров, персонаж, покупки за Telegram Stars.
-3. **CI для веба**.
+   лидеров, персонаж, покупки за Telegram Stars. Меняет работающий бот —
+   делать отдельно и с предупреждением.
+3. ✅ **CI для веба**: `platform-web` (каталог, ссылки, SDK, Playwright-прогон
+   каждой игры в браузере и в Telegram), `vnxmath-web`, `vnxmath-ios`.

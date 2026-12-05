@@ -448,6 +448,7 @@
     renderCatalog(data);
     batm.init({
       headerColor: '#05070c', backgroundColor: '#05070c',
+      lockSwipes: false, // the catalogue scrolls; swipe down minimises as usual
       slugs: data.games.map((g) => g.slug),
     }).then(renderProfile);
     renderProfile();
@@ -458,7 +459,7 @@
     box.className = 'catalog-error';
     box.textContent = t('broken');
     document.getElementById('grid-live').replaceWith(box);
-    batm.init();
+    batm.init({ lockSwipes: false });
   }
 </script>
 
