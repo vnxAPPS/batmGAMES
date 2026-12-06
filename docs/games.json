@@ -20,6 +20,23 @@
       "studio": "vnxAPPS"
     },
     {
+      "slug": "vnxlogic",
+      "type": "app",
+      "status": "live",
+      "url": "vnxlogic/play/",
+      "title": { "ru": "vnxLOGIC", "en": "vnxLOGIC" },
+      "description": {
+        "ru": "Тест на логику: 20 вопросов, разбор ответов и тренировка.",
+        "en": "A logic test: 20 questions, answer review and practice."
+      },
+      "emoji": "◇",
+      "color": "#A98BFF",
+      "category": "puzzle",
+      "badge": "new",
+      "wide": true,
+      "studio": "vnxAPPS"
+    },
+    {
       "slug": "runner",
       "type": "module",
       "status": "live",

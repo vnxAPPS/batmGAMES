@@ -80,4 +80,9 @@ jobs:
           fi
           git -c user.name=vnx-ci -c user.email=ci@vnxapps.dev \
             commit -m "vnxMATH web: publish build of ${GITHUB_SHA::7}"
-          git push
+          # Другая веб-сборка могла успеть закоммитить в ту же ветку.
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase origin "$GITHUB_REF_NAME"
+          done
+          exit 1

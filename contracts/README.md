@@ -17,6 +17,7 @@
 | `claude/vnxlight-listing` | страница vnxLIGHT в Play | уже внутри v4 |
 | `claude/vnxid-contract` | `contracts/vnxid-v1.md` | уже внутри v4 |
 | `claude/games-roadmap` | `mobile/ROADMAP.md`, `mobile/PLATFORMS.md` | уже внутри v4 |
+| `claude/vnxlogic` | **vnxLOGIC** (новая игра) поверх v4 | следующий PR после v4 |
 | `claude/vnxmind-game`, `claude/vnxlight` | — | полностью в `main`, можно удалить |
 
 **Новую работу начинать от `claude/batmgames-v4`** (или от `main` после его
@@ -35,6 +36,9 @@
 - **iOS-проект vnxMATH** и CI: `platform-web`, `vnxmath-web`, `vnxmath-ios`,
   `vnxmath-android` (в том числе проверка «нет INTERNET» в APK).
 - Новые игры Memory Palace и Orbital.
+- В ветке `claude/vnxlogic`: **vnxLOGIC** (`mobile/vnxlogic`, `com.vnxapps.logic`) —
+  тест на логику для Android, Android TV, iOS и веба, карточка в `games.json`,
+  CI `vnxlogic-android` / `-ios` / `-web`. Без сети, как vnxMATH.
 
 ## Кто за что отвечает
 

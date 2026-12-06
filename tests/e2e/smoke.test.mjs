@@ -349,6 +349,28 @@ describe('pages and apps', () => {
     await context.close();
   });
 
+  test('vnxlogic: the best result from the cloud becomes the platform record', async (t) => {
+    if (!existsSync(join(DOCS, 'vnxlogic/play/index.html'))) { t.skip('not built'); return; }
+    const context = await browser.newContext({ ...PHONE, locale: 'ru-RU' });
+    await context.route('https://telegram.org/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+    await context.addInitScript(telegramScript);
+    await context.addInitScript(() => {
+      window.__tg.cloud.results = JSON.stringify({ v: { best: 77, trained: ['kn-both-liars'] }, t: 1 });
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${origin}${BASE_PATH}vnxlogic/play/`);
+    await page.waitForFunction(() => window.batm?.records.get('vnxlogic')?.score === 77, null, { timeout: 30000 });
+    const best = await page.evaluate(() => localStorage.getItem('flutter.best'));
+    assert.equal(best, '77');
+    await page.waitForSelector('#splash', { state: 'detached', timeout: 30000 });
+    await page.waitForTimeout(1500);
+    await shot(page, 'app-vnxlogic-synced');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
   test('territory: a win is recorded', async () => {
     const { page, context, errors } = await openPage('territory/', { telegram: true });
     await page.evaluate(() => document.getElementById('ov-btn').click());
