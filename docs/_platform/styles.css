@@ -66,7 +66,11 @@ body {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  z-index: 100;
+  /* Выше оверлея (#overlay-screen, 200): иначе на стартовом экране, при
+     «Игра окончена» и на экране ошибки кнопка «назад» лежит под ним и не
+     нажимается, и из игры не выйти. Должно быть выше оверлея всегда. */
+  position: relative;
+  z-index: 250;
 }
 
 #back-btn {
