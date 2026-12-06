@@ -37,8 +37,13 @@
   `vnxmath-android` (в том числе проверка «нет INTERNET» в APK).
 - Новые игры Memory Palace и Orbital.
 - В ветке `claude/vnxlogic`: **vnxLOGIC** (`mobile/vnxlogic`, `com.vnxapps.logic`) —
-  тест на логику для Android, Android TV, iOS и веба, карточка в `games.json`,
-  CI `vnxlogic-android` / `-ios` / `-web`. Без сети, как vnxMATH.
+  только логика: четыре закона (тождества, противоречия, исключённого третьего,
+  достаточного основания), рыцари и лжецы, уроки; рубрика «Вопросы автора»
+  ждёт вопросов владельца. Android, Android TV, iOS и веб, CI
+  `vnxlogic-android` / `-ios` / `-web`. Без сети, как vnxMATH.
+- Там же **`mobile/vnx_puzzles`**: ряды фигур, матрицы, «лишнее», порядок,
+  шифры — для расширенной версии vnxMATH (подключать после 13.12), CI
+  `vnx-puzzles`.
 
 ## Кто за что отвечает
 

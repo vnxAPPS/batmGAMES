@@ -8,6 +8,7 @@ import '../results_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/question_view.dart';
+import 'lesson_screen.dart';
 import 'page.dart';
 
 /// Темы тренировки с прогрессом.
@@ -23,7 +24,7 @@ class TrainingScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, c) in Category.values.indexed)
+          for (final (i, c) in activeCategories.indexed)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: _CategoryTile(
@@ -69,7 +70,7 @@ class _CategoryTile extends StatelessWidget {
           autofocus: autofocus,
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => TrainingRunScreen(category: category),
+              builder: (_) => LessonScreen(category: category),
             ),
           ),
           child: Glass(
@@ -178,6 +179,17 @@ class _TrainingRunScreenState extends State<TrainingRunScreen> {
     return PageFrame(
       title:
           '${l.category(widget.category)} · ${_index + 1}/${_questions.length}',
+      trailing: RoundIconButton(
+        key: const Key('lesson'),
+        icon: Icons.menu_book_rounded,
+        tooltip: l.lesson,
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                LessonScreen(category: widget.category, thenPractice: false),
+          ),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

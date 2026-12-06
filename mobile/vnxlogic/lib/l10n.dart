@@ -14,10 +14,10 @@ class L10n {
 
   String t(Tr tr) => tr.of(ru);
 
-  String get tagline => ru ? 'Тест на логику' : 'Logic test';
+  String get tagline => ru ? 'Логика на четырёх законах' : 'Logic on four laws';
   String get subtitle => ru
-      ? 'Фигуры, шифры, честные и лжецы. Проверь, как ты рассуждаешь'
-      : 'Figures, codes, knights and liars. See how you reason';
+      ? 'Четыре закона логики, рыцари и лжецы. Учись рассуждать безошибочно'
+      : 'The four laws of logic, knights and knaves. Learn to reason without flaws';
   String get takeTest => ru ? 'Пройти тест' : 'Take the test';
   String get training => ru ? 'Тренировка' : 'Practice';
   String testInfo(int n, int minutes) =>
@@ -67,34 +67,34 @@ class L10n {
             'No ads, no sign-up, works offline. '
             'The app collects no data at all.';
   String get close => ru ? 'Закрыть' : 'Close';
-  String get knightsRule => ru
-      ? 'Честные всегда говорят правду, лжецы всегда лгут.'
-      : 'The honest always tell the truth; liars always lie.';
-  String get cipherExample => ru ? 'Пример' : 'Example';
+  String get lesson => ru ? 'Урок' : 'Lesson';
+  String get example => ru ? 'Пример' : 'Example';
+  String get mistake => ru ? 'Типичная ошибка' : 'Common mistake';
+  String get toPractice => ru ? 'К задачам' : 'To the puzzles';
   String optionLabel(int n, String? text) {
     final base = ru ? 'Вариант $n' : 'Option $n';
     return text == null ? base : '$base: $text';
   }
 
   String category(Category c) => switch (c) {
-    Category.sequence => ru ? 'Ряды фигур' : 'Figure series',
-    Category.matrix => ru ? 'Матрицы' : 'Matrices',
-    Category.oddOne => ru ? 'Лишнее' : 'Odd one out',
-    Category.syllogism => ru ? 'Выводы' : 'Conclusions',
-    Category.knights => ru ? 'Честные и лжецы' : 'Knights and liars',
-    Category.order => ru ? 'Порядок' : 'Order',
-    Category.cipher => ru ? 'Шифры' : 'Codes',
+    Category.identity => ru ? 'Закон тождества' : 'Law of identity',
+    Category.contradiction => ru ? 'Закон противоречия' : 'Non-contradiction',
+    Category.excludedMiddle => ru ? 'Исключённое третье' : 'Excluded middle',
+    Category.sufficientReason =>
+      ru ? 'Достаточное основание' : 'Sufficient reason',
+    Category.knights => ru ? 'Рыцари и лжецы' : 'Knights and knaves',
+    Category.author => ru ? 'Вопросы автора' : 'Author’s questions',
   };
 
   String categoryHint(Category c) => switch (c) {
-    Category.sequence => ru ? 'Продолжи ряд' : 'Continue the series',
-    Category.matrix =>
-      ru ? 'Найди недостающую клетку' : 'Find the missing cell',
-    Category.oddOne => ru ? 'Найди лишнее' : 'Spot the odd one',
-    Category.syllogism =>
-      ru ? 'Что следует из условий' : 'What follows from the premises',
+    Category.identity =>
+      ru ? 'Найди подмену понятия' : 'Spot the shifted meaning',
+    Category.contradiction =>
+      ru ? 'Могут ли оба быть истинны' : 'Can both be true',
+    Category.excludedMiddle =>
+      ru ? 'Отрицание и третьего не дано' : 'Negation, no third option',
+    Category.sufficientReason => ru ? 'Следует ли вывод' : 'Does it follow',
     Category.knights => ru ? 'Кто говорит правду' : 'Who tells the truth',
-    Category.order => ru ? 'Расставь по порядку' : 'Put things in order',
-    Category.cipher => ru ? 'Разгадай код' : 'Crack the code',
+    Category.author => ru ? 'Задачи автора' : 'Puzzles by the author',
   };
 }

@@ -3,15 +3,14 @@ import 'dart:math';
 import 'bank.dart';
 import 'questions.dart';
 
-/// Сколько вопросов каждой темы в тесте: всего 20.
+/// Сколько вопросов каждой рубрики в тесте: всего 20, по четыре на закон
+/// и четыре задачи о рыцарях и лжецах.
 const testPlan = {
-  Category.sequence: 3,
-  Category.matrix: 3,
-  Category.oddOne: 3,
-  Category.syllogism: 3,
-  Category.knights: 3,
-  Category.order: 3,
-  Category.cipher: 2,
+  Category.identity: 4,
+  Category.contradiction: 4,
+  Category.excludedMiddle: 4,
+  Category.sufficientReason: 4,
+  Category.knights: 4,
 };
 
 const testLength = 20;

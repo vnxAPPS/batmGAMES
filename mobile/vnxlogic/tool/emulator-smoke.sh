@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Прогон vnxLOGIC на эмуляторе: ставит APK, проходит тест из 20 вопросов
 # так, как это сделал бы человек (каждый раз нажимает первый вариант),
-# открывает разбор, затем тренировку с объяснением. По дороге снимает
+# открывает разбор, затем урок и задачу тренировки с объяснением. По дороге снимает
 # скриншоты — они же годятся для страницы приложения в Google Play.
 #
 # Падает, если APK не ставится, нужная кнопка не нашлась, тест не дошёл до
@@ -99,9 +99,9 @@ for i in $(seq 1 20); do
   answered=$i
   sleep 1
   case $i in
-    6) shot test-figures ;;
-    11) shot test-logic ;;
-    16) shot test-hard ;;
+    6) shot test-6 ;;
+    11) shot test-11 ;;
+    16) shot test-16 ;;
   esac
 done
 sleep 3
@@ -119,7 +119,8 @@ sleep 2
 shot home-best
 
 tap 'Тренировка|Practice' && sleep 2 && shot training
-tap 'Честные и лжецы|Knights and liars' && sleep 2 && shot knights
+tap 'Рыцари и лжецы|Knights and knaves' && sleep 2 && shot lesson
+tap 'К задачам|To the puzzles' && sleep 2 && shot knights
 tap '^(Вариант|Option) 1(:|$)'
 sleep 2
 if seen 'Верно!|Не совсем|Correct!|Not quite'; then

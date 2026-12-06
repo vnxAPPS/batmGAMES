@@ -1,0 +1,153 @@
+// Уроки: перед задачами каждой рубрики — закон, объяснение, пример и
+// типичная ошибка. Приложение учит, а не только проверяет.
+
+import 'core.dart';
+
+class Lesson {
+  const Lesson({
+    required this.title,
+    required this.law,
+    required this.body,
+    required this.example,
+    required this.mistake,
+  });
+
+  final Tr title;
+
+  /// Формулировка закона.
+  final Tr law;
+  final List<Tr> body;
+  final Tr example;
+  final Tr mistake;
+}
+
+const lessons = <Category, Lesson>{
+  Category.identity: Lesson(
+    title: Tr('Закон тождества', 'Law of identity'),
+    law: Tr('А есть А', 'A is A'),
+    body: [
+      Tr(
+        'Всякое понятие в рассуждении должно сохранять один и тот же смысл от начала до конца.',
+        'Every term in a piece of reasoning must keep the same meaning from beginning to end.',
+      ),
+      Tr(
+        'Слова многозначны: «лук», «ключ», «звезда». Пока рассуждение держит один смысл, всё в порядке. Как только смысл тихо меняется — вывод теряет опору.',
+        'Words have many meanings: “bat”, “spring”, “star”. While reasoning keeps one meaning, all is well. Once the meaning quietly shifts, the conclusion loses its footing.',
+      ),
+    ],
+    example: Tr(
+      '«Все звёзды — раскалённые шары газа. Эта певица — звезда. Значит, она — шар газа». «Звезда» здесь в двух смыслах.',
+      '“All stars are balls of hot gas. This singer is a star. So she is a ball of gas.” “Star” is used in two senses.',
+    ),
+    mistake: Tr(
+      'Подмена понятия: одно слово, два разных понятия. Ищите слово, которое повторяется, и спрашивайте: значит ли оно в обоих местах одно и то же?',
+      'Equivocation: one word, two concepts. Find the repeated word and ask: does it mean the same thing in both places?',
+    ),
+  ),
+  Category.contradiction: Lesson(
+    title: Tr('Закон противоречия', 'Law of non-contradiction'),
+    law: Tr('Неверно, что А и не-А', 'Not both A and not-A'),
+    body: [
+      Tr(
+        'Два противоположных утверждения об одном и том же, в одно и то же время и в одном и том же отношении не могут быть оба истинными.',
+        'Two opposite statements about the same thing, at the same time and in the same respect, cannot both be true.',
+      ),
+      Tr(
+        'Важно: «об одном и том же». «Некоторые студенты — отличники» и «некоторые студенты — не отличники» не противоречат друг другу: они о разных студентах.',
+        'Note: “about the same thing”. “Some students are honours students” and “some students are not” do not contradict each other: they are about different students.',
+      ),
+    ],
+    example: Tr(
+      '«Все студенты сдали экзамен» и «некоторые студенты не сдали экзамен» — вместе истинными быть не могут.',
+      '“All students passed” and “some students did not pass” cannot both be true.',
+    ),
+    mistake: Tr(
+      'Принимать за противоречие утверждения о разных предметах, разном времени или в разном смысле.',
+      'Taking statements about different things, times or senses for a contradiction.',
+    ),
+  ),
+  Category.excludedMiddle: Lesson(
+    title: Tr('Закон исключённого третьего', 'Law of excluded middle'),
+    law: Tr('А или не-А — третьего не дано', 'A or not-A — there is no third'),
+    body: [
+      Tr(
+        'Из двух противоречащих утверждений одно обязательно истинно. Отрицание утверждения истинно ровно тогда, когда само утверждение ложно.',
+        'Of two contradictory statements one is necessarily true. The negation of a statement is true exactly when the statement is false.',
+      ),
+      Tr(
+        'Отрицание «все S — P» — это «некоторые S — не P», а не «ни один S не P». «Все» и «ни один» могут быть ложны оба: закон говорит только о противоречащих утверждениях.',
+        'The negation of “all S are P” is “some S are not P”, not “no S is P”. “All” and “none” can both be false: the law speaks only of contradictory statements.',
+      ),
+    ],
+    example: Tr(
+      'Отрицание «идёт дождь, и дует ветер» — «дождя нет или ветра нет».',
+      'The negation of “it is raining and windy” is “it is not raining or not windy”.',
+    ),
+    mistake: Tr(
+      'Отрицать слишком сильно: на «все сдали» отвечать «никто не сдал», хотя достаточно «кто-то не сдал».',
+      'Negating too strongly: answering “all passed” with “nobody passed”, when “someone did not pass” is enough.',
+    ),
+  ),
+  Category.sufficientReason: Lesson(
+    title: Tr('Закон достаточного основания', 'Law of sufficient reason'),
+    law: Tr(
+      'Всякая мысль должна быть обоснована',
+      'Every claim must have a sufficient ground',
+    ),
+    body: [
+      Tr(
+        'Вывод принимается, только если он следует из посылок, то есть верен при любом положении дел, в котором верны посылки.',
+        'A conclusion is accepted only if it follows from the premises — if it is true in every situation in which the premises are true.',
+      ),
+      Tr(
+        'Правильные формы: «если A, то B; A — значит, B» и «если A, то B; не B — значит, не A». Неправильные: «если A, то B; B — значит, A» и «если A, то B; не A — значит, не B».',
+        'Valid forms: “if A then B; A — so B” and “if A then B; not B — so not A”. Invalid: “if A then B; B — so A” and “if A then B; not A — so not B”.',
+      ),
+    ],
+    example: Tr(
+      '«Если идёт дождь, асфальт мокрый. Асфальт мокрый». Шёл ли дождь? Нельзя сказать: асфальт могли полить.',
+      '“If it rains, the pavement is wet. The pavement is wet.” Did it rain? Cannot tell: it may have been hosed.',
+    ),
+    mistake: Tr(
+      'Принимать следствие за основание: раз есть следствие, значит, была именно эта причина.',
+      'Taking a consequence for a ground: since the effect is here, this must have been the cause.',
+    ),
+  ),
+  Category.knights: Lesson(
+    title: Tr('Рыцари и лжецы', 'Knights and knaves'),
+    law: Tr(
+      'Рыцарь всегда прав, лжец всегда лжёт',
+      'Knights always tell the truth, knaves always lie',
+    ),
+    body: [
+      Tr(
+        'Задачи на все законы сразу. Предположите, что персонаж — рыцарь, и проверьте, не возникнет ли противоречия. Возникло — значит, он лжец.',
+        'Puzzles on all the laws at once. Suppose a character is a knight and check whether a contradiction appears. If it does, he is a knave.',
+      ),
+      Tr(
+        'Каждый либо рыцарь, либо лжец (исключённое третье), и никто не может быть обоими (противоречие).',
+        'Everyone is either a knight or a knave (excluded middle), and no one is both (non-contradiction).',
+      ),
+    ],
+    example: Tr(
+      'Аня говорит: «Я лжец». Рыцарь так сказать не может (это ложь), лжец — тоже (это правда). Такого жителя на острове нет.',
+      'Anna says: “I am a knave.” A knight cannot say it (it is false), nor can a knave (it is true). No islander can say this.',
+    ),
+    mistake: Tr(
+      'Проверить одно предположение и остановиться. Нужно убедиться, что подходящая раскладка единственная.',
+      'Checking one assumption and stopping. Make sure the fitting assignment is the only one.',
+    ),
+  ),
+  Category.author: Lesson(
+    title: Tr('Вопросы автора', 'Author’s questions'),
+    law: Tr('Задачи от автора vnxLOGIC', 'Puzzles from the author of vnxLOGIC'),
+    body: [
+      Tr(
+        'Подборка задач автора приложения.',
+        'A selection of puzzles by the author of the app.',
+      ),
+    ],
+    example: Tr('—', '—'),
+    mistake: Tr('—', '—'),
+  ),
+};

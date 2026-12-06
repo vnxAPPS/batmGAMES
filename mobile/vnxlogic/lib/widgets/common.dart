@@ -318,7 +318,17 @@ class PrimaryButton extends StatelessWidget {
                       Icon(icon, color: Palette.bgBottom, size: 24),
                       const SizedBox(width: 10),
                     ],
-                    Text(label, style: font(19, 800, color: Palette.bgBottom)),
+                    // Длинная подпись на узком экране уменьшается, а не
+                    // вылезает за кнопку.
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          style: font(19, 800, color: Palette.bgBottom),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -371,7 +381,15 @@ class GhostButton extends StatelessWidget {
                     Icon(icon, color: Palette.accentLight, size: 22),
                     const SizedBox(width: 10),
                   ],
-                  Text(label, style: font(17, 700, color: Palette.accentLight)),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: font(17, 700, color: Palette.accentLight),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

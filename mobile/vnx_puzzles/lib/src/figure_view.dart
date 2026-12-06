@@ -2,13 +2,16 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../logic/figures.dart';
-import '../theme.dart';
+import 'figures.dart';
 
 /// Клетка с фигурами: от одной до пяти одинаковых фигур, повёрнутых и
 /// закрашенных по правилу.
 class FigureView extends StatelessWidget {
-  const FigureView(this.figure, {super.key, this.color = Palette.accentLight});
+  const FigureView(
+    this.figure, {
+    super.key,
+    this.color = const Color(0xFFD9CCFF),
+  });
 
   final Figure figure;
   final Color color;

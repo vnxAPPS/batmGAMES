@@ -12,6 +12,7 @@ import 'package:vnxlogic/logic/session.dart';
 import 'package:vnxlogic/main.dart';
 import 'package:vnxlogic/results.dart';
 import 'package:vnxlogic/results_scope.dart';
+import 'package:vnxlogic/screens/lesson_screen.dart';
 import 'package:vnxlogic/screens/test_screen.dart';
 import 'package:vnxlogic/theme.dart';
 import 'package:vnxlogic/widgets/question_view.dart';
@@ -72,7 +73,7 @@ void main() {
     final results = await _results();
     await tester.pumpWidget(VnxLogicApp(results: results));
     await tester.pumpAndSettle();
-    expect(find.text('Logic test'), findsOneWidget);
+    expect(find.text('Logic on four laws'), findsOneWidget);
     expect(find.text('Not taken yet'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('take-test')));
@@ -158,7 +159,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('leave')));
     await tester.pumpAndSettle();
-    expect(find.text('Logic test'), findsOneWidget);
+    expect(find.text('Logic on four laws'), findsOneWidget);
     expect(results.testsTaken, 0);
   });
 
@@ -171,8 +172,20 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('training')));
     await tester.pumpAndSettle();
-    expect(find.text('Knights and liars'), findsOneWidget);
+    expect(find.text('Knights and knaves'), findsOneWidget);
+    expect(find.text('Law of identity'), findsOneWidget);
+    expect(
+      find.text('Author’s questions'),
+      findsNothing,
+      reason: 'hidden until it has questions',
+    );
+    await tester.ensureVisible(find.byKey(const Key('category-knights')));
     await tester.tap(find.byKey(const Key('category-knights')));
+    await tester.pumpAndSettle();
+    // Сначала урок, потом задачи.
+    expect(find.byKey(const Key('law')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('to-practice')));
+    await tester.tap(find.byKey(const Key('to-practice')));
     await tester.pumpAndSettle();
 
     var q = _current(tester);
@@ -191,6 +204,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Correct!'), findsOneWidget);
     expect(results.trained(q.id), isTrue);
+
+    // Урок можно открыть снова прямо из задач.
+    await tester.tap(find.byKey(const Key('lesson')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Knights always tell the truth, knaves always lie'),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.byKey(const Key('to-practice')));
+    await tester.tap(find.byKey(const Key('to-practice')));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('back')));
     await tester.pumpAndSettle();
@@ -258,6 +282,28 @@ void main() {
       );
       await tester.pump();
       expect(tester.takeException(), isNull, reason: q.id);
+    }
+  });
+
+  testWidgets('every lesson renders on a small phone in both languages', (
+    tester,
+  ) async {
+    _still(tester);
+    _screen(tester, const Size(320, 640));
+    final results = await _results();
+    for (final locale in const [Locale('en'), Locale('ru')]) {
+      for (final c in activeCategories) {
+        await tester.pumpWidget(
+          _app(
+            results,
+            LessonScreen(key: ValueKey('$c$locale'), category: c),
+            locale: locale,
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: '$c $locale');
+        expect(find.byKey(const Key('law')), findsOneWidget);
+      }
     }
   });
 

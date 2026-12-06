@@ -158,8 +158,8 @@ def store():
     d.text((x, 200), "vnx", font=font(96, 500), fill=DIM, anchor="ls")
     vnx_w = d.textlength("vnx", font=font(96, 500))
     d.text((x + vnx_w, 200), "LOGIC", font=font(96, 800), fill=VIOLET, anchor="ls")
-    d.text((x, 270), "Тест на логику", font=font(40, 700), fill=TEXT, anchor="ls")
-    d.text((x, 325), "фигуры · шифры · честные и лжецы", font=font(26, 600), fill=DIM, anchor="ls")
+    d.text((x, 270), "Логика на четырёх законах", font=font(40, 700), fill=TEXT, anchor="ls")
+    d.text((x, 325), "четыре закона · рыцари и лжецы · уроки", font=font(26, 600), fill=DIM, anchor="ls")
     fg.convert("RGB").save(STORE / "feature-1024x500.png")
 
 

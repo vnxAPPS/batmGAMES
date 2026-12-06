@@ -1,73 +1,128 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vnxlogic/logic/bank.dart';
-import 'package:vnxlogic/logic/figures.dart';
+import 'package:vnxlogic/logic/lessons.dart';
 import 'package:vnxlogic/logic/questions.dart';
 
 void main() {
-  test(
-    'every question is sound: the rule gives the answer, options differ',
-    () {
-      final errors = [for (final q in bank) ...q.verify()];
-      expect(errors, isEmpty, reason: errors.join('\n'));
-    },
-  );
+  test('every question is sound: the answer is computed by logic', () {
+    final errors = [for (final q in bank) ...q.verify()];
+    expect(errors, isEmpty, reason: errors.join('\n'));
+  });
 
   test('ids are unique', () {
     final ids = bank.map((q) => q.id).toList();
     expect(ids.toSet().length, ids.length);
   });
 
-  test('each category has easy, medium and hard questions', () {
-    for (final c in Category.values) {
-      final d = byCategory(c).map((q) => q.difficulty).toSet();
-      expect(d, containsAll([1, 2, 3]), reason: '$c has difficulties $d');
-    }
+  test(
+    'every active rubric has a lesson and easy, medium and hard questions',
+    () {
+      for (final c in activeCategories) {
+        expect(lessons[c], isNotNull, reason: '$c');
+        final d = byCategory(c).map((q) => q.difficulty).toSet();
+        expect(d, containsAll([1, 2, 3]), reason: '$c has difficulties $d');
+      }
+    },
+  );
+
+  test('only logic: the four laws and knights, the author rubric hidden while empty', () {
+    expect(activeCategories, [
+      Category.identity,
+      Category.contradiction,
+      Category.excludedMiddle,
+      Category.sufficientReason,
+      Category.knights,
+    ]);
   });
 
-  test('answers are spread over the option slots', () {
-    final slots = <int, int>{};
-    for (final q in bank.where(
-      (q) => q.options.length == 4 && q is! SyllogismQuestion,
-    )) {
-      slots[q.answer] = (slots[q.answer] ?? 0) + 1;
+  test('answers are not always in the same place', () {
+    for (final c in activeCategories) {
+      final slots = byCategory(c).map((q) => q.answer).toSet();
+      expect(
+        slots.length,
+        greaterThanOrEqualTo(2),
+        reason: '$c answers: $slots',
+      );
     }
-    expect(slots.length, greaterThanOrEqualTo(3), reason: '$slots');
   });
 
   test('texts are filled in both languages', () {
     for (final q in bank) {
-      for (final t in [q.prompt, q.explanation]) {
+      for (final t in [
+        q.prompt,
+        q.explanation,
+        ...q.premises,
+        for (final o in q.options) o.text,
+      ]) {
         expect(t.ru.trim(), isNotEmpty, reason: q.id);
         expect(t.en.trim(), isNotEmpty, reason: q.id);
-        expect(t.ru, isNot(contains('…')), reason: '${q.id}: ${t.ru}');
+      }
+    }
+    for (final l in lessons.values) {
+      for (final t in [l.title, l.law, ...l.body]) {
+        expect(t.ru.trim(), isNotEmpty);
+        expect(t.en.trim(), isNotEmpty);
       }
     }
   });
 
   group('logic engines', () {
-    test('syllogisms: classic valid and invalid forms', () {
-      const all01 = Stmt(Quant.all, 0, 1), all12 = Stmt(Quant.all, 1, 2);
-      expect(judge([all01, all12], const Stmt(Quant.all, 0, 2)), Verdict.yes);
-      expect(judge([all01], const Stmt(Quant.all, 1, 0)), Verdict.cannotTell);
+    test('propositional: valid and invalid forms', () {
+      const a = PropSentence(V('a'), Tr('a', 'a'));
+      const b = PropSentence(V('b'), Tr('b', 'b'));
+      const ab = PropSentence(Imp(V('a'), V('b')), Tr('a→b', 'a→b'));
+      const notA = PropSentence(Not(V('a')), Tr('¬a', '¬a'));
+      const notB = PropSentence(Not(V('b')), Tr('¬b', '¬b'));
+      expect(judge([ab, a], b), Verdict.yes, reason: 'modus ponens');
+      expect(judge([ab, notB], notA), Verdict.yes, reason: 'modus tollens');
       expect(
-        judge([const Stmt(Quant.no, 0, 1)], const Stmt(Quant.some, 0, 1)),
-        Verdict.no,
+        judge([ab, b], a),
+        Verdict.cannotTell,
+        reason: 'affirming the consequent',
       );
       expect(
-        judge([all01, const Stmt(Quant.no, 0, 1)], all01),
-        isNull,
-        reason: 'contradiction',
+        judge([ab, notA], notB),
+        Verdict.cannotTell,
+        reason: 'denying the antecedent',
       );
+      expect(judge([a, notA], b), isNull, reason: 'contradictory premises');
     });
 
-    test('ciphers wrap around the alphabet', () {
-      expect(const Cipher(shift: 1).apply('ЯЗЬ', ruAlphabet), 'АИЭ');
-      expect(const Cipher(shift: -1).apply('MAP', enAlphabet), 'LZO');
+    test('categorical: the square of opposition', () {
+      const t = [Term('с', 'с', 's', 's'), Term('п', 'п', 'p', 'p')];
+      CatSentence s(Quant q) => CatSentence(Stmt(q, 0, 1), t);
+      bool canBoth(Quant x, Quant y, {required bool truth}) =>
+          truthTable([s(x), s(y)]).any((r) => r[0] == truth && r[1] == truth);
+      // Противоречащие: не оба истинны и не оба ложны.
+      expect(canBoth(Quant.all, Quant.someNot, truth: true), isFalse);
+      expect(canBoth(Quant.all, Quant.someNot, truth: false), isFalse);
+      expect(canBoth(Quant.no, Quant.some, truth: false), isFalse);
+      // Противные: не оба истинны, но оба ложны — могут.
+      expect(canBoth(Quant.all, Quant.no, truth: true), isFalse);
+      expect(canBoth(Quant.all, Quant.no, truth: false), isTrue);
+      // Подпротивные: оба истинны — могут, оба ложны — нет.
+      expect(canBoth(Quant.some, Quant.someNot, truth: true), isTrue);
+      expect(canBoth(Quant.some, Quant.someNot, truth: false), isFalse);
+    });
+
+    test('a four-term syllogism is invalid', () {
+      // Все M1 — P; все S — M2; значит, все S — P: нет, если M1 ≠ M2.
+      final premises = [
+        const Stmt(Quant.all, 1, 3),
+        const Stmt(Quant.all, 0, 2),
+      ];
       expect(
-        const Cipher(shift: 1, byPosition: true).apply('CAT', enAlphabet),
-        'DCW',
+        judgeStmts(premises, const Stmt(Quant.all, 0, 3), 4),
+        Verdict.cannotTell,
       );
-      expect(const Cipher(reverse: true).apply('STAR', enAlphabet), 'RATS');
+      expect(
+        judgeStmts(
+          [for (final p in premises) p.rename(2, 1)],
+          const Stmt(Quant.all, 0, 3),
+          4,
+        ),
+        Verdict.yes,
+      );
     });
   });
 
@@ -77,17 +132,60 @@ void main() {
       Term('б', 'б', 'b', 'b'),
       Term('в', 'в', 'c', 'c'),
     ];
-    test('wrong syllogism verdict', () {
-      const q = SyllogismQuestion(
+
+    test('wrong inference verdict', () {
+      const q = InferenceQuestion(
         id: 'bad',
         difficulty: 1,
-        terms: t,
-        premises: [Stmt(Quant.all, 0, 1)],
-        conclusion: Stmt(Quant.all, 1, 0),
+        given: [CatSentence(Stmt(Quant.all, 0, 1), t)],
+        conclusion: CatSentence(Stmt(Quant.all, 1, 0), t),
         verdict: Verdict.yes,
         explanation: Tr('-', '-'),
       );
       expect(q.verify(), isNotEmpty);
+    });
+
+    test('a pair called compatible when it is not', () {
+      const q = PairQuestion(
+        id: 'bad',
+        difficulty: 1,
+        bothFalse: false,
+        possible: true,
+        a: PropSentence(V('x'), Tr('x', 'x')),
+        b: PropSentence(Not(V('x')), Tr('¬x', '¬x')),
+        explanation: Tr('-', '-'),
+      );
+      expect(q.verify(), isNotEmpty);
+    });
+
+    test('negation with two equivalent right answers', () {
+      const q = NegationQuestion(
+        id: 'bad',
+        difficulty: 1,
+        statement: CatSentence(Stmt(Quant.some, 0, 1), t),
+        choices: [
+          CatSentence(Stmt(Quant.no, 0, 1), t),
+          CatSentence(Stmt(Quant.no, 1, 0), t),
+        ],
+        explanation: Tr('-', '-'),
+      );
+      expect(q.verify().single, contains('2 options'));
+    });
+
+    test('an equivocation that is really valid', () {
+      const q = EquivocationQuestion(
+        id: 'bad',
+        difficulty: 1,
+        terms: 4,
+        split: 2,
+        merged: 1,
+        lines: [Tr('-', '-')],
+        model: [Stmt(Quant.all, 0, 1), Stmt(Quant.all, 1, 3)],
+        conclusion: Stmt(Quant.all, 0, 3),
+        flaw: Flaw.equivocation,
+        explanation: Tr('-', '-'),
+      );
+      expect(q.verify().join(), contains('logic gives Flaw.none'));
     });
 
     test('knights puzzle with two solutions', () {
@@ -95,7 +193,7 @@ void main() {
         id: 'bad',
         difficulty: 1,
         people: [Tr('А', 'A'), Tr('Б', 'B')],
-        claims: [Claim(0, Honest(0), Tr('-', '-'))],
+        claims: [Claim(0, Knight(0), Tr('-', '-'))],
         choices: [
           (Tr('-', '-'), [true, true]),
           (Tr('-', '-'), [false, false]),
@@ -104,56 +202,6 @@ void main() {
         explanation: Tr('-', '-'),
       );
       expect(q.verify().single, contains('consistent assignments'));
-    });
-
-    test('order puzzle whose answer is not forced', () {
-      const q = OrderQuestion(
-        id: 'bad',
-        difficulty: 1,
-        people: [Tr('А', 'A'), Tr('Б', 'B'), Tr('В', 'C')],
-        facts: [Before(0, 1)],
-        story: Tr('-', '-'),
-        ask: Tr('-', '-'),
-        place: 0,
-        choices: [0, 1, 2, -1],
-        answer: 0,
-        explanation: Tr('-', '-'),
-      );
-      expect(q.verify(), isNotEmpty);
-    });
-
-    test('odd one out with two possible answers', () {
-      const q = OddNumberQuestion(
-        id: 'bad',
-        difficulty: 1,
-        items: [3, 7, 9, 11, 14],
-        odd: 2,
-        trait: 'prime',
-        explanation: Tr('-', '-'),
-      );
-      expect(q.verify().join(), contains('even'));
-    });
-
-    test('matrix cells that no simple rule explains', () {
-      // A checkerboard is not one of the rules a player is expected to see.
-      final p = predictions<String>(
-        (r, c) => (r == 2 && c == 2) ? null : ((r + c).isEven ? 'A' : 'B'),
-      );
-      expect(p, isEmpty);
-      // A clean "by column" grid predicts exactly one value.
-      expect(predictions<int>((r, c) => (r == 2 && c == 2) ? null : c + 1), {
-        3,
-      });
-    });
-
-    test('sequence that runs out of room', () {
-      const q = SequenceQuestion(
-        id: 'bad',
-        difficulty: 1,
-        start: Figure(Shape.circle, count: 3),
-        dCount: 1,
-      );
-      expect(q.verify().join(), contains('figures'));
     });
   });
 }
