@@ -10,6 +10,7 @@ export const CATEGORIES = ['arcade', 'puzzle', 'strategy', 'rhythm', 'education'
 const SLUG = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const URL_PATH = /^[a-z0-9][a-z0-9/_.-]*\/$/;
 const COLOR = /^#[0-9A-Fa-f]{6}$/;
+const ICON = /^[a-z0-9][a-z0-9/_.-]*\.(png|webp|svg)$/;
 
 /** Problems with a catalogue, as readable strings; empty when it is fine. */
 export function validateCatalog(data) {
@@ -32,6 +33,9 @@ export function validateCatalog(data) {
       if (!t || typeof t !== 'object' || !t.ru || !t.en) errors.push(`${at}: ${field} needs ru and en`);
     }
     if (typeof g.emoji !== 'string' || !g.emoji) errors.push(`${at}: emoji missing`);
+    if (g.icon !== undefined && (!ICON.test(g.icon) || g.icon.includes('..'))) {
+      errors.push(`${at}: icon must be a relative image path like "folder/logo.png"`);
+    }
     if (!COLOR.test(g.color ?? '')) errors.push(`${at}: color must be #RRGGBB`);
     if (g.type === 'module' && g.url) errors.push(`${at}: a module has no url, play.html runs it`);
     if (g.type !== 'module' && !URL_PATH.test(g.url ?? '')) errors.push(`${at}: ${g.type} needs a url like "folder/"`);

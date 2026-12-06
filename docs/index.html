@@ -214,6 +214,11 @@
   }
   .card.app { border-color: color-mix(in srgb, var(--glow) 35%, transparent); }
   .card.app .emoji { font-weight: 900; color: var(--glow); text-shadow: 0 0 18px var(--glow); }
+  /* Логотип игры вместо символа: размер следует за размером «эмодзи» */
+  .emoji img {
+    display: block; width: 1.15em; height: 1.15em; border-radius: 22%;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--glow) 45%, transparent);
+  }
   .catalog-error {
     width: 100%; max-width: 480px; padding: 16px; border-radius: 16px;
     background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.3);
@@ -378,7 +383,15 @@
       + '<span class="emoji"></span><h2></h2><p></p>'
       + (game.studio ? '<span class="studio"></span>' : '');
     if (badgeText) el.querySelector('.badge').textContent = badgeText;
-    el.querySelector('.emoji').textContent = game.emoji;
+    const mark = el.querySelector('.emoji');
+    mark.textContent = game.emoji;
+    if (game.icon) {
+      // Логотип игры; если файл не загрузится, остаётся символ из поля emoji.
+      const logo = new Image();
+      logo.alt = '';  // декоративный: рядом название игры
+      logo.addEventListener('load', () => mark.replaceChildren(logo));
+      logo.src = game.icon;
+    }
     el.querySelector('h2').textContent = batm.t(game.title);
     el.querySelector('p').textContent = batm.t(game.description);
     if (game.studio) el.querySelector('.studio').textContent = game.studio;
