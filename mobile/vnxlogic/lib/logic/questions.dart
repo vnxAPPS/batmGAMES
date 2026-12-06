@@ -190,15 +190,19 @@ class SequenceQuestion extends Question {
     }
     if (dCount != 0) {
       final n = dCount.abs();
+      const ruWords = {1: 'одну', 2: 'две', 3: 'три'};
+      const enWords = {1: 'one', 2: 'two', 3: 'three'};
+      final r = ruWords[n] ?? '$n';
+      final e = enWords[n] ?? '$n';
       ru.add(
         dCount > 0
-            ? 'фигур становится на $n больше'
-            : 'фигур становится на $n меньше',
+            ? 'фигур становится на $r больше'
+            : 'фигур становится на $r меньше',
       );
       en.add(
         dCount > 0
-            ? 'there ${n == 1 ? 'is' : 'are'} $n more'
-            : 'there ${n == 1 ? 'is' : 'are'} $n fewer',
+            ? 'there ${n == 1 ? 'is' : 'are'} $e more ${n == 1 ? 'figure' : 'figures'}'
+            : 'there ${n == 1 ? 'is' : 'are'} $e ${n == 1 ? 'figure' : 'figures'} fewer',
       );
     }
     if (fills != null) {
@@ -385,8 +389,8 @@ class MatrixQuestion extends Question {
     };
     String countRu(RuleKind k) => switch (k) {
       RuleKind.constant => 'число фигур везде одинаковое',
-      RuleKind.byRow => 'в строке одинаковое число фигур',
-      RuleKind.byCol => 'в столбце одинаковое число фигур',
+      RuleKind.byRow => 'в каждой строке одинаковое число фигур',
+      RuleKind.byCol => 'в каждом столбце одинаковое число фигур',
       RuleKind.cyclePlus || RuleKind.cycleMinus =>
         'в каждой строке и столбце все три количества фигур по разу',
     };
@@ -1033,16 +1037,19 @@ class Cipher {
       );
     } else if (shift != 0) {
       final n = shift.abs();
-      ru.add(
-        shift > 0
-            ? 'каждая буква заменяется на стоящую через $n дальше по алфавиту'
-            : 'каждая буква заменяется на стоящую на $n раньше по алфавиту',
-      );
-      en.add(
-        shift > 0
-            ? 'each letter is replaced by the one $n further along the alphabet'
-            : 'each letter is replaced by the one $n earlier in the alphabet',
-      );
+      ru.add(switch ((shift > 0, n)) {
+        (true, 1) => 'каждая буква заменяется на следующую по алфавиту',
+        (false, 1) => 'каждая буква заменяется на предыдущую по алфавиту',
+        (true, _) => 'каждая буква сдвигается по алфавиту на $n вперёд',
+        (false, _) => 'каждая буква сдвигается по алфавиту на $n назад',
+      });
+      en.add(switch ((shift > 0, n)) {
+        (true, 1) => 'each letter is replaced by the next one in the alphabet',
+        (false, 1) =>
+          'each letter is replaced by the previous one in the alphabet',
+        (true, _) => 'each letter moves $n places forward in the alphabet',
+        (false, _) => 'each letter moves $n places back in the alphabet',
+      });
     }
     return Tr(ru.join(', затем '), en.join(', then '));
   }
