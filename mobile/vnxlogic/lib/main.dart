@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'device.dart';
+import 'host/host.dart';
+import 'results.dart';
+import 'results_scope.dart';
+import 'screens/home_screen.dart';
+import 'theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Device.init();
+  // Телефон держим вертикально, телевизор — горизонтально.
+  await SystemChrome.setPreferredOrientations(
+    Device.isTv
+        ? [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]
+        : [DeviceOrientation.portraitUp],
+  );
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
+  final prefs = await SharedPreferences.getInstance();
+  final results = Results(prefs);
+  // В batmGAMES подтягиваем результаты из облака Telegram; в приложении — ничего.
+  await Host.instance.attach(results);
+  runApp(VnxLogicApp(results: results, tv: Device.isTv));
+}
+
+class VnxLogicApp extends StatelessWidget {
+  const VnxLogicApp({super.key, required this.results, this.tv = false});
+
+  final Results results;
+
+  /// Запуск на телевизоре: отступы от краёв кадра.
+  final bool tv;
+
+  /// Кнопка «ОК» пульта и кнопка A геймпада нажимают выбранную кнопку,
+  /// как Enter на клавиатуре.
+  static final shortcuts = <ShortcutActivator, Intent>{
+    ...WidgetsApp.defaultShortcuts,
+    const SingleActivator(LogicalKeyboardKey.select): const ActivateIntent(),
+    const SingleActivator(LogicalKeyboardKey.gameButtonA):
+        const ActivateIntent(),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return ResultsScope(
+      results: results,
+      child: MaterialApp(
+        title: 'vnxLOGIC',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        supportedLocales: const [Locale('en'), Locale('ru')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        shortcuts: shortcuts,
+        navigatorObservers: [Host.instance.navigatorObserver],
+        // Телевизор может обрезать края кадра: Google советует держать
+        // кнопки и текст в 5% от краёв. Фон при этом идёт до самого края —
+        // отступ добавляется к безопасной зоне, которую учитывают экраны.
+        builder: tv
+            ? (context, child) {
+                final mq = MediaQuery.of(context);
+                return MediaQuery(
+                  data: mq.copyWith(
+                    padding:
+                        mq.padding +
+                        const EdgeInsets.symmetric(
+                          horizontal: 48,
+                          vertical: 27,
+                        ),
+                  ),
+                  child: child!,
+                );
+              }
+            : null,
+        home: const HomeScreen(),
+      ),
+    );
+  }
+}
