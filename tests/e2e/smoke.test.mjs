@@ -416,3 +416,60 @@ describe('old links', () => {
     });
   }
 });
+
+// ── The way out of a game ───────────────────────────────────────────────
+//
+// In a plain browser Telegram's own back button does not exist, so the page's
+// back button is the only way out. The start, "game over" and error screens
+// live in an overlay, and the overlay once lay on top of the header: players
+// saw the arrow but could not press it and could not leave a game.
+
+describe('the way out of a game', () => {
+  /** Is the page's back button the topmost thing at its own centre? */
+  const backIsReachable = (page, selector = '#back-btn') => page.evaluate((sel) => {
+    const b = document.querySelector(sel);
+    const r = b.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return hit === b || b.contains(hit);
+  }, selector);
+
+  for (const game of [...modules, ...soon.filter((g) => g.type === 'module')]) {
+    test(`${game.slug}: the start screen does not cover the back button`, async () => {
+      const { page, context, errors } = await openPage(`play.html?game=${game.slug}`);
+      await page.waitForSelector('#overlay-screen:not(.hidden)');
+      assert.ok(await backIsReachable(page), 'the overlay covers the back button');
+      await page.click('#back-btn');
+      await page.waitForSelector('#grid-live .card');
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+  }
+
+  test('the game over screen does not cover the back button', async () => {
+    const slug = modules[0].slug;
+    const { page, context, errors } = await openPage(`play.html?game=${slug}`);
+    await page.waitForSelector('#start-screen:not(.hidden)');
+    await page.click('#play-btn');
+    await page.waitForSelector('#overlay-screen.hidden', { state: 'attached' });
+    await page.evaluate(async () => {
+      const platform = (await import(new URL('_platform/platform.js', location.href).href)).default;
+      platform.gameOver(1);
+    });
+    await page.waitForSelector('#gameover-screen:not(.hidden)');
+    assert.ok(await backIsReachable(page), 'the game over screen covers the back button');
+    await page.click('#back-btn');
+    await page.waitForSelector('#grid-live .card');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  for (const [name, path] of [['territory', 'territory/'], ['character', 'character/']]) {
+    test(`${name}: the page has a reachable back button to the catalogue`, async () => {
+      const { page, context } = await openPage(path);
+      assert.ok(await backIsReachable(page, '.back-btn'), `${name}: back button is covered`);
+      await page.click('.back-btn');
+      await page.waitForSelector('#grid-live .card');
+      await context.close();
+    });
+  }
+});
