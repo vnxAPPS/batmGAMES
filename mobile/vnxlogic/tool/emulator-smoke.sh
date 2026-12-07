@@ -93,27 +93,31 @@ shot home
 if seen 'Пройти тест'; then summary "- язык интерфейса: русский"; else summary "- язык интерфейса: английский"; fi
 
 tap 'Пройти тест|Take the test' && sleep 2 && shot test-first
-answered=0
-for i in $(seq 1 20); do
+# Отвечаем первым вариантом, пока не появится результат. Нажатие, которое
+# пришлось на смену вопроса, приложение не засчитывает — тогда просто
+# нажимаем ещё раз; главное, чтобы тест дошёл до конца.
+taps=0
+for _ in $(seq 1 40); do
+  if seen 'Твой результат|Your result'; then break; fi
   tap '^(Вариант|Option) 1(:|$)' || break
-  answered=$i
-  sleep 1
-  case $i in
+  taps=$((taps + 1))
+  sleep 2
+  case $taps in
     6) shot test-6 ;;
     11) shot test-11 ;;
     16) shot test-16 ;;
   esac
 done
-sleep 3
+sleep 2
 if seen 'Твой результат|Your result'; then
-  summary "- тест пройден до конца ($answered ответов): результат показан"
+  summary "- тест пройден до конца: результат показан (нажатий: $taps)"
   shot result
 else
-  echo "::error::Тест не дошёл до экрана результата (ответов: $answered)."
+  echo "::error::Тест не дошёл до экрана результата (нажатий: $taps)."
   shot no-result
   fail=1
 fi
-tap '^1\. ' && sleep 2 && shot review
+tap '^1\. (Закон|Исключ|Достаточ|Что следует|Рыцари|Law|Non-|Excluded|Sufficient|What follows|Knights)' && sleep 2 && shot review
 adb shell input keyevent 4
 sleep 2
 shot home-best
