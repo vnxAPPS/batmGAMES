@@ -261,3 +261,63 @@ class EquivocationQuestion extends Question {
     return errors;
   }
 }
+
+// ── Что обязательно следует: три варианта, верен один ──────────────────────
+
+/// Условие и три вывода; обязательно следует ровно один.
+///
+/// [background] — то, что понятно из слов, но не сказано отдельно (например,
+/// «треснутая» значит «не целая»). Эти посылки участвуют в проверке, но не
+/// показываются.
+class FollowsQuestion extends Question {
+  const FollowsQuestion({
+    required super.id,
+    required super.difficulty,
+    required this.given,
+    required this.choices,
+    required this.explanation,
+    this.background = const [],
+  });
+
+  final List<Sentence> given;
+  final List<Sentence> background;
+  final List<Sentence> choices;
+
+  @override
+  final Tr explanation;
+
+  @override
+  Category get category => Category.follows;
+
+  @override
+  List<Tr> get premises => [for (final s in given) s.text];
+
+  @override
+  Tr get prompt => const Tr(
+    'Что из этого обязательно следует?',
+    'Which of these necessarily follows?',
+  );
+
+  @override
+  List<TextOption> get options => [for (final c in choices) TextOption(c.text)];
+
+  /// Варианты, которые следуют из условия.
+  List<int> get following => [
+    for (var i = 0; i < choices.length; i++)
+      if (judge([...given, ...background], choices[i]) == Verdict.yes) i,
+  ];
+
+  @override
+  int get answer => following.isEmpty ? -1 : following.first;
+
+  @override
+  List<String> verify() {
+    if (judge([...given, ...background], given.first) == null) {
+      return ['$id: premises contradict each other'];
+    }
+    final f = following;
+    return f.length == 1
+        ? []
+        : ['$id: ${f.length} options follow (${f.join(', ')})'];
+  }
+}

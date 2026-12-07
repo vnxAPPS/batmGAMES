@@ -162,11 +162,16 @@ class PropSentence extends Sentence {
 
 /// Категорическое высказывание; текст строится из понятий.
 class CatSentence extends Sentence {
-  const CatSentence(this.stmt, this.terms);
+  const CatSentence(this.stmt, this.terms, [this.wording]);
   final Stmt stmt;
   final List<Term> terms;
+
+  /// Свой текст вместо построенного из понятий: «Не бывает фрюшек,
+  /// которые не умеют свистеть» — это то же «Все фрюшки умеют свистеть».
+  final Tr? wording;
+
   @override
-  Tr get text => stmt.text(terms);
+  Tr get text => wording ?? stmt.text(terms);
 }
 
 /// Таблица истинности: для каждого возможного мира — истинность каждого

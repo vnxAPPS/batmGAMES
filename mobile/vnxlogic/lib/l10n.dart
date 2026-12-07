@@ -82,6 +82,7 @@ class L10n {
     Category.excludedMiddle => ru ? 'Исключённое третье' : 'Excluded middle',
     Category.sufficientReason =>
       ru ? 'Достаточное основание' : 'Sufficient reason',
+    Category.follows => ru ? 'Что следует' : 'What follows',
     Category.knights => ru ? 'Рыцари и лжецы' : 'Knights and knaves',
     Category.author => ru ? 'Вопросы автора' : 'Author’s questions',
   };
@@ -94,6 +95,8 @@ class L10n {
     Category.excludedMiddle =>
       ru ? 'Отрицание и третьего не дано' : 'Negation, no third option',
     Category.sufficientReason => ru ? 'Следует ли вывод' : 'Does it follow',
+    Category.follows =>
+      ru ? 'Выбери обязательный вывод' : 'Pick the necessary conclusion',
     Category.knights => ru ? 'Кто говорит правду' : 'Who tells the truth',
     Category.author => ru ? 'Задачи автора' : 'Puzzles by the author',
   };

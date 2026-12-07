@@ -113,6 +113,35 @@ const lessons = <Category, Lesson>{
       'Taking a consequence for a ground: since the effect is here, this must have been the cause.',
     ),
   ),
+  Category.follows: Lesson(
+    title: Tr('Что следует', 'What follows'),
+    law: Tr(
+      'Ни больше, ни меньше сказанного',
+      'No more and no less than what is said',
+    ),
+    body: [
+      Tr(
+        'Выбирайте только то, что обязательно верно, если верно условие. Пересказ условия другими словами — тоже следствие.',
+        'Choose only what must be true if the statement is true. Restating it in other words also counts.',
+      ),
+      Tr(
+        'Не следуют: догадки о причинах, подробности, которых нет в условии, и перевёрнутые правила — «если B, то A» вместо «если A, то B».',
+        'What does not follow: guesses about causes, details that are not in the statement, and reversed rules — “if B then A” instead of “if A then B”.',
+      ),
+      Tr(
+        'Слова в задачах выдуманы нарочно: так рассуждаешь по форме, а не по знанию о мире.',
+        'The words in the puzzles are made up on purpose: you reason by form, not by what you know about the world.',
+      ),
+    ],
+    example: Tr(
+      '«Кузявка любит и дождь, и снег». Следует: «кузявка любит снег». Не следует: «дождь она любит больше».',
+      '“The kuzyavka loves both rain and snow.” Follows: “it loves snow”. Does not follow: “it loves rain more”.',
+    ),
+    mistake: Tr(
+      'Выбирать то, что правдоподобно или «скорее всего так», вместо того, что так обязательно.',
+      'Choosing what is plausible or “most likely”, instead of what must be so.',
+    ),
+  ),
   Category.knights: Lesson(
     title: Tr('Рыцари и лжецы', 'Knights and knaves'),
     law: Tr(

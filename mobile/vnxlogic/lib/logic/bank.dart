@@ -1164,6 +1164,1087 @@ const _knights = <Question>[
   ),
 ];
 
+// ── Что обязательно следует ────────────────────────────────────────────────
+//
+// Формат классического теста на логику: условие о выдуманных существах и
+// три вывода, из которых обязательно следует один. Слова и задачи свои.
+
+PropSentence _p(F f, String ru, String en) => PropSentence(f, Tr(ru, en));
+CatSentence _w(Quant q, int x, int y, List<Term> t, String ru, String en) =>
+    CatSentence(Stmt(q, x, y), t, Tr(ru, en));
+
+F _xor(F a, F b) => And(Or(a, b), Not(And(a, b)));
+
+const _frushka = [
+  Term('фрюшка', 'фрюшки', 'frushka', 'frushkas'),
+  Term('свистун', 'свистуны', 'whistler', 'whistlers'),
+];
+const _drambus = [
+  Term(
+    'пойманный драмбус',
+    'пойманные драмбусы',
+    'caught drambus',
+    'caught drambuses',
+  ),
+  Term('драмбус', 'драмбусы', 'drambus', 'drambuses'),
+  Term('крапчатый', 'крапчатые', 'speckled one', 'speckled ones'),
+];
+const _vilyushka = [
+  Term('вилюшка', 'вилюшки', 'vilyushka', 'vilyushkas'),
+  Term('кривохвостая', 'кривохвостые', 'crooked tail', 'crooked tails'),
+];
+const _bublyuk = [
+  Term('бублюк', 'бублюки', 'bublyuk', 'bublyuks'),
+  Term('носящий шляпу', 'носящие шляпу', 'hat wearer', 'hat wearers'),
+  Term('получивший пирожок', 'получившие пирожок', 'pie getter', 'pie getters'),
+];
+const _bzyuk = [
+  Term('бзюк', 'бзюки', 'bzyuk', 'bzyuks'),
+  Term('пловец', 'пловцы', 'swimmer', 'swimmers'),
+  Term('не пловец', 'не пловцы', 'non-swimmer', 'non-swimmers'),
+];
+const _shell = [
+  Term('найденная ракушка', 'найденные ракушки', 'found shell', 'found shells'),
+  Term('ракушка мумбоза', 'ракушки мумбоза', 'mumboz shell', 'mumboz shells'),
+  Term('треснутая', 'треснутые', 'cracked one', 'cracked ones'),
+];
+const _fyuk = [
+  Term('фьюк', 'фьюки', 'fyuk', 'fyuks'),
+  Term('прозрачный', 'прозрачные', 'transparent one', 'transparent ones'),
+];
+
+final _follows = <Question>[
+  FollowsQuestion(
+    id: 'fw-kuzyavka',
+    difficulty: 1,
+    given: [
+      _p(
+        And(V('rain'), V('snow')),
+        'Кузявка любит и дождь, и снег.',
+        'The kuzyavka loves both rain and snow.',
+      ),
+    ],
+    choices: [
+      _p(
+        Not(V('rain')),
+        'Кузявка не любит дождь.',
+        'The kuzyavka does not love rain.',
+      ),
+      _p(V('snow'), 'Кузявка любит снег.', 'The kuzyavka loves snow.'),
+      _p(
+        V('more'),
+        'Дождь кузявка любит больше, чем снег.',
+        'The kuzyavka loves rain more than snow.',
+      ),
+    ],
+    explanation: const Tr(
+      'Из «любит и то, и другое» следует каждая часть отдельно. Что она любит больше — в условии не сказано.',
+      'From “loves both” each part follows on its own. Which one it loves more is not said.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-tyvra',
+    difficulty: 1,
+    given: [
+      _p(
+        Or(V('fluffy'), V('eared')),
+        'Тывра или пушистая, или ушастая, или то и другое сразу.',
+        'The tyvra is fluffy, or big-eared, or both.',
+      ),
+    ],
+    choices: [
+      _p(
+        V('fluffy'),
+        'Тывра не может быть гладкой.',
+        'The tyvra cannot be smooth.',
+      ),
+      _p(
+        Not(And(Not(V('fluffy')), Not(V('eared')))),
+        'Тывра не может быть одновременно гладкой и безухой.',
+        'The tyvra cannot be smooth and earless at once.',
+      ),
+      _p(
+        Not(And(V('fluffy'), Not(V('eared')))),
+        'Тывра не может быть одновременно пушистой и безухой.',
+        'The tyvra cannot be fluffy and earless at once.',
+      ),
+    ],
+    explanation: const Tr(
+      'Условие исключает только один случай: ни пушистая, ни ушастая. Значит, гладкой и безухой сразу тывра быть не может.',
+      'The statement rules out one case only: neither fluffy nor big-eared. So the tyvra cannot be smooth and earless at once.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-gulbik',
+    difficulty: 1,
+    given: [
+      _p(
+        Imp(V('laugh'), V('hic')),
+        'Если гульбика рассмешить, он начнёт икать.',
+        'If you make the gulbik laugh, it starts hiccuping.',
+      ),
+    ],
+    choices: [
+      _p(
+        Imp(V('hic'), V('laugh')),
+        'Если гульбик икает, значит, его рассмешили.',
+        'If the gulbik hiccups, someone made it laugh.',
+      ),
+      _p(
+        Imp(Not(V('laugh')), Not(V('hic'))),
+        'Если гульбика не смешить, он не будет икать.',
+        'If nobody makes it laugh, it will not hiccup.',
+      ),
+      _p(
+        Imp(Not(V('hic')), Not(V('laugh'))),
+        'Если гульбик не икает, значит, его не смешили.',
+        'If the gulbik is not hiccuping, nobody made it laugh.',
+      ),
+    ],
+    explanation: const Tr(
+      'Из «если A, то B» следует «если не B, то не A». А икать гульбик может и по другим причинам.',
+      'From “if A then B” follows “if not B then not A”. The gulbik may hiccup for other reasons too.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-frushka',
+    difficulty: 1,
+    given: [
+      _w(
+        Quant.all,
+        0,
+        1,
+        _frushka,
+        'Все фрюшки умеют свистеть.',
+        'All frushkas can whistle.',
+      ),
+    ],
+    choices: [
+      _w(
+        Quant.all,
+        1,
+        0,
+        _frushka,
+        'Все, кто умеет свистеть, — фрюшки.',
+        'Everyone who can whistle is a frushka.',
+      ),
+      _w(
+        Quant.someNot,
+        0,
+        1,
+        _frushka,
+        'Бывают фрюшки, которые не умеют свистеть.',
+        'Some frushkas cannot whistle.',
+      ),
+      _w(
+        Quant.all,
+        0,
+        1,
+        _frushka,
+        'Не бывает фрюшек, которые не умеют свистеть.',
+        'There is no frushka that cannot whistle.',
+      ),
+    ],
+    explanation: const Tr(
+      '«Все умеют» и «не бывает тех, кто не умеет» — одно и то же. А свистеть могут и не только фрюшки.',
+      '“All can” and “there is none who cannot” say the same thing. And frushkas may not be the only whistlers.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-khlypka',
+    difficulty: 1,
+    given: [
+      _p(
+        _xor(V('sweet'), V('sour')),
+        'Хлыпки бывают либо сладкие, либо кислые — одно из двух.',
+        'A khlypka is either sweet or sour — one of the two.',
+      ),
+      _p(
+        Not(Not(V('sour'))),
+        'Неправда, что эта хлыпка не кислая.',
+        'It is not true that this khlypka is not sour.',
+      ),
+    ],
+    choices: [
+      _p(V('sour'), 'Эта хлыпка кислая.', 'This khlypka is sour.'),
+      _p(V('sweet'), 'Эта хлыпка сладкая.', 'This khlypka is sweet.'),
+      _p(
+        And(V('sweet'), V('sour')),
+        'Эта хлыпка кисло-сладкая.',
+        'This khlypka is sweet and sour.',
+      ),
+    ],
+    explanation: const Tr(
+      '«Неправда, что не кислая» — двойное отрицание, то есть кислая.',
+      '“Not true that it is not sour” is a double negation: it is sour.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-drambus',
+    difficulty: 2,
+    given: [
+      _w(
+        Quant.all,
+        0,
+        1,
+        _drambus,
+        'Поймано уже несколько драмбусов.',
+        'Several drambuses have been caught.',
+      ),
+      _w(
+        Quant.all,
+        0,
+        2,
+        _drambus,
+        'Все пойманные драмбусы — в крапинку.',
+        'All the caught drambuses are speckled.',
+      ),
+    ],
+    choices: [
+      _w(
+        Quant.all,
+        1,
+        2,
+        _drambus,
+        'Все драмбусы на свете — в крапинку.',
+        'Every drambus in the world is speckled.',
+      ),
+      _w(
+        Quant.someNot,
+        0,
+        2,
+        _drambus,
+        'Некоторые из пойманных драмбусов могут оказаться без крапинок.',
+        'Some of the caught drambuses may turn out unspeckled.',
+      ),
+      _w(
+        Quant.some,
+        1,
+        2,
+        _drambus,
+        'По крайней мере некоторые драмбусы — в крапинку.',
+        'At least some drambuses are speckled.',
+      ),
+    ],
+    explanation: const Tr(
+      'Пойманные драмбусы есть, и все они в крапинку — значит, хотя бы некоторые драмбусы крапчатые. Про непойманных ничего не известно.',
+      'Caught drambuses exist and all are speckled — so at least some drambuses are speckled. Nothing is known about the rest.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-vilyushka',
+    difficulty: 2,
+    given: [
+      _w(
+        Quant.some,
+        0,
+        1,
+        _vilyushka,
+        'Бывают вилюшки с кривым хвостом.',
+        'Some vilyushkas have a crooked tail.',
+      ),
+    ],
+    choices: [
+      _w(
+        Quant.some,
+        0,
+        1,
+        _vilyushka,
+        'Не всякая вилюшка может похвастаться прямым хвостом.',
+        'Not every vilyushka can boast a straight tail.',
+      ),
+      _w(
+        Quant.someNot,
+        0,
+        1,
+        _vilyushka,
+        'Бывают вилюшки с прямым хвостом.',
+        'Some vilyushkas have a straight tail.',
+      ),
+      _w(
+        Quant.all,
+        0,
+        1,
+        _vilyushka,
+        'У всех вилюшек кривой хвост.',
+        'All vilyushkas have crooked tails.',
+      ),
+    ],
+    explanation: const Tr(
+      'Раз есть вилюшки с кривым хвостом, прямой хвост не у всех. А есть ли вилюшки с прямым хвостом — неизвестно.',
+      'Since some vilyushkas have crooked tails, not all have straight ones. Whether any have a straight tail is unknown.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-pyrzik',
+    difficulty: 3,
+    given: [
+      _p(
+        Not(And(V('fluffy'), V('red'))),
+        'Неправда, что наш пырзик и пушистый, и рыжий.',
+        'It is not true that our pyrzik is both fluffy and ginger.',
+      ),
+    ],
+    choices: [
+      _p(
+        And(Not(V('fluffy')), Not(V('red'))),
+        'Пырзик гладкий и не рыжий.',
+        'The pyrzik is smooth and not ginger.',
+      ),
+      _p(
+        _xor(Not(V('fluffy')), Not(V('red'))),
+        'Пырзик гладкий или не рыжий, но не то и другое сразу.',
+        'The pyrzik is smooth or not ginger, but not both.',
+      ),
+      _p(
+        Or(Not(V('fluffy')), Not(V('red'))),
+        'Пырзик гладкий, или не рыжий, или то и другое сразу.',
+        'The pyrzik is smooth, or not ginger, or both.',
+      ),
+    ],
+    explanation: const Tr(
+      'Отрицание «и A, и B» — «не A, или не B, или оба» (закон де Моргана). Исключать «оба» нельзя.',
+      'The negation of “both A and B” is “not A, or not B, or both” (De Morgan). “Both” cannot be excluded.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-shurshen',
+    difficulty: 2,
+    given: [
+      _p(
+        _xor(V('jump'), V('crawl')),
+        'Шуршень в любой момент либо прыгает, либо ползёт — одно из двух.',
+        'At any moment the shurshen either jumps or crawls — one of the two.',
+      ),
+    ],
+    choices: [
+      _p(V('jump'), 'Сейчас шуршень прыгает.', 'The shurshen is jumping now.'),
+      _p(
+        Not(And(V('jump'), V('crawl'))),
+        'Шуршень не прыгает ползком.',
+        'The shurshen never jumps while crawling.',
+      ),
+      _p(V('crawl'), 'Сейчас шуршень ползёт.', 'The shurshen is crawling now.'),
+    ],
+    explanation: const Tr(
+      '«Одно из двух» исключает только одновременность. Что он делает сейчас — неизвестно.',
+      '“One of the two” only rules out doing both at once. What it is doing now is unknown.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-kryaklik',
+    difficulty: 2,
+    given: [
+      _p(
+        Not(And(V('lazy'), V('messy'))),
+        'Соседи соврали, что кряклик ленивый и неряшливый.',
+        'The neighbours lied that the kryaklik is lazy and messy.',
+      ),
+    ],
+    choices: [
+      _p(
+        Not(And(V('lazy'), V('messy'))),
+        'Кряклик не бывает одновременно ленивым и неряшливым.',
+        'The kryaklik is not both lazy and messy.',
+      ),
+      _p(
+        And(Not(V('lazy')), Not(V('messy'))),
+        'На самом деле кряклик трудолюбивый и аккуратный.',
+        'In fact the kryaklik is hard-working and tidy.',
+      ),
+      _p(
+        And(V('lazy'), Not(V('messy'))),
+        'Кряклик ленивый, но аккуратный.',
+        'The kryaklik is lazy but tidy.',
+      ),
+    ],
+    explanation: const Tr(
+      'Ложь в том, что верны обе части сразу. Какая именно из них ложна — неизвестно.',
+      'The lie is that both parts hold at once. Which part is false is unknown.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-khrumka',
+    difficulty: 1,
+    given: [
+      _p(
+        Imp(V('press'), V('squeak')),
+        'Если нажать на хрумку, она пискнет.',
+        'If you press the khrumka, it squeaks.',
+      ),
+      _p(V('press'), 'На хрумку нажали.', 'Someone pressed the khrumka.'),
+    ],
+    choices: [
+      _p(
+        V('twice'),
+        'На хрумку нажали дважды.',
+        'The khrumka was pressed twice.',
+      ),
+      _p(
+        Not(V('squeak')),
+        'Хрумка не пискнула.',
+        'The khrumka did not squeak.',
+      ),
+      _p(V('squeak'), 'Хрумка пискнула.', 'The khrumka squeaked.'),
+    ],
+    explanation: const Tr(
+      'Условие выполнено — значит, выполнено и следствие (modus ponens).',
+      'The condition holds, so the consequence holds (modus ponens).',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-bumbalka',
+    difficulty: 2,
+    given: [
+      _p(
+        Imp(V('on'), V('lamp')),
+        'Если включить бумбалку, загорится лампочка.',
+        'If the bumbalka is switched on, the bulb lights up.',
+      ),
+      _p(Not(V('lamp')), 'Лампочка не горит.', 'The bulb is not lit.'),
+    ],
+    choices: [
+      _p(
+        Not(V('on')),
+        'Бумбалку не включали.',
+        'The bumbalka has not been switched on.',
+      ),
+      _p(V('on'), 'Бумбалку включили.', 'The bumbalka was switched on.'),
+      _p(V('burnt'), 'Лампочка перегорела.', 'The bulb has burned out.'),
+    ],
+    explanation: const Tr(
+      'Включённая бумбалка зажгла бы лампочку. Лампочка не горит — значит, не включали (modus tollens).',
+      'A switched-on bumbalka would light the bulb. The bulb is dark — so it was not switched on (modus tollens).',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-myrzik',
+    difficulty: 1,
+    given: [
+      _p(
+        V('bitten'),
+        'Злющий мырзик укусил почтальона.',
+        'An angry myrzik bit the postman.',
+      ),
+    ],
+    choices: [
+      _p(
+        V('tail'),
+        'Почтальон наступил мырзику на хвост.',
+        'The postman stepped on the myrzik’s tail.',
+      ),
+      _p(V('bitten'), 'Почтальон был укушен.', 'The postman was bitten.'),
+      _p(
+        V('everyone'),
+        'Мырзик кусает всех подряд.',
+        'The myrzik bites everyone.',
+      ),
+    ],
+    explanation: const Tr(
+      'Следует только то, что сказано: почтальона укусили. Причины и привычки мырзика — догадки.',
+      'Only what is said follows: the postman was bitten. Reasons and habits are guesses.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-ushastik',
+    difficulty: 2,
+    given: [
+      _p(
+        Imp(V('stroke'), V('purr')),
+        'Если погладить ушастика, он заурчит.',
+        'If you stroke the ushastik, it purrs.',
+      ),
+      _p(
+        Imp(V('purr'), V('granny')),
+        'Если ушастик заурчит, проснётся бабушка.',
+        'If the ushastik purrs, granny wakes up.',
+      ),
+    ],
+    choices: [
+      _p(
+        Imp(Not(V('stroke')), Not(V('granny'))),
+        'Если не гладить ушастика, бабушка не проснётся.',
+        'If nobody strokes the ushastik, granny will not wake up.',
+      ),
+      _p(
+        Imp(V('granny'), V('purr')),
+        'Бабушка просыпается, только когда ушастик урчит.',
+        'Granny wakes up only when the ushastik purrs.',
+      ),
+      _p(
+        Imp(V('stroke'), V('granny')),
+        'Если погладить ушастика, бабушка проснётся.',
+        'If you stroke the ushastik, granny wakes up.',
+      ),
+    ],
+    explanation: const Tr(
+      'Цепочка: погладить → заурчит → бабушка проснётся. Других причин проснуться условие не исключает.',
+      'The chain: stroke → purr → granny wakes. Other reasons for waking are not ruled out.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-bublyuk',
+    difficulty: 2,
+    given: [
+      _w(
+        Quant.all,
+        1,
+        2,
+        _bublyuk,
+        'Каждый, кто носит шляпу, получает пирожок.',
+        'Everyone who wears a hat gets a pie.',
+      ),
+      _w(
+        Quant.all,
+        0,
+        1,
+        _bublyuk,
+        'Все бублюки носят шляпы.',
+        'All bublyuks wear hats.',
+      ),
+    ],
+    choices: [
+      _w(
+        Quant.all,
+        2,
+        0,
+        _bublyuk,
+        'Каждый, кто получает пирожок, — бублюк.',
+        'Everyone who gets a pie is a bublyuk.',
+      ),
+      _w(
+        Quant.all,
+        0,
+        2,
+        _bublyuk,
+        'Все бублюки получают пирожок.',
+        'All bublyuks get a pie.',
+      ),
+      _w(
+        Quant.someNot,
+        0,
+        2,
+        _bublyuk,
+        'Некоторые бублюки остаются без пирожка.',
+        'Some bublyuks go without a pie.',
+      ),
+    ],
+    explanation: const Tr(
+      'Бублюки носят шляпы, а все в шляпах получают пирожок — значит, и бублюки. Но пирожок могут получать и другие.',
+      'Bublyuks wear hats, and everyone in a hat gets a pie — so bublyuks do too. Others may get pies as well.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-meadow',
+    difficulty: 1,
+    given: [
+      _p(
+        And(V('tulpik'), V('daisy')),
+        'На поляне за мельницей растут и тюльпики, и ромашки.',
+        'Both tulpiks and daisies grow in the meadow behind the mill.',
+      ),
+    ],
+    choices: [
+      _p(
+        V('daisy'),
+        'На поляне растут ромашки.',
+        'Daisies grow in the meadow.',
+      ),
+      _p(
+        Not(V('tulpik')),
+        'Тюльпики на этой поляне не растут.',
+        'No tulpiks grow in that meadow.',
+      ),
+      _p(
+        V('only'),
+        'Там растут только тюльпики и ромашки.',
+        'Only tulpiks and daisies grow there.',
+      ),
+    ],
+    explanation: const Tr(
+      '«И то, и другое» — значит, и каждое по отдельности. Слова «только» в условии нет.',
+      '“Both” means each one separately too. The word “only” is not in the statement.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-bryaksa',
+    difficulty: 3,
+    given: [
+      _p(
+        _xor(V('clever'), V('cheerful')),
+        'Каждая брякса или умная, или весёлая — но не то и другое сразу.',
+        'Every bryaksa is either clever or cheerful — but not both.',
+      ),
+    ],
+    choices: [
+      _p(V('clever'), 'Каждая брякса умная.', 'Every bryaksa is clever.'),
+      _p(
+        Not(And(V('clever'), V('cheerful'))),
+        'Не бывает бряксы, умной и весёлой одновременно.',
+        'No bryaksa is clever and cheerful at once.',
+      ),
+      _p(
+        And(Not(V('clever')), Not(V('cheerful'))),
+        'Бывают бряксы и не умные, и не весёлые.',
+        'Some bryaksas are neither clever nor cheerful.',
+      ),
+    ],
+    explanation: const Tr(
+      'Условие прямо исключает «и то, и другое сразу». Какая из двух черт у конкретной бряксы — неизвестно.',
+      'The statement rules out “both at once”. Which trait a given bryaksa has is unknown.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-frown',
+    difficulty: 1,
+    given: [
+      _p(
+        Imp(V('read'), V('frown')),
+        'Когда ты читаешь, ты всегда хмуришься.',
+        'Whenever you read, you frown.',
+      ),
+    ],
+    choices: [
+      _p(
+        Imp(V('frown'), V('read')),
+        'Если хмуришься — значит, читаешь.',
+        'If you frown, you are reading.',
+      ),
+      _p(
+        Imp(Not(V('frown')), Not(V('read'))),
+        'Если не хмуришься — значит, не читаешь.',
+        'If you are not frowning, you are not reading.',
+      ),
+      _p(
+        Imp(Not(V('read')), Not(V('frown'))),
+        'Если не читаешь — значит, не хмуришься.',
+        'If you are not reading, you are not frowning.',
+      ),
+    ],
+    explanation: const Tr(
+      'Если A всегда ведёт к B, то без B нет и A. Хмуриться можно и по другим поводам.',
+      'If A always brings B, then without B there is no A. You may frown for other reasons.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-bzyuk',
+    difficulty: 3,
+    given: [
+      _w(
+        Quant.no,
+        0,
+        1,
+        _bzyuk,
+        'Ни один бзюк не умеет плавать.',
+        'No bzyuk can swim.',
+      ),
+    ],
+    choices: [
+      _w(
+        Quant.all,
+        2,
+        0,
+        _bzyuk,
+        'Все, кто не умеет плавать, — бзюки.',
+        'Everyone who cannot swim is a bzyuk.',
+      ),
+      _w(
+        Quant.no,
+        1,
+        0,
+        _bzyuk,
+        'Если кто-то умеет плавать, то это не бзюк.',
+        'Anyone who can swim is not a bzyuk.',
+      ),
+      _w(
+        Quant.some,
+        0,
+        1,
+        _bzyuk,
+        'Некоторые бзюки всё-таки плавают.',
+        'Some bzyuks do swim after all.',
+      ),
+    ],
+    explanation: const Tr(
+      '«Ни один бзюк не плавает» можно перевернуть: ни один пловец не бзюк. А «все неплавающие — бзюки» не следует.',
+      '“No bzyuk swims” can be turned around: no swimmer is a bzyuk. “All non-swimmers are bzyuks” does not follow.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-tryamka',
+    difficulty: 1,
+    given: [
+      _p(
+        _xor(V('round'), V('square')),
+        'Трямки бывают только двух видов: круглые и квадратные.',
+        'Tryamkas come in only two kinds: round and square.',
+      ),
+      _p(
+        Not(V('square')),
+        'Эта трямка оказалась не квадратной.',
+        'This tryamka turned out not to be square.',
+      ),
+    ],
+    choices: [
+      _p(V('square'), 'Эта трямка квадратная.', 'This tryamka is square.'),
+      _p(
+        And(V('round'), V('square')),
+        'Эта трямка кругло-квадратная.',
+        'This tryamka is round and square.',
+      ),
+      _p(V('round'), 'Эта трямка круглая.', 'This tryamka is round.'),
+    ],
+    explanation: const Tr(
+      'Видов всего два; не квадратная — значит, круглая (исключённое третье).',
+      'There are only two kinds; not square means round (excluded middle).',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-shells',
+    difficulty: 2,
+    given: [
+      _w(
+        Quant.all,
+        0,
+        1,
+        _shell,
+        'Нашли много ракушек мумбоза.',
+        'Many mumboz shells were found.',
+      ),
+      _w(
+        Quant.all,
+        0,
+        2,
+        _shell,
+        'Все найденные ракушки — треснутые.',
+        'All the shells found are cracked.',
+      ),
+    ],
+    choices: [
+      _w(
+        Quant.all,
+        1,
+        2,
+        _shell,
+        'Все ракушки мумбоза на свете — треснутые.',
+        'Every mumboz shell in the world is cracked.',
+      ),
+      _w(
+        Quant.some,
+        1,
+        2,
+        _shell,
+        'Некоторые ракушки мумбоза — треснутые.',
+        'Some mumboz shells are cracked.',
+      ),
+      _w(
+        Quant.someNot,
+        0,
+        2,
+        _shell,
+        'Некоторые из найденных ракушек — целые.',
+        'Some of the shells found are whole.',
+      ),
+    ],
+    explanation: const Tr(
+      'Найденные ракушки есть, и все треснутые — значит, некоторые ракушки мумбоза треснутые. О ненайденных ничего не известно.',
+      'Found shells exist and all are cracked — so some mumboz shells are cracked. Nothing is known about the rest.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-fyuk',
+    difficulty: 2,
+    given: [
+      _w(
+        Quant.someNot,
+        0,
+        1,
+        _fyuk,
+        'Некоторые фьюки — не прозрачные.',
+        'Some fyuks are not transparent.',
+      ),
+    ],
+    choices: [
+      _w(
+        Quant.some,
+        0,
+        1,
+        _fyuk,
+        'Бывают прозрачные фьюки.',
+        'Some fyuks are transparent.',
+      ),
+      _w(
+        Quant.no,
+        0,
+        1,
+        _fyuk,
+        'Ни один фьюк не прозрачен.',
+        'No fyuk is transparent.',
+      ),
+      _w(
+        Quant.someNot,
+        0,
+        1,
+        _fyuk,
+        'Не всякий фьюк прозрачен.',
+        'Not every fyuk is transparent.',
+      ),
+    ],
+    explanation: const Tr(
+      '«Некоторые — не» и «не всякий» — одно и то же. Есть ли прозрачные фьюки — неизвестно.',
+      '“Some are not” and “not every” say the same thing. Whether any fyuk is transparent is unknown.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-strekotun',
+    difficulty: 3,
+    given: [
+      _p(
+        Not(Or(V('fly'), V('swim'))),
+        'Неправда, что стрекотун умеет летать или плавать.',
+        'It is not true that the strekotun can fly or swim.',
+      ),
+    ],
+    choices: [
+      _p(
+        And(V('fly'), Not(V('swim'))),
+        'Стрекотун умеет летать, но не плавать.',
+        'The strekotun can fly but not swim.',
+      ),
+      _p(
+        And(Not(V('fly')), Not(V('swim'))),
+        'Стрекотун не умеет ни летать, ни плавать.',
+        'The strekotun can neither fly nor swim.',
+      ),
+      _p(V('swim'), 'Стрекотун умеет плавать.', 'The strekotun can swim.'),
+    ],
+    explanation: const Tr(
+      'Отрицание «A или B» — «ни A, ни B»: не умеет ни того, ни другого.',
+      'The negation of “A or B” is “neither A nor B”: it can do neither.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-shnurik',
+    difficulty: 2,
+    given: [
+      _p(
+        And(Imp(V('walk'), V('sun')), Imp(V('sun'), V('walk'))),
+        'Шнурик гуляет тогда и только тогда, когда светит солнце.',
+        'The shnurik goes for a walk if and only if the sun is shining.',
+      ),
+      _p(V('walk'), 'Сейчас шнурик гуляет.', 'The shnurik is out walking now.'),
+    ],
+    choices: [
+      _p(V('sun'), 'Сейчас светит солнце.', 'The sun is shining now.'),
+      _p(
+        Not(V('sun')),
+        'Солнце сейчас не светит.',
+        'The sun is not shining now.',
+      ),
+      _p(
+        V('always'),
+        'Шнурик гуляет всегда.',
+        'The shnurik is always out walking.',
+      ),
+    ],
+    explanation: const Tr(
+      '«Тогда и только тогда» работает в обе стороны: гуляет — значит, светит солнце.',
+      '“If and only if” works both ways: it is walking, so the sun is shining.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-rumour',
+    difficulty: 1,
+    given: [
+      _p(
+        V('false'),
+        'Слух о том, что завтра закроют все лавки, оказался ложным.',
+        'The rumour that all the shops will close tomorrow turned out false.',
+      ),
+    ],
+    choices: [
+      _p(
+        V('open'),
+        'Завтра все лавки будут открыты.',
+        'All the shops will be open tomorrow.',
+      ),
+      _p(
+        V('one'),
+        'Завтра закроют только одну лавку.',
+        'Only one shop will close tomorrow.',
+      ),
+      _p(V('false'), 'Слух оказался ложным.', 'The rumour turned out false.'),
+    ],
+    explanation: const Tr(
+      'Ложность слуха «закроют все» не говорит, сколько лавок закроют. Следует только сказанное.',
+      'That “all will close” is false does not say how many will. Only what is said follows.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-khrupatka-drop',
+    difficulty: 1,
+    given: [
+      _p(
+        Imp(V('drop'), V('broken')),
+        'Если уронить хрупатку, она разобьётся.',
+        'If you drop the khrupatka, it breaks.',
+      ),
+      _p(
+        V('whole'),
+        'Эта хрупатка пока цела.',
+        'This khrupatka is still intact.',
+      ),
+      _p(V('drop'), 'Сейчас её уронят.', 'It is about to be dropped.'),
+    ],
+    choices: [
+      _p(Not(V('broken')), 'Хрупатка уцелеет.', 'The khrupatka will survive.'),
+      _p(V('broken'), 'Хрупатка разобьётся.', 'The khrupatka will break.'),
+      _p(
+        And(V('pity'), Not(V('drop'))),
+        'Хрупатку пожалеют и не уронят.',
+        'Someone will feel sorry and not drop it.',
+      ),
+    ],
+    explanation: const Tr(
+      'Её уронят, а уроненная хрупатка разбивается — значит, разобьётся. То, что сейчас она цела, этому не мешает.',
+      'It will be dropped, and a dropped khrupatka breaks — so it will break. Being intact now does not change that.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-khrupatka-intact',
+    difficulty: 2,
+    given: [
+      _p(
+        Imp(V('drop'), V('broken')),
+        'Если уронить хрупатку, она разобьётся.',
+        'If you drop the khrupatka, it breaks.',
+      ),
+      _p(Not(V('broken')), 'Эта хрупатка цела.', 'This khrupatka is intact.'),
+    ],
+    choices: [
+      _p(V('drop'), 'Хрупатку роняли.', 'Someone dropped the khrupatka.'),
+      _p(
+        V('tomorrow'),
+        'Хрупатку уронят завтра.',
+        'The khrupatka will be dropped tomorrow.',
+      ),
+      _p(
+        Not(V('drop')),
+        'Хрупатку не роняли.',
+        'Nobody dropped the khrupatka.',
+      ),
+    ],
+    explanation: const Tr(
+      'Уроненная разбилась бы; она цела — значит, не роняли (modus tollens).',
+      'A dropped one would have broken; it is intact — so nobody dropped it (modus tollens).',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-timosha',
+    difficulty: 2,
+    given: [
+      _p(
+        V('seven'),
+        'Тимоша сдал контрольную, решив 7 задач из 10.',
+        'Timosha handed in the quiz having solved 7 problems out of 10.',
+      ),
+    ],
+    background: const [
+      PropSentence(
+        Imp(V('seven'), Not(V('all'))),
+        Tr('7 из 10 — не все.', '7 of 10 is not all.'),
+      ),
+    ],
+    choices: [
+      _p(V('tired'), 'Тимоша устал.', 'Timosha got tired.'),
+      _p(
+        Not(V('all')),
+        'Тимоша решил не все задачи.',
+        'Timosha did not solve every problem.',
+      ),
+      _p(V('late'), 'Тимоша не успел.', 'Timosha ran out of time.'),
+    ],
+    explanation: const Tr(
+      '7 из 10 — значит, не все. Почему — устал, не успел или не смог, — в условии не сказано.',
+      '7 out of 10 means not all. Why — tired, out of time or stuck — is not said.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-zhuzhelka',
+    difficulty: 2,
+    given: [
+      _p(
+        Imp(V('tea'), V('kind')),
+        'Если напоить жужелку чаем, она подобреет.',
+        'If you give the zhuzhelka tea, it becomes kind.',
+      ),
+      _p(
+        Imp(V('kind'), V('pet')),
+        'Добрую жужелку можно гладить.',
+        'A kind zhuzhelka can be petted.',
+      ),
+    ],
+    choices: [
+      _p(
+        Imp(Not(V('tea')), Not(V('pet'))),
+        'Если не поить жужелку чаем, гладить её нельзя.',
+        'Without tea, the zhuzhelka cannot be petted.',
+      ),
+      _p(
+        Imp(V('tea'), V('pet')),
+        'После чая жужелку можно гладить.',
+        'After tea the zhuzhelka can be petted.',
+      ),
+      _p(
+        And(Not(V('tea')), V('pet')),
+        'Жужелку можно гладить и без чая.',
+        'The zhuzhelka can be petted without tea.',
+      ),
+    ],
+    explanation: const Tr(
+      'Чай → доброта → можно гладить. Без чая — неизвестно: подобреть она может и по другой причине.',
+      'Tea → kindness → petting. Without tea it is unknown: it may turn kind for another reason.',
+    ),
+  ),
+  FollowsQuestion(
+    id: 'fw-fyrchik',
+    difficulty: 3,
+    given: [
+      _p(
+        Imp(V('glad'), V('sing')),
+        'Если обрадовать фырчика, он споёт.',
+        'If you make the fyrchik happy, it sings.',
+      ),
+      _p(
+        Imp(V('scratch'), V('glad')),
+        'Фырчик радуется, когда ему чешут спинку.',
+        'The fyrchik is happy when its back is scratched.',
+      ),
+    ],
+    choices: [
+      _p(
+        Imp(V('scratch'), V('sing')),
+        'Если почесать фырчику спинку, он споёт.',
+        'If you scratch the fyrchik’s back, it sings.',
+      ),
+      _p(
+        Imp(Not(V('scratch')), Not(V('sing'))),
+        'Если не чесать фырчику спинку, он не споёт.',
+        'If you do not scratch its back, it will not sing.',
+      ),
+      _p(
+        And(V('scratch'), Not(V('glad'))),
+        'Фырчик не радуется, когда ему чешут спинку.',
+        'The fyrchik is not happy when its back is scratched.',
+      ),
+    ],
+    explanation: const Tr(
+      'Почесать → обрадуется → споёт. Петь фырчик может и по другим поводам, поэтому «не чесать — не споёт» не следует.',
+      'Scratch → happy → sings. It may sing for other reasons, so “no scratch, no song” does not follow.',
+    ),
+  ),
+];
+
 // ── Вопросы автора ─────────────────────────────────────────────────────────
 //
 // Сюда встают вопросы владельца проекта. Пока список пуст, рубрика скрыта.
@@ -1176,6 +2257,7 @@ final List<Question> bank = [
   ..._contradiction,
   ..._excludedMiddle,
   ..._sufficientReason,
+  ..._follows,
   ..._knights,
   ..._author,
 ];

@@ -25,12 +25,13 @@ void main() {
     },
   );
 
-  test('only logic: the four laws and knights, the author rubric hidden while empty', () {
+  test('only logic: the four laws, what follows, knights; the author rubric hidden while empty', () {
     expect(activeCategories, [
       Category.identity,
       Category.contradiction,
       Category.excludedMiddle,
       Category.sufficientReason,
+      Category.follows,
       Category.knights,
     ]);
   });
@@ -203,5 +204,28 @@ void main() {
       );
       expect(q.verify().single, contains('consistent assignments'));
     });
+  });
+
+  test('what follows: exactly one of three options follows', () {
+    final fw = byCategory(Category.follows);
+    expect(fw.length, 30);
+    for (final q in fw) {
+      expect(q.options.length, 3, reason: q.id);
+    }
+  });
+
+  test('verify catches a follows question with two right options', () {
+    const q = FollowsQuestion(
+      id: 'bad',
+      difficulty: 1,
+      given: [PropSentence(And(V('a'), V('b')), Tr('-', '-'))],
+      choices: [
+        PropSentence(V('a'), Tr('a', 'a')),
+        PropSentence(V('b'), Tr('b', 'b')),
+        PropSentence(V('c'), Tr('c', 'c')),
+      ],
+      explanation: Tr('-', '-'),
+    );
+    expect(q.verify().single, contains('2 options follow'));
   });
 }

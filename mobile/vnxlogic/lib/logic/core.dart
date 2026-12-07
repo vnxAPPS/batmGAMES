@@ -20,6 +20,7 @@ enum Category {
   contradiction,
   excludedMiddle,
   sufficientReason,
+  follows,
   knights,
   author,
 }
