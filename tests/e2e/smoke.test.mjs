@@ -473,3 +473,25 @@ describe('the way out of a game', () => {
     });
   }
 });
+
+// ── The vnxMATH logo on its card ────────────────────────────────────────
+
+describe('game logos', () => {
+  for (const telegram of [false, true]) {
+    test(`${telegram ? 'telegram' : 'browser'}: the vnxMATH card shows the logo, not a glyph`, async () => {
+      const { page, context, errors } = await openPage('', { telegram });
+      await page.waitForSelector('[data-slug="vnxmath"] .emoji img');
+      const logo = await page.$eval('[data-slug="vnxmath"] .emoji img', (img) => ({
+        src: img.getAttribute('src'), loaded: img.complete && img.naturalWidth, shown: img.getBoundingClientRect().width,
+      }));
+      assert.equal(logo.src, 'vnxmath/logo.png');
+      assert.equal(logo.loaded, 512, 'the logo did not load');
+      assert.ok(logo.shown >= 36, `the logo is too small: ${logo.shown}px`);
+      // Games without a logo keep their emoji.
+      assert.equal(await page.$$eval('.card:not([data-slug="vnxmath"]) .emoji img', (e) => e.length), 0);
+      await shot(page, `catalogue-logo-${telegram ? 'telegram' : 'browser'}`);
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+  }
+});

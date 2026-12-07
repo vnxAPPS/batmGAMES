@@ -23,6 +23,11 @@
           "title": { "$ref": "#/$defs/text" },
           "description": { "$ref": "#/$defs/text" },
           "emoji": { "type": "string", "minLength": 1, "maxLength": 8 },
+          "icon": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9/_.-]*\\.(png|webp|svg)$",
+            "description": "Logo shown on the card instead of the emoji: a path under docs/, outside folders that CI regenerates (not <slug>/play/). The emoji stays as the fallback if the image fails to load"
+          },
           "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
           "category": { "enum": ["arcade", "puzzle", "strategy", "rhythm", "education"] },
           "badge": { "enum": ["play", "new"] },
