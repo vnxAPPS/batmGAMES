@@ -509,8 +509,10 @@ describe('game logos', () => {
       assert.equal(logo.src, 'vnxmath/logo.png');
       assert.equal(logo.loaded, 512, 'the logo did not load');
       assert.ok(logo.shown >= 36, `the logo is too small: ${logo.shown}px`);
-      // Games without a logo keep their emoji.
-      assert.equal(await page.$$eval('.card:not([data-slug="vnxmath"]) .emoji img', (e) => e.length), 0);
+      // Every game with an "icon" shows it; games without one keep their emoji.
+      const withIcon = catalog.games.filter((g) => g.icon && g.status !== 'hidden').map((g) => g.slug).sort();
+      const shown = await page.$$eval('.card .emoji img', (els) => els.map((e) => e.closest('.card').dataset.slug).sort());
+      assert.deepEqual(shown, withIcon);
       await shot(page, `catalogue-logo-${telegram ? 'telegram' : 'browser'}`);
       assert.deepEqual(errors, []);
       await context.close();

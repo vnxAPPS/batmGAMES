@@ -25,6 +25,7 @@
       "type": "app",
       "status": "live",
       "url": "vnxlogic/play/",
+      "icon": "vnxlogic/logo.png",
       "title": { "ru": "vnxLOGIC", "en": "vnxLOGIC" },
       "description": {
         "ru": "Четыре закона логики, рыцари и лжецы: уроки, задачи и тест.",
