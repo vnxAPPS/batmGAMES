@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Прогон vnxLOGIC на эмуляторе: ставит APK, проходит тест из 20 вопросов
 # так, как это сделал бы человек (каждый раз нажимает первый вариант),
-# открывает разбор, затем урок и задачу тренировки с объяснением. По дороге снимает
+# открывает разбор, учебник, затем урок и задачу тренировки с объяснением. По дороге снимает
 # скриншоты — они же годятся для страницы приложения в Google Play.
 #
 # Падает, если APK не ставится, нужная кнопка не нашлась, тест не дошёл до
@@ -122,9 +122,18 @@ adb shell input keyevent 4
 sleep 2
 shot home-best
 
+# Учебник для новичков: оглавление и глава о четырёх законах.
+tap 'Учебник логики|Logic textbook' && sleep 2 && shot textbook
+tap 'Четыре закона логики|The four laws of logic' && sleep 2 && shot chapter-laws
+adb shell input keyevent 4
+sleep 1
+adb shell input keyevent 4
+sleep 2
+
+# Первая рубрика всегда на экране; рыцари могут оказаться ниже края.
 tap 'Тренировка|Practice' && sleep 2 && shot training
-tap 'Рыцари и лжецы|Knights and knaves' && sleep 2 && shot lesson
-tap 'К задачам|To the puzzles' && sleep 2 && shot knights
+tap 'Закон тождества|Law of identity' && sleep 2 && shot lesson
+tap 'К задачам|To the puzzles' && sleep 2 && shot identity
 tap '^(Вариант|Option) 1(:|$)'
 sleep 2
 if seen 'Верно!|Не совсем|Correct!|Not quite'; then

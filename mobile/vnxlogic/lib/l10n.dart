@@ -75,6 +75,9 @@ class L10n {
   String get textbookHint => ru
       ? 'Новичок? Начни отсюда: законы логики и логика Аристотеля простыми словами'
       : 'New to logic? Start here: the laws of logic and Aristotle’s logic in plain words';
+  String get textbookCard => ru
+      ? 'Законы логики и Аристотель — простыми словами'
+      : 'The laws of logic and Aristotle in plain words';
   String chapterOf(int i, int n) => ru ? 'Глава $i из $n' : 'Chapter $i of $n';
   String get nextChapter => ru ? 'Следующая глава' : 'Next chapter';
   String get toContents => ru ? 'К оглавлению' : 'Contents';

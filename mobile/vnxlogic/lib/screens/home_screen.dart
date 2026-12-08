@@ -28,17 +28,19 @@ class HomeScreen extends StatelessWidget {
         builder: (_) => const _AboutDialog(),
       ),
     );
-    final title = Column(
+    // На невысоком экране (телефон 16:9) — логотип меньше и без подзаголовка,
+    // чтобы учебник, тест и тренировка помещались без прокрутки.
+    Widget title({bool compact = false}) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const LogoMark(size: 96),
-        const SizedBox(height: 28),
+        LogoMark(size: compact ? 64 : 96),
+        SizedBox(height: compact ? 14 : 28),
         Text.rich(
           TextSpan(
             children: [
               TextSpan(
                 text: 'vnx',
-                style: font(46, 500, color: Palette.textDim),
+                style: font(compact ? 40 : 46, 500, color: Palette.textDim),
               ),
               WidgetSpan(
                 alignment: PlaceholderAlignment.baseline,
@@ -47,7 +49,7 @@ class HomeScreen extends StatelessWidget {
                   shaderCallback: (r) => Palette.accentGradient.createShader(r),
                   child: Text(
                     'LOGIC',
-                    style: font(46, 800, color: Colors.white),
+                    style: font(compact ? 40 : 46, 800, color: Colors.white),
                   ),
                 ),
               ),
@@ -56,12 +58,14 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(l.tagline, style: font(20, 700)),
-        const SizedBox(height: 10),
-        Text(
-          l.subtitle,
-          textAlign: TextAlign.center,
-          style: font(15, 500, color: Palette.textDim),
-        ),
+        if (!compact) ...[
+          const SizedBox(height: 10),
+          Text(
+            l.subtitle,
+            textAlign: TextAlign.center,
+            style: font(15, 500, color: Palette.textDim),
+          ),
+        ],
       ],
     );
     final actions = Column(
@@ -70,7 +74,7 @@ class HomeScreen extends StatelessWidget {
         LinkCard(
           key: const Key('textbook'),
           title: l.textbook,
-          subtitle: l.textbookHint,
+          subtitle: l.textbookCard,
           highlight: true,
           leading: const Icon(
             Icons.menu_book_rounded,
@@ -158,7 +162,7 @@ class HomeScreen extends StatelessWidget {
                               child: Center(
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: SizedBox(width: 420, child: title),
+                                  child: SizedBox(width: 420, child: title()),
                                 ),
                               ),
                             ),
@@ -176,6 +180,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                 );
               }
+              final compact = c.maxHeight < 800;
               return SingleChildScrollView(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: c.maxHeight),
@@ -184,9 +189,9 @@ class HomeScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         Align(alignment: Alignment.centerRight, child: about),
-                        SizedBox(height: c.maxHeight * 0.05),
-                        title,
-                        SizedBox(height: c.maxHeight * 0.05),
+                        SizedBox(height: c.maxHeight * (compact ? 0.02 : 0.05)),
+                        title(compact: compact),
+                        SizedBox(height: c.maxHeight * (compact ? 0.03 : 0.05)),
                         actions,
                       ],
                     ),

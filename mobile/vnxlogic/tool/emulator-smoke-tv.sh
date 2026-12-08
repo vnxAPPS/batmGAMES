@@ -135,7 +135,7 @@ fi
 if wait_for 'Пройти тест|Take the test'; then
   key 20
   key 23
-  if wait_for 'Рыцари и лжецы|Knights and knaves'; then
+  if wait_for 'Закон тождества|Law of identity'; then
     summary "- тренировка открывается с пульта"
     shot training
   else

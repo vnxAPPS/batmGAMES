@@ -400,4 +400,63 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Question 2 of 20'), findsOneWidget);
   });
+
+  testWidgets(
+    'on a TV: leave the test with Back, then Down + OK opens practice',
+    (tester) async {
+      _still(tester);
+      Device.isTv = true;
+      addTearDown(() => Device.isTv = false);
+      tester.view.physicalSize = const Size(1920, 1080);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      final results = await _results();
+      await tester.pumpWidget(VnxLogicApp(results: results, tv: true));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(find.text('Question 1 of 20'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Leave the test?'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('take-test')), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(find.text('Knights and knaves'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'home: textbook, test and practice fit a 16:9 phone without scrolling',
+    (tester) async {
+      _still(tester);
+      for (final size in const [Size(411, 683), Size(393, 779)]) {
+        _screen(tester, size);
+        final results = await _results({'best': 43});
+        await tester.pumpWidget(
+          _app(
+            results,
+            HomeScreen(key: ValueKey(size)),
+            locale: const Locale('ru'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        for (final k in ['textbook', 'take-test', 'training']) {
+          final r = tester.getRect(find.byKey(Key(k)));
+          expect(
+            r.bottom,
+            lessThanOrEqualTo(size.height),
+            reason: '$k at $size',
+          );
+        }
+      }
+    },
+  );
 }
