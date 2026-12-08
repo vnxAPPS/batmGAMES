@@ -142,6 +142,35 @@ const lessons = <Category, Lesson>{
       'Choosing what is plausible or “most likely”, instead of what must be so.',
     ),
   ),
+  Category.syllogism: Lesson(
+    title: Tr('Правила силлогизма', 'Rules of the syllogism'),
+    law: Tr(
+      'Семь правил Аристотелевой силлогистики',
+      'Seven rules of Aristotle’s syllogistic',
+    ),
+    body: [
+      Tr(
+        'Силлогизм — вывод из двух посылок с тремя терминами: меньшим (о ком вывод), большим (что о нём утверждается) и средним, который связывает их и в вывод не входит.',
+        'A syllogism draws a conclusion from two premises with three terms: the minor (whom the conclusion is about), the major (what is said of it) and the middle term, which links them and drops out of the conclusion.',
+      ),
+      Tr(
+        'Термин распределён, если суждение говорит обо всём его объёме: в «все S — P» распределён S, в «ни один S не P» — оба, в «некоторые S — P» — ни один, в «некоторые S — не P» — P.',
+        'A term is distributed when the statement covers all of it: in “all S are P” S is, in “no S is P” both are, in “some S are P” neither is, in “some S are not P” P is.',
+      ),
+      Tr(
+        'Правила терминов: 1) терминов ровно три; 2) средний распределён хотя бы в одной посылке; 3) термин, не распределённый в посылке, не распределён и в выводе. Правила посылок: 4) из двух отрицательных вывода нет; 5) вывод отрицательный тогда и только тогда, когда одна посылка отрицательная; 6) из двух частных вывода нет; 7) если посылка частная, вывод частный.',
+        'Rules of terms: 1) exactly three terms; 2) the middle is distributed in at least one premise; 3) a term undistributed in a premise is not distributed in the conclusion. Rules of premises: 4) nothing follows from two negatives; 5) the conclusion is negative exactly when one premise is; 6) nothing follows from two particulars; 7) a particular premise gives a particular conclusion.',
+      ),
+    ],
+    example: Tr(
+      '«Все люди смертны. Сократ — человек. Значит, Сократ смертен». Средний термин «люди» распределён в первой посылке, все правила соблюдены.',
+      '“All humans are mortal. Socrates is a human. So Socrates is mortal.” The middle term “humans” is distributed in the first premise; every rule holds.',
+    ),
+    mistake: Tr(
+      'Нераспределённый средний термин: «все кошки — млекопитающие, все собаки — млекопитающие, значит, собаки — кошки».',
+      'An undistributed middle: “all cats are mammals, all dogs are mammals, so dogs are cats”.',
+    ),
+  ),
   Category.knights: Lesson(
     title: Tr('Рыцари и лжецы', 'Knights and knaves'),
     law: Tr(

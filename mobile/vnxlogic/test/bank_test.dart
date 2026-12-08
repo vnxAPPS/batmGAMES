@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vnxlogic/logic/bank.dart';
 import 'package:vnxlogic/logic/lessons.dart';
 import 'package:vnxlogic/logic/questions.dart';
+import 'package:vnxlogic/logic/textbook.dart';
 
 void main() {
   test('every question is sound: the answer is computed by logic', () {
@@ -25,13 +26,14 @@ void main() {
     },
   );
 
-  test('only logic: the four laws, what follows, knights; the author rubric hidden while empty', () {
+  test('only logic: the four laws, what follows, syllogism rules, knights; the author rubric hidden while empty', () {
     expect(activeCategories, [
       Category.identity,
       Category.contradiction,
       Category.excludedMiddle,
       Category.sufficientReason,
       Category.follows,
+      Category.syllogism,
       Category.knights,
     ]);
   });
@@ -228,4 +230,96 @@ void main() {
     );
     expect(q.verify().single, contains('2 options follow'));
   });
+
+  group('seven rules of the syllogism', () {
+    const s = 0, m = 1, p = 2;
+    Stmt a(int x, int y) => Stmt(Quant.all, x, y);
+    Stmt e(int x, int y) => Stmt(Quant.no, x, y);
+    Stmt i(int x, int y) => Stmt(Quant.some, x, y);
+    Stmt o(int x, int y) => Stmt(Quant.someNot, x, y);
+
+    test('classic valid moods break no rule and models agree', () {
+      final moods = {
+        'Barbara': (a(m, p), a(s, m), a(s, p)),
+        'Celarent': (e(m, p), a(s, m), e(s, p)),
+        'Darii': (a(m, p), i(s, m), i(s, p)),
+        'Ferio': (e(m, p), i(s, m), o(s, p)),
+        'Cesare': (e(p, m), a(s, m), e(s, p)),
+        'Camestres': (a(p, m), e(s, m), e(s, p)),
+        'Baroco': (a(p, m), o(s, m), o(s, p)),
+        'Disamis': (i(m, p), a(m, s), i(s, p)),
+        'Bocardo': (o(m, p), a(m, s), o(s, p)),
+        'Ferison': (e(m, p), i(m, s), o(s, p)),
+      };
+      for (final MapEntry(key: name, value: (maj, min, c)) in moods.entries) {
+        expect(brokenRules(maj, min, c), isEmpty, reason: name);
+        expect(judgeStmts([maj, min], c, 3), Verdict.yes, reason: name);
+      }
+    });
+
+    test('each rule is caught on its textbook example', () {
+      expect(brokenRules(a(p, m), a(s, m), a(s, p)), {2});
+      expect(brokenRules(a(m, p), e(s, m), e(s, p)), {3});
+      expect(brokenRules(e(m, p), e(s, m), e(s, p)), {4});
+      expect(brokenRules(e(p, m), a(s, m), a(s, p)), {5});
+      expect(brokenRules(a(p, m), a(m, s), o(s, p)), {5});
+      expect(brokenRules(i(m, p), i(s, m), i(s, p)), {2, 6});
+      expect(brokenRules(a(m, p), i(s, m), a(s, p)), {3, 7});
+      expect(brokenRules(a(m, p), a(s, 3), a(s, p)), {1});
+    });
+
+    test(
+      'rules and model checking agree on all 256 moods of the four figures',
+      () {
+        final forms = [a, e, i, o];
+        for (final f1 in forms) {
+          for (final f2 in forms) {
+            for (final f3 in forms) {
+              for (final fig in [
+                (f1(m, p), f2(s, m)),
+                (f1(p, m), f2(s, m)),
+                (f1(m, p), f2(m, s)),
+                (f1(p, m), f2(m, s)),
+              ]) {
+                final c = f3(s, p);
+                final valid = judgeStmts([fig.$1, fig.$2], c, 3) == Verdict.yes;
+                expect(
+                  brokenRules(fig.$1, fig.$2, c).isEmpty,
+                  valid,
+                  reason: '${fig.$1.q} ${fig.$2.q} ${c.q}',
+                );
+              }
+            }
+          }
+        }
+      },
+    );
+
+    test('the rubric has 13 questions and every option is a rule label', () {
+      final sy = byCategory(Category.syllogism);
+      expect(sy.length, 13);
+      for (final q in sy.cast<SyllogismRuleQuestion>()) {
+        expect(q.choices.every(ruleOptions.containsKey), isTrue, reason: q.id);
+      }
+    });
+  });
+
+  test(
+    'the textbook: six chapters in both languages, ending with the seven rules',
+    () {
+      expect(textbook.length, 6);
+      for (final ch in textbook) {
+        for (final t in [
+          ch.title,
+          for (final b in ch.blocks) ...[b.text, ?b.title],
+        ]) {
+          expect(t.ru.trim(), isNotEmpty);
+          expect(t.en.trim(), isNotEmpty);
+        }
+      }
+      final rules = textbook.last.blocks.where((b) => b.kind == BlockKind.rule);
+      expect(rules.length, 7);
+      expect(textbook.last.practice, Category.syllogism);
+    },
+  );
 }

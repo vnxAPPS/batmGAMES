@@ -71,6 +71,13 @@ class L10n {
   String get example => ru ? 'Пример' : 'Example';
   String get mistake => ru ? 'Типичная ошибка' : 'Common mistake';
   String get toPractice => ru ? 'К задачам' : 'To the puzzles';
+  String get textbook => ru ? 'Учебник логики' : 'Logic textbook';
+  String get textbookHint => ru
+      ? 'Новичок? Начни отсюда: законы логики и логика Аристотеля простыми словами'
+      : 'New to logic? Start here: the laws of logic and Aristotle’s logic in plain words';
+  String chapterOf(int i, int n) => ru ? 'Глава $i из $n' : 'Chapter $i of $n';
+  String get nextChapter => ru ? 'Следующая глава' : 'Next chapter';
+  String get toContents => ru ? 'К оглавлению' : 'Contents';
   String optionLabel(int n, String? text) {
     final base = ru ? 'Вариант $n' : 'Option $n';
     return text == null ? base : '$base: $text';
@@ -83,6 +90,7 @@ class L10n {
     Category.sufficientReason =>
       ru ? 'Достаточное основание' : 'Sufficient reason',
     Category.follows => ru ? 'Что следует' : 'What follows',
+    Category.syllogism => ru ? 'Правила силлогизма' : 'Syllogism rules',
     Category.knights => ru ? 'Рыцари и лжецы' : 'Knights and knaves',
     Category.author => ru ? 'Вопросы автора' : 'Author’s questions',
   };
@@ -97,6 +105,7 @@ class L10n {
     Category.sufficientReason => ru ? 'Следует ли вывод' : 'Does it follow',
     Category.follows =>
       ru ? 'Выбери обязательный вывод' : 'Pick the necessary conclusion',
+    Category.syllogism => ru ? 'Логика Аристотеля' : 'Aristotle’s logic',
     Category.knights => ru ? 'Кто говорит правду' : 'Who tells the truth',
     Category.author => ru ? 'Задачи автора' : 'Puzzles by the author',
   };

@@ -8,8 +8,9 @@ const testPlan = {
   Category.identity: 3,
   Category.contradiction: 3,
   Category.excludedMiddle: 3,
-  Category.sufficientReason: 4,
-  Category.follows: 4,
+  Category.sufficientReason: 3,
+  Category.follows: 3,
+  Category.syllogism: 2,
   Category.knights: 3,
 };
 

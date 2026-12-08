@@ -874,6 +874,280 @@ final _sufficientReason = <Question>[
   ),
 ];
 
+// ── Правила силлогизма ─────────────────────────────────────────────────────
+//
+// Понятия: 0 — меньший термин (субъект вывода), 1 — средний, 2 — больший
+// (предикат вывода); 3 — средний во втором смысле (учетверение терминов).
+
+Tr _t(String ru, String en) => Tr(ru, en);
+
+final _syllogisms = <Question>[
+  SyllogismRuleQuestion(
+    id: 'sy-socrates',
+    difficulty: 1,
+    terms: 3,
+    choices: const [3, 0, 2, 4],
+    lines: [
+      _t('Все люди смертны.', 'All humans are mortal.'),
+      _t('Сократ — человек.', 'Socrates is a human.'),
+      _t('Значит, Сократ смертен.', 'So Socrates is mortal.'),
+    ],
+    major: const Stmt(Quant.all, 1, 2),
+    minor: const Stmt(Quant.all, 0, 1),
+    conclusion: const Stmt(Quant.all, 0, 2),
+    explanation: _t(
+      'Классический силлогизм Аристотеля. Три термина (Сократ, люди, смертные), средний «люди» распределён в первой посылке, обе посылки общеутвердительные — все семь правил соблюдены.',
+      'Aristotle’s classic syllogism. Three terms (Socrates, humans, mortals), the middle term “humans” is distributed in the first premise, both premises are universal affirmative — all seven rules hold.',
+    ),
+  ),
+  SyllogismRuleQuestion(
+    id: 'sy-sharks',
+    difficulty: 1,
+    terms: 3,
+    choices: const [4, 2, 0, 5],
+    lines: [
+      _t('Ни одна рыба не дышит лёгкими.', 'No fish breathes with lungs.'),
+      _t('Все акулы — рыбы.', 'All sharks are fish.'),
+      _t(
+        'Значит, ни одна акула не дышит лёгкими.',
+        'So no shark breathes with lungs.',
+      ),
+    ],
+    major: const Stmt(Quant.no, 1, 2),
+    minor: const Stmt(Quant.all, 0, 1),
+    conclusion: const Stmt(Quant.no, 0, 2),
+    explanation: _t(
+      'Одна посылка отрицательная — и вывод отрицательный (правило 5 соблюдено). Средний термин «рыбы» распределён в первой посылке: в общеотрицательном суждении распределены оба термина. Вывод верен.',
+      'One premise is negative and so is the conclusion (rule 5 holds). The middle term “fish” is distributed in the first premise: a universal negative distributes both its terms. The conclusion is valid.',
+    ),
+  ),
+  SyllogismRuleQuestion(
+    id: 'sy-mammals',
+    difficulty: 1,
+    terms: 3,
+    choices: const [2, 4, 7, 0],
+    lines: [
+      _t('Все кошки — млекопитающие.', 'All cats are mammals.'),
+      _t('Все собаки — млекопитающие.', 'All dogs are mammals.'),
+      _t('Значит, все собаки — кошки.', 'So all dogs are cats.'),
+    ],
+    major: const Stmt(Quant.all, 2, 1),
+    minor: const Stmt(Quant.all, 0, 1),
+    conclusion: const Stmt(Quant.all, 0, 2),
+    explanation: _t(
+      'Средний термин «млекопитающие» оба раза стоит в сказуемом общеутвердительного суждения и не распределён: посылки говорят лишь о части млекопитающих. Связи между кошками и собаками нет.',
+      'The middle term “mammals” is the predicate of a universal affirmative both times, so it is undistributed: the premises speak only of some mammals. Cats and dogs never get connected.',
+    ),
+  ),
+  SyllogismRuleQuestion(
+    id: 'sy-whales-lungs',
+    difficulty: 1,
+    terms: 3,
+    choices: const [0, 4, 6, 2],
+    lines: [
+      _t('Ни одна рыба не дышит лёгкими.', 'No fish breathes with lungs.'),
+      _t('Ни один кит не рыба.', 'No whale is a fish.'),
+      _t(
+        'Значит, ни один кит не дышит лёгкими.',
+        'So no whale breathes with lungs.',
+      ),
+    ],
+    major: const Stmt(Quant.no, 1, 2),
+    minor: const Stmt(Quant.no, 0, 1),
+    conclusion: const Stmt(Quant.no, 0, 2),
+    explanation: _t(
+      'Обе посылки отрицательные: из того, что ни киты, ни дышащие лёгкими не совпадают с рыбами, ничего не следует о китах и лёгких. А киты на самом деле дышат лёгкими.',
+      'Both premises are negative: knowing that neither whales nor lung-breathers coincide with fish tells nothing about whales and lungs. In fact whales do breathe with lungs.',
+    ),
+  ),
+  SyllogismRuleQuestion(
+    id: 'sy-bees',
+    difficulty: 2,
+    terms: 3,
+    choices: const [7, 6, 0, 3],
+    lines: [
+      _t('Все пчёлы делают мёд.', 'All bees make honey.'),
+      _t('Некоторые насекомые — пчёлы.', 'Some insects are bees.'),
+      _t(
+        'Значит, некоторые насекомые делают мёд.',
+        'So some insects make honey.',
+      ),
+    ],
+    major: const Stmt(Quant.all, 1, 2),
+    minor: const Stmt(Quant.some, 0, 1),
+    conclusion: const Stmt(Quant.some, 0, 2),
+    explanation: _t(
+      'Одна посылка частная — и вывод частный («некоторые насекомые»), правило 7 соблюдено. Средний термин «пчёлы» распределён в первой посылке. Вывод верен.',
+      'One premise is particular and so is the conclusion (“some insects”) — rule 7 holds. The middle term “bees” is distributed in the first premise. The conclusion is valid.',
+    ),
+  ),
+  SyllogismRuleQuestion(
+    id: 'sy-rabbits',
+    difficulty: 2,
+    terms: 3,
+    choices: const [2, 5, 4, 0],
+    lines: [
+      _t(
+        'Ни один хищник не питается только травой.',
+        'No predator lives on grass alone.',
+      ),
+      _t(
+        'Все кролики питаются только травой.',
+        'All rabbits live on grass alone.',
+      ),
+      _t('Значит, все кролики — хищники.', 'So all rabbits are predators.'),
+    ],
+    major: const Stmt(Quant.no, 2, 1),
+    minor: const Stmt(Quant.all, 0, 1),
+    conclusion: const Stmt(Quant.all, 0, 2),
+    explanation: _t(
+      'Одна посылка отрицательная, а вывод утвердительный. Из этих посылок следует обратное: ни один кролик не хищник.',
+      'One premise is negative but the conclusion is affirmative. These premises imply the opposite: no rabbit is a predator.',
+    ),
+  ),
+  SyllogismRuleQuestion(
+    id: 'sy-students',
+    difficulty: 2,
+    terms: 3,
+    choices: const [4, 6, 5, 0],
+    lines: [
+      _t('Некоторые студенты — спортсмены.', 'Some students are athletes.'),
+      _t(
+        'Некоторые спортсмены — отличники.',
+        'Some athletes are honours students.',
+      ),
+      _t(
+        'Значит, некоторые студенты — отличники.',
+        'So some students are honours students.',
+      ),
+    ],
+    major: const Stmt(Quant.some, 1, 2),
+    minor: const Stmt(Quant.some, 0, 1),
+    conclusion: const Stmt(Quant.some, 0, 2),
+    explanation: _t(
+      'Обе посылки частные — из них вывод не следует. Заодно и средний термин «спортсмены» ни разу не распределён (правило 2): спортсмены-студенты и спортсмены-отличники могут быть разными людьми.',
+      'Both premises are particular, so nothing follows. The middle term “athletes” is never distributed either (rule 2): the student athletes and the honours athletes may be different people.',
+    ),
+  ),
+  SyllogismRuleQuestion(
+    id: 'sy-poets',
+    difficulty: 2,
+    terms: 3,
+    choices: const [0, 7, 2, 4],
+    lines: [
+      _t('Все поэты — мечтатели.', 'All poets are dreamers.'),
+      _t('Некоторые мечтатели — лентяи.', 'Some dreamers are idlers.'),
+      _t('Значит, некоторые поэты — лентяи.', 'So some poets are idlers.'),
+    ],
+    major: const Stmt(Quant.some, 1, 2),
+    minor: const Stmt(Quant.all, 0, 1),
+    conclusion: const Stmt(Quant.some, 0, 2),
+    explanation: _t(
+      'Средний термин «мечтатели» не распределён: в первой посылке он сказуемое общеутвердительного суждения, во второй — подлежащее частного. Лентяи могут оказаться мечтателями, которые не поэты.',
+      'The middle term “dreamers” is undistributed: the predicate of a universal affirmative, then the subject of a particular. The idlers may be dreamers who are not poets.',
+    ),
+  ),
+  SyllogismRuleQuestion(
+    id: 'sy-birds',
+    difficulty: 2,
+    terms: 3,
+    choices: const [6, 7, 2, 0],
+    lines: [
+      _t('Все птицы откладывают яйца.', 'All birds lay eggs.'),
+      _t('Некоторые животные — птицы.', 'Some animals are birds.'),
+      _t('Значит, все животные откладывают яйца.', 'So all animals lay eggs.'),
+    ],
+    major: const Stmt(Quant.all, 1, 2),
+    minor: const Stmt(Quant.some, 0, 1),
+    conclusion: const Stmt(Quant.all, 0, 2),
+    explanation: _t(
+      'Посылка о части животных («некоторые»), а вывод обо всех. При частной посылке вывод может быть только частным: «некоторые животные откладывают яйца». Заодно нарушено и правило 3: «животные» распределены только в выводе.',
+      'One premise is about some animals, the conclusion about all. With a particular premise the conclusion can only be particular: “some animals lay eggs”. Rule 3 is broken too: “animals” is distributed only in the conclusion.',
+    ),
+  ),
+  SyllogismRuleQuestion(
+    id: 'sy-cats-animals',
+    difficulty: 3,
+    terms: 3,
+    choices: const [5, 3, 4, 0],
+    lines: [
+      _t('Все кошки — животные.', 'All cats are animals.'),
+      _t('Ни одна собака не кошка.', 'No dog is a cat.'),
+      _t('Значит, ни одна собака не животное.', 'So no dog is an animal.'),
+    ],
+    major: const Stmt(Quant.all, 1, 2),
+    minor: const Stmt(Quant.no, 0, 1),
+    conclusion: const Stmt(Quant.no, 0, 2),
+    explanation: _t(
+      '«Животные» в выводе распределены (вывод говорит обо всех животных), а в посылке — нет: «все кошки — животные» говорит лишь о части животных. Это нарушение правила 3.',
+      '“Animals” is distributed in the conclusion (it speaks of all animals) but not in the premise: “all cats are animals” speaks only of some animals. That breaks rule 3.',
+    ),
+  ),
+  SyllogismRuleQuestion(
+    id: 'sy-water',
+    difficulty: 3,
+    terms: 3,
+    choices: const [2, 0, 3, 6],
+    lines: [
+      _t('Все киты — млекопитающие.', 'All whales are mammals.'),
+      _t('Все киты живут в воде.', 'All whales live in water.'),
+      _t(
+        'Значит, все, кто живёт в воде, — млекопитающие.',
+        'So everyone who lives in water is a mammal.',
+      ),
+    ],
+    major: const Stmt(Quant.all, 1, 2),
+    minor: const Stmt(Quant.all, 1, 0),
+    conclusion: const Stmt(Quant.all, 0, 2),
+    explanation: _t(
+      'Вывод говорит обо всех, кто живёт в воде, а посылка «все киты живут в воде» — лишь о части живущих в воде. Термин распределён только в выводе (правило 3).',
+      'The conclusion speaks of everyone living in water, but “all whales live in water” covers only some of them. The term is distributed only in the conclusion (rule 3).',
+    ),
+  ),
+  SyllogismRuleQuestion(
+    id: 'sy-cowards',
+    difficulty: 3,
+    terms: 3,
+    choices: const [5, 6, 0, 3],
+    lines: [
+      _t('Ни один трус не герой.', 'No coward is a hero.'),
+      _t('Некоторые солдаты — трусы.', 'Some soldiers are cowards.'),
+      _t(
+        'Значит, некоторые солдаты — не герои.',
+        'So some soldiers are not heroes.',
+      ),
+    ],
+    major: const Stmt(Quant.no, 1, 2),
+    minor: const Stmt(Quant.some, 0, 1),
+    conclusion: const Stmt(Quant.someNot, 0, 2),
+    explanation: _t(
+      'Посылка отрицательная — вывод отрицательный; посылка частная — вывод частный; средний «трусы» распределён в первой посылке. Все правила соблюдены.',
+      'A negative premise gives a negative conclusion, a particular premise a particular one, and the middle “cowards” is distributed in the first premise. All rules hold.',
+    ),
+  ),
+  SyllogismRuleQuestion(
+    id: 'sy-stars',
+    difficulty: 3,
+    terms: 4,
+    choices: const [2, 1, 0, 7],
+    lines: [
+      _t('Звёзды — раскалённые газовые шары.', 'Stars are balls of hot gas.'),
+      _t('Эта актриса — звезда.', 'This actress is a star.'),
+      _t(
+        'Значит, эта актриса — газовый шар.',
+        'So this actress is a ball of gas.',
+      ),
+    ],
+    major: const Stmt(Quant.all, 1, 2),
+    minor: const Stmt(Quant.all, 0, 3),
+    conclusion: const Stmt(Quant.all, 0, 2),
+    explanation: _t(
+      '«Звезда» в посылках — два разных понятия: небесное тело и знаменитость. Терминов получилось четыре — «учетверение терминов», то есть нарушение закона тождества.',
+      '“Star” stands for two concepts in the premises: a celestial body and a celebrity. That makes four terms — the “four-term fallacy”, a breach of the law of identity.',
+    ),
+  ),
+];
+
 // ── Рыцари и лжецы ─────────────────────────────────────────────────────────
 
 const _anna = Tr('Аня', 'Anna');
@@ -2258,6 +2532,7 @@ final List<Question> bank = [
   ..._excludedMiddle,
   ..._sufficientReason,
   ..._follows,
+  ..._syllogisms,
   ..._knights,
   ..._author,
 ];

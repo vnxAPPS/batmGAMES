@@ -132,6 +132,6 @@ void main() {
     for (final h in Haptic.values) {
       Host.instance.haptic(h);
     }
-    expect(Category.values.length, 7);
+    expect(Category.values.length, 8);
   });
 }

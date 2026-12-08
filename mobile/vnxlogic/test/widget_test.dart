@@ -9,11 +9,14 @@ import 'package:vnxlogic/device.dart';
 import 'package:vnxlogic/logic/bank.dart';
 import 'package:vnxlogic/logic/questions.dart';
 import 'package:vnxlogic/logic/session.dart';
+import 'package:vnxlogic/logic/textbook.dart';
 import 'package:vnxlogic/main.dart';
 import 'package:vnxlogic/results.dart';
 import 'package:vnxlogic/results_scope.dart';
+import 'package:vnxlogic/screens/home_screen.dart';
 import 'package:vnxlogic/screens/lesson_screen.dart';
 import 'package:vnxlogic/screens/test_screen.dart';
+import 'package:vnxlogic/screens/textbook_screen.dart';
 import 'package:vnxlogic/theme.dart';
 import 'package:vnxlogic/widgets/question_view.dart';
 
@@ -306,6 +309,70 @@ void main() {
       }
     }
   });
+
+  testWidgets(
+    'every textbook chapter renders on a small phone in both languages',
+    (tester) async {
+      _still(tester);
+      _screen(tester, const Size(320, 640));
+      final results = await _results();
+      for (final locale in const [Locale('en'), Locale('ru')]) {
+        for (var i = 0; i < textbook.length; i++) {
+          await tester.pumpWidget(
+            _app(
+              results,
+              ChapterScreen(i, key: ValueKey('$i$locale')),
+              locale: locale,
+            ),
+          );
+          await tester.pump();
+          expect(tester.takeException(), isNull, reason: '$i $locale');
+          expect(find.byKey(const Key('chapter-title')), findsOneWidget);
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'home opens the textbook; chapters lead on to the end and to practice',
+    (tester) async {
+      _still(tester);
+      _screen(tester, const Size(390, 844));
+      final results = await _results();
+      await tester.pumpWidget(_app(results, const HomeScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('textbook')));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextbookScreen), findsOneWidget);
+      await tester.tap(find.byKey(const Key('chapter-0')));
+      await tester.pumpAndSettle();
+      expect(find.text('What logic is'), findsOneWidget);
+      for (var i = 1; i < textbook.length; i++) {
+        await tester.ensureVisible(find.byKey(const Key('next-chapter')));
+        await tester.tap(find.byKey(const Key('next-chapter')));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Chapter ${i + 1} of ${textbook.length}'),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('Seven rules of the syllogism'), findsWidgets);
+      await tester.ensureVisible(find.byKey(const Key('chapter-practice')));
+      await tester.tap(find.byKey(const Key('chapter-practice')));
+      await tester.pumpAndSettle();
+      expect(find.byType(LessonScreen), findsOneWidget);
+      expect(
+        find.text('Seven rules of Aristotle’s syllogistic'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('back')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('to-contents')));
+      await tester.tap(find.byKey(const Key('to-contents')));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextbookScreen), findsOneWidget);
+    },
+  );
 
   testWidgets('on a TV the remote starts the test and picks an answer', (
     tester,

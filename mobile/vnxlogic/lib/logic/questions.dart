@@ -321,3 +321,164 @@ class FollowsQuestion extends Question {
         : ['$id: ${f.length} options follow (${f.join(', ')})'];
   }
 }
+
+// ── Правила силлогизма (силлогистика Аристотеля) ───────────────────────────
+
+/// Распределён ли термин в суждении: говорит ли оно обо всём его объёме.
+/// A «все S — P»: распределён S; E «ни один S не P»: оба; I «некоторые S —
+/// P»: ни один; O «некоторые S — не P»: распределён P.
+bool distributed(Stmt s, int term) => switch (s.q) {
+  Quant.all => term == s.x,
+  Quant.no => term == s.x || term == s.y,
+  Quant.some => false,
+  Quant.someNot => term == s.y,
+};
+
+bool _negative(Stmt s) => s.q == Quant.no || s.q == Quant.someNot;
+bool _particular(Stmt s) => s.q == Quant.some || s.q == Quant.someNot;
+
+/// Какие из семи правил простого категорического силлогизма нарушены.
+///
+/// 1 — три термина; 2 — средний распределён хотя бы раз; 3 — не
+/// распределённый в посылке не распределён в выводе; 4 — из двух
+/// отрицательных посылок вывода нет; 5 — вывод отрицательный тогда и только
+/// тогда, когда одна посылка отрицательная; 6 — из двух частных посылок вывода нет; 7 — при частной
+/// посылке вывод частный.
+Set<int> brokenRules(Stmt major, Stmt minor, Stmt conclusion) {
+  final out = <int>{};
+  final terms = {
+    major.x,
+    major.y,
+    minor.x,
+    minor.y,
+    conclusion.x,
+    conclusion.y,
+  };
+  if (terms.length != 3) return {1};
+  final s = conclusion.x, p = conclusion.y;
+  final m = terms.difference({s, p}).single;
+  if (!distributed(major, m) && !distributed(minor, m)) out.add(2);
+  for (final t in [s, p]) {
+    final premise = [major, minor].firstWhere((x) => x.x == t || x.y == t);
+    if (distributed(conclusion, t) && !distributed(premise, t)) out.add(3);
+  }
+  final neg = [major, minor].where(_negative).length;
+  if (neg == 2) out.add(4);
+  if (neg == 1 && !_negative(conclusion)) out.add(5);
+  if (neg == 0 && _negative(conclusion)) out.add(5);
+  final part = [major, minor].where(_particular).length;
+  if (part == 2) out.add(6);
+  if (part == 1 && !_particular(conclusion)) out.add(7);
+  return out;
+}
+
+const ruleOptions = <int, Tr>{
+  0: Tr(
+    'Все правила соблюдены, вывод верен',
+    'All rules hold, the conclusion is valid',
+  ),
+  1: Tr('Правило 1: терминов не три', 'Rule 1: not exactly three terms'),
+  2: Tr(
+    'Правило 2: средний термин не распределён',
+    'Rule 2: the middle term is not distributed',
+  ),
+  3: Tr(
+    'Правило 3: термин распределён только в выводе',
+    'Rule 3: a term is distributed only in the conclusion',
+  ),
+  4: Tr(
+    'Правило 4: обе посылки отрицательные',
+    'Rule 4: both premises are negative',
+  ),
+  5: Tr(
+    'Правило 5: посылка отрицательная, а вывод нет (или наоборот)',
+    'Rule 5: a negative premise but an affirmative conclusion (or vice versa)',
+  ),
+  6: Tr(
+    'Правило 6: обе посылки частные',
+    'Rule 6: both premises are particular',
+  ),
+  7: Tr(
+    'Правило 7: посылка частная, вывод общий',
+    'Rule 7: particular premise, universal conclusion',
+  ),
+};
+
+/// Силлогизм и вопрос «какое правило нарушено» (0 — все соблюдены).
+class SyllogismRuleQuestion extends Question {
+  const SyllogismRuleQuestion({
+    required super.id,
+    required super.difficulty,
+    required this.lines,
+    required this.major,
+    required this.minor,
+    required this.conclusion,
+    required this.terms,
+    required this.choices,
+    required this.explanation,
+  });
+
+  final List<Tr> lines;
+  final Stmt major, minor, conclusion;
+
+  /// Сколько понятий в модели (4 — если одно слово в двух смыслах).
+  final int terms;
+
+  /// Номера правил в вариантах; 0 — «все правила соблюдены».
+  final List<int> choices;
+
+  @override
+  final Tr explanation;
+
+  @override
+  Category get category => Category.syllogism;
+
+  @override
+  List<Tr> get premises => lines;
+
+  @override
+  Tr get prompt => const Tr(
+    'Какое правило силлогизма нарушено — или все соблюдены?',
+    'Which rule of the syllogism is broken — or do all hold?',
+  );
+
+  @override
+  List<TextOption> get options => [
+    for (final c in choices) TextOption(ruleOptions[c]!),
+  ];
+
+  Set<int> get broken => brokenRules(major, minor, conclusion);
+
+  /// Варианты, которые верны: нарушенное правило или «все соблюдены».
+  List<int> get correct {
+    final b = broken;
+    return [
+      for (var i = 0; i < choices.length; i++)
+        if (choices[i] == 0 ? b.isEmpty : b.contains(choices[i])) i,
+    ];
+  }
+
+  @override
+  int get answer => correct.isEmpty ? -1 : correct.first;
+
+  @override
+  List<String> verify() {
+    final errors = <String>[];
+    final c = correct;
+    if (c.length != 1) {
+      errors.add('$id: ${c.length} options are right (broken: $broken)');
+    }
+    // Правила и перебор моделей должны соглашаться: правила соблюдены
+    // ровно тогда, когда вывод действительно следует.
+    final valid = judgeStmts([major, minor], conclusion, terms) == Verdict.yes;
+    if (valid != broken.isEmpty) {
+      errors.add(
+        '$id: rules say ${broken.isEmpty ? 'valid' : 'invalid'}, models say ${valid ? 'valid' : 'invalid'}',
+      );
+    }
+    if (choices.toSet().length != choices.length) {
+      errors.add('$id: repeated options');
+    }
+    return errors;
+  }
+}

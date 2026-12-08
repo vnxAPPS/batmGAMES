@@ -8,6 +8,7 @@ import '../results_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'test_screen.dart';
+import 'textbook_screen.dart';
 import 'training_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -66,6 +67,21 @@ class HomeScreen extends StatelessWidget {
     final actions = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        LinkCard(
+          key: const Key('textbook'),
+          title: l.textbook,
+          subtitle: l.textbookHint,
+          highlight: true,
+          leading: const Icon(
+            Icons.menu_book_rounded,
+            color: Palette.accentLight,
+            size: 30,
+          ),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const TextbookScreen()),
+          ),
+        ),
+        const SizedBox(height: 14),
         Glass(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
           child: Row(

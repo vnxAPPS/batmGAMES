@@ -21,6 +21,7 @@ enum Category {
   excludedMiddle,
   sufficientReason,
   follows,
+  syllogism,
   knights,
   author,
 }
