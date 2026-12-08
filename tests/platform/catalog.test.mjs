@@ -102,3 +102,38 @@ describe('links and sections', () => {
     assert.equal(playableModule(catalog, '../evil'), null);
   });
 });
+
+describe('game logos (the optional "icon" of a card)', () => {
+  const ok = {
+    slug: 'demo', type: 'module', status: 'live', category: 'arcade',
+    title: { ru: 'Демо', en: 'Demo' }, description: { ru: 'д', en: 'd' },
+    emoji: '🎮', color: '#112233',
+  };
+  const check = (icon) => validateCatalog({ version: 1, games: [{ ...ok, icon }] });
+
+  test('a relative image path is accepted', () => {
+    for (const icon of ['logo.png', 'vnxmath/logo.png', 'a/b/c.webp', 'x/mark.svg']) {
+      assert.deepEqual(check(icon), [], icon);
+    }
+  });
+
+  test('anything that is not a relative image path is rejected', () => {
+    for (const icon of ['/logo.png', 'https://x.test/logo.png', '../logo.png', 'a/../b.png', 'logo.gif', 'logo', '', 42]) {
+      assert.ok(check(icon).some((e) => e.includes('icon must be')), `accepted: ${icon}`);
+    }
+  });
+
+  for (const game of catalog.games.filter((g) => g.icon)) {
+    test(`${game.slug}: the logo file exists`, () => {
+      assert.ok(existsSync(join(DOCS, game.icon)), `${game.icon} is missing`);
+    });
+  }
+
+  test('the vnxMATH logo on the card is the very file of the Play Store icon', () => {
+    // One logo for vnxMATH everywhere. If the app icon is ever redrawn, the
+    // card has to follow, and this test is the reminder.
+    const card = readFileSync(join(DOCS, catalog.games.find((g) => g.slug === 'vnxmath').icon));
+    const store = readFileSync(join(DOCS, '../mobile/vnxmath/store/icon-512.png'));
+    assert.ok(card.equals(store), 'docs/vnxmath/logo.png differs from mobile/vnxmath/store/icon-512.png');
+  });
+});
