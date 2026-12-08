@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../host/host.dart';
 import '../l10n.dart';
 import '../logic/bank.dart';
 import '../logic/questions.dart';
 import '../results_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/question_view.dart';
+import '../widgets/question_play.dart';
 import 'lesson_screen.dart';
 import 'page.dart';
 
@@ -127,36 +126,18 @@ class _TrainingRunScreenState extends State<TrainingRunScreen> {
       ...byCategory(widget.category).where((q) => q.difficulty == d),
   ];
   int _index = 0;
-  int? _selected;
-  final _nextFocus = FocusNode();
+  bool _started = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Начинаем с первого нерешённого вопроса темы.
-    if (_index == 0 && _selected == null) {
+    if (!_started) {
+      _started = true;
       final results = ResultsScope.of(context);
       final first = _questions.indexWhere((q) => !results.trained(q.id));
       _index = first < 0 ? 0 : first;
     }
-  }
-
-  @override
-  void dispose() {
-    _nextFocus.dispose();
-    super.dispose();
-  }
-
-  void _select(int i) {
-    if (_selected != null) return;
-    final q = _questions[_index];
-    final right = i == q.answer;
-    Host.instance.haptic(right ? Haptic.correct : Haptic.wrong);
-    setState(() => _selected = i);
-    if (right) ResultsScope.of(context).markTrained(q.id);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _nextFocus.requestFocus();
-    });
   }
 
   void _next() {
@@ -164,18 +145,13 @@ class _TrainingRunScreenState extends State<TrainingRunScreen> {
       Navigator.of(context).pop();
       return;
     }
-    setState(() {
-      _index += 1;
-      _selected = null;
-    });
+    setState(() => _index += 1);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context);
     final q = _questions[_index];
-    final answered = _selected != null;
-    final right = _selected == q.answer;
     return PageFrame(
       title:
           '${l.category(widget.category)} · ${_index + 1}/${_questions.length}',
@@ -190,48 +166,12 @@ class _TrainingRunScreenState extends State<TrainingRunScreen> {
           ),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          QuestionView(
-            key: ValueKey(q.id),
-            question: q,
-            selected: _selected,
-            reveal: answered,
-            onSelect: answered ? null : _select,
-          ),
-          if (answered) ...[
-            const SizedBox(height: 6),
-            Glass(
-              key: const Key('explanation'),
-              radius: 22,
-              highlight: right,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    right ? l.correct : l.wrong,
-                    style: font(
-                      18,
-                      800,
-                      color: right ? Palette.mint : Palette.error,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(l.t(q.explanation), style: font(15, 500)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            PrimaryButton(
-              key: const Key('next'),
-              label: _index + 1 >= _questions.length ? l.categoryDone : l.next,
-              icon: Icons.arrow_forward_rounded,
-              focusNode: _nextFocus,
-              onPressed: _next,
-            ),
-          ],
-        ],
+      child: QuestionPlay(
+        key: ValueKey(q.id),
+        question: q,
+        nextLabel: _index + 1 >= _questions.length ? l.categoryDone : l.next,
+        onSolved: () => ResultsScope.of(context).markTrained(q.id),
+        onNext: _next,
       ),
     );
   }

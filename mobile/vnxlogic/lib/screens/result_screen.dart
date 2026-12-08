@@ -50,6 +50,12 @@ class ResultScreen extends StatelessWidget {
                   '${l.correctOf(s.correctCount, s.questions.length)} · ${l.timeSpent(s.elapsed)}',
                   style: font(15, 600, color: Palette.textDim),
                 ),
+                const SizedBox(height: 2),
+                Text(
+                  l.firstTryCounts,
+                  textAlign: TextAlign.center,
+                  style: font(13, 500, color: Palette.textDim),
+                ),
                 if (newBest) ...[
                   const SizedBox(height: 10),
                   Text(

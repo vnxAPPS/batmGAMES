@@ -112,8 +112,31 @@ key 20 20 20 20 20 20
 shot option-focused
 key 23
 sleep 2
+# Сразу ответ. Верно — фокус на «Дальше». Неверно — на «Попробовать ещё
+# раз»; вниз — «Показать ответ», «ОК» — разбор, фокус на «Дальше».
+if wait_for 'Верно!|Correct!|Неверно|Incorrect'; then
+  summary "- ответ пультом: сразу «Верно» или «Неверно»"
+  shot feedback
+  if ! seen 'Верно!|Correct!'; then
+    if seen 'Попробовать ещё раз|Try again'; then key 20; fi
+    key 23
+    sleep 1
+    if wait_for 'Верный ответ|Right answer'; then
+      summary "- «Показать ответ» с пульта: ответ и разбор"
+      shot answer-shown
+    else
+      echo "::error::Ответ не показался с пульта."
+      fail=1
+    fi
+  fi
+  key 23
+else
+  echo "::error::После ответа с пульта нет «Верно» или «Неверно»."
+  shot no-feedback
+  fail=1
+fi
 if wait_for 'Вопрос 2 из|Question 2 of'; then
-  summary "- ответ выбран пультом: второй вопрос"
+  summary "- «Дальше» с пульта: второй вопрос"
   shot question2
 else
   echo "::error::Ответ с пульта не принят."

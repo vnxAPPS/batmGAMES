@@ -30,33 +30,39 @@ dump() {
   adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null
 }
 
-# Нажать элемент, у которого text или content-desc подходит под регулярное
-# выражение $1. Кликабельные элементы — в первую очередь. Flutter отдаёт
-# подписи кнопок в content-desc.
+# Найти на экране элемент, у которого text или content-desc подходит под
+# одно из регулярных выражений (в порядке приоритета). Печатает «номер x y»
+# первого найденного выражения или ничего. Кликабельные — в первую очередь.
+# Flutter отдаёт подписи кнопок в content-desc.
+find_ui() {
+  python3 - "$OUT/ui.xml" "$@" <<'PY'
+import re, sys
+xml = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+nodes = [dict(re.findall(r'([\w-]+)="([^"]*)"', n)) for n in re.findall(r"<node [^>]*>", xml)]
+for idx, pattern in enumerate(sys.argv[2:]):
+    rx = re.compile(rf"(?:{pattern})")
+    found = []
+    for a in nodes:
+        names = [a.get("text", "").strip(), a.get("content-desc", "").strip()]
+        if any(n and rx.search(n) for n in names) and a.get("enabled") != "false":
+            x1, y1, x2, y2 = map(int, re.findall(r"\d+", a["bounds"]))
+            found.append((a.get("clickable") != "true", (x1 + x2) // 2, (y1 + y2) // 2))
+    if found:
+        _, x, y = sorted(found, key=lambda f: f[0])[0]
+        print(idx, x, y)
+        break
+PY
+}
+
+# Нажать элемент по регулярному выражению $1; ждёт до ~10 секунд.
 tap() {
-  local pattern=$1 xy
+  local pattern=$1 r
   for _ in 1 2 3 4 5; do
     dump
-    xy=$(python3 - "$OUT/ui.xml" "$pattern" <<'PY'
-import re, sys
-xml, pattern = sys.argv[1], sys.argv[2]
-xml = open(xml, encoding="utf-8", errors="replace").read()
-rx = re.compile(rf"(?:{pattern})")
-found = []
-for node in re.findall(r"<node [^>]*>", xml):
-    a = dict(re.findall(r'([\w-]+)="([^"]*)"', node))
-    names = [a.get("text", "").strip(), a.get("content-desc", "").strip()]
-    if any(n and rx.search(n) for n in names) and a.get("enabled") != "false":
-        x1, y1, x2, y2 = map(int, re.findall(r"\d+", a["bounds"]))
-        found.append((a.get("clickable") != "true", (x1 + x2) // 2, (y1 + y2) // 2))
-if found:
-    _, x, y = sorted(found, key=lambda f: f[0])[0]
-    print(x, y)
-PY
-)
-    if [ -n "$xy" ]; then
+    r=$(find_ui "$pattern")
+    if [ -n "$r" ]; then
       # shellcheck disable=SC2086
-      adb shell input tap $xy
+      adb shell input tap ${r#* }
       sleep 1
       return 0
     fi
@@ -93,21 +99,44 @@ shot home
 if seen 'Пройти тест'; then summary "- язык интерфейса: русский"; else summary "- язык интерфейса: английский"; fi
 
 tap 'Пройти тест|Take the test' && sleep 2 && shot test-first
-# Отвечаем первым вариантом, пока не появится результат. Нажатие, которое
-# пришлось на смену вопроса, приложение не засчитывает — тогда просто
-# нажимаем ещё раз; главное, чтобы тест дошёл до конца.
+# Отвечаем первым вариантом. После ответа сразу «Верно!» с разбором или
+# «Неверно» — тогда «Показать ответ»; потом «Дальше». Один снимок экрана на
+# шаг: что есть на экране, то и нажимаем, пока не появится результат.
 taps=0
-for _ in $(seq 1 40); do
-  if seen 'Твой результат|Your result'; then break; fi
-  tap '^(Вариант|Option) 1(:|$)' || break
-  taps=$((taps + 1))
-  sleep 2
-  case $taps in
-    6) shot test-6 ;;
-    11) shot test-11 ;;
-    16) shot test-16 ;;
-  esac
+feedback=0
+for _ in $(seq 1 90); do
+  dump
+  r=$(find_ui 'Твой результат|Your result' \
+    '^(Дальше|Next|К результату|See the result)' \
+    '^(Показать ответ|Show answer)' \
+    '^(Вариант|Option) 1(:|$)')
+  [ -z "$r" ] && { sleep 2; continue; }
+  step=${r%% *}
+  [ "$step" = 0 ] && break
+  # shellcheck disable=SC2086
+  adb shell input tap ${r#* }
+  sleep 1
+  if [ "$step" = 3 ]; then
+    taps=$((taps + 1))
+    sleep 1
+    if [ $feedback = 0 ]; then
+      if seen 'Верно!|Correct!|Неверно|Incorrect'; then
+        summary "- после ответа сразу «Верно» или «Неверно»"
+        feedback=1
+        shot test-feedback
+      fi
+    fi
+    case $taps in
+      6) shot test-6 ;;
+      11) shot test-11 ;;
+      16) shot test-16 ;;
+    esac
+  fi
 done
+if [ $feedback = 0 ]; then
+  echo "::error::После ответа в тесте нет «Верно» или «Неверно»."
+  fail=1
+fi
 sleep 2
 if seen 'Твой результат|Your result'; then
   summary "- тест пройден до конца: результат показан (нажатий: $taps)"
@@ -137,12 +166,16 @@ tap 'Закон тождества|Law of identity' && sleep 2 && shot lesson
 tap 'К задачам|To the puzzles' && sleep 2 && shot identity
 tap '^(Вариант|Option) 1(:|$)'
 sleep 2
-if seen 'Верно!|Не совсем|Correct!|Not quite'; then
-  summary "- тренировка: после ответа показано объяснение"
-  shot explanation
+if seen 'Верно!|Correct!'; then
+  summary "- тренировка: верный ответ — «Верно!» и разбор"
+  shot correct
+elif seen 'Неверно|Incorrect'; then
+  summary "- тренировка: неверный ответ — «Неверно», можно ещё раз или показать ответ"
+  shot incorrect
+  tap '^(Показать ответ|Show answer)' && sleep 2 && shot answer-shown
 else
-  echo "::error::В тренировке после ответа нет объяснения."
-  shot no-explanation
+  echo "::error::В тренировке после ответа нет «Верно» или «Неверно»."
+  shot no-feedback
   fail=1
 fi
 adb shell input keyevent 4

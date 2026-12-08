@@ -52,7 +52,16 @@ class L10n {
   String get home => ru ? 'На главную' : 'Home';
   String get next => ru ? 'Дальше' : 'Next';
   String get correct => ru ? 'Верно!' : 'Correct!';
-  String get wrong => ru ? 'Не совсем' : 'Not quite';
+  String get wrong => ru ? 'Неверно' : 'Incorrect';
+  String get wrongHint => ru
+      ? 'Подумай ещё раз — или посмотри правильный ответ с разбором.'
+      : 'Think it over again, or see the right answer explained.';
+  String get tryAgain => ru ? 'Попробовать ещё раз' : 'Try again';
+  String get showAnswer => ru ? 'Показать ответ' : 'Show answer';
+  String get toResult => ru ? 'К результату' : 'See the result';
+  String get firstTryCounts => ru
+      ? 'Очки — за ответы с первой попытки'
+      : 'Points count first attempts only';
   String get why => ru ? 'Почему так' : 'Why';
   String solvedOf(int s, int n) => ru ? 'Решено $s из $n' : 'Solved $s of $n';
   String get categoryDone => ru ? 'Тема пройдена!' : 'Topic complete!';

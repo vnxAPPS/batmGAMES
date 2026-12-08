@@ -63,6 +63,17 @@ Future<void> _answerAll(WidgetTester tester, {required bool right}) async {
     await tester.ensureVisible(find.byKey(Key('option-$pick')));
     await tester.tap(find.byKey(Key('option-$pick')));
     await tester.pump(const Duration(milliseconds: 300));
+    if (!right) {
+      expect(find.text('Incorrect'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('show-answer')));
+      await tester.tap(find.byKey(const Key('show-answer')));
+      await tester.pump(const Duration(milliseconds: 300));
+    } else {
+      expect(find.text('Correct!'), findsOneWidget);
+    }
+    await tester.ensureVisible(find.byKey(const Key('next')));
+    await tester.tap(find.byKey(const Key('next')));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
   }
   await tester.pumpAndSettle();
@@ -120,30 +131,42 @@ void main() {
     expect(results.history, [0]);
   });
 
-  testWidgets('when time runs out the test ends with what was answered', (
-    tester,
-  ) async {
-    _still(tester);
-    final results = await _results();
-    final session = TestSession.random(Random(1));
-    await tester.pumpWidget(
-      _app(
-        results,
-        TestScreen(session: session, limit: const Duration(seconds: 3)),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final q = _current(tester);
-    await tester.ensureVisible(find.byKey(Key('option-${q.answer}')));
-    await tester.tap(find.byKey(Key('option-${q.answer}')));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(seconds: 4));
-    await tester.pumpAndSettle();
-    expect(find.text('Time is up'), findsOneWidget);
-    expect(session.correctCount, 1);
-    expect(session.answers.where((a) => a != null).length, 1);
-    expect(results.testsTaken, 1);
-  });
+  testWidgets(
+    'the clock stops while the explanation is open; time up ends the test',
+    (tester) async {
+      _still(tester);
+      final results = await _results();
+      final session = TestSession.random(Random(1));
+      await tester.pumpWidget(
+        _app(
+          results,
+          TestScreen(session: session, limit: const Duration(seconds: 3)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final q = _current(tester);
+      await tester.ensureVisible(find.byKey(Key('option-${q.answer}')));
+      await tester.tap(find.byKey(Key('option-${q.answer}')));
+      await tester.pump(const Duration(milliseconds: 400));
+      // Читать разбор можно сколько угодно: время стоит.
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      expect(find.text('Time is up'), findsNothing);
+      expect(find.text(q.explanation.en), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('next')));
+      await tester.tap(find.byKey(const Key('next')));
+      await tester.pump(const Duration(milliseconds: 400));
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Time is up'), findsOneWidget);
+      expect(session.correctCount, 1);
+      expect(session.answers.where((a) => a != null).length, 1);
+      expect(results.testsTaken, 1);
+    },
+  );
 
   testWidgets('leaving the test asks first and saves nothing', (tester) async {
     _still(tester);
@@ -191,21 +214,29 @@ void main() {
     await tester.tap(find.byKey(const Key('to-practice')));
     await tester.pumpAndSettle();
 
+    // Неверно: разбор не выдаётся сразу, можно посмотреть ответ.
     var q = _current(tester);
     final wrong = (q.answer + 1) % q.options.length;
     await tester.tap(find.byKey(Key('option-$wrong')));
     await tester.pumpAndSettle();
-    expect(find.text('Not quite'), findsOneWidget);
+    expect(find.text('Incorrect'), findsOneWidget);
+    expect(find.text(q.explanation.en), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('show-answer')));
+    await tester.tap(find.byKey(const Key('show-answer')));
+    await tester.pumpAndSettle();
+    expect(find.text('Right answer'), findsOneWidget);
     expect(find.text(q.explanation.en), findsOneWidget);
-    expect(results.trained(q.id), isFalse);
+    expect(results.trained(q.id), isFalse, reason: 'the answer was shown');
     await tester.ensureVisible(find.byKey(const Key('next')));
     await tester.tap(find.byKey(const Key('next')));
     await tester.pumpAndSettle();
 
     q = _current(tester);
+    await tester.ensureVisible(find.byKey(Key('option-${q.answer}')));
     await tester.tap(find.byKey(Key('option-${q.answer}')));
     await tester.pumpAndSettle();
     expect(find.text('Correct!'), findsOneWidget);
+    expect(find.text(q.explanation.en), findsOneWidget);
     expect(results.trained(q.id), isTrue);
 
     // Урок можно открыть снова прямо из задач.
@@ -254,6 +285,17 @@ void main() {
                   reason: '${q.id} option $i',
                 );
               }
+              // «Неверно» и показанный ответ с разбором тоже помещаются.
+              final wrong = (q.answer + 1) % q.options.length;
+              await tester.ensureVisible(find.byKey(Key('option-$wrong')));
+              await tester.tap(find.byKey(Key('option-$wrong')));
+              await tester.pump();
+              expect(tester.takeException(), isNull, reason: '${q.id} wrong');
+              await tester.ensureVisible(find.byKey(const Key('show-answer')));
+              await tester.tap(find.byKey(const Key('show-answer')));
+              await tester.pump();
+              expect(tester.takeException(), isNull, reason: '${q.id} shown');
+              expect(find.byKey(const Key('next')), findsOneWidget);
             }
           },
         );
@@ -396,7 +438,20 @@ void main() {
       await tester.pump();
     }
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    // Сразу ответ: фокус на «Дальше» (верно) или на «Попробовать ещё раз»;
+    // вниз — «Показать ответ», «ОК» — разбор, ещё «ОК» — дальше.
+    if (find.text('Correct!').evaluate().isEmpty) {
+      expect(find.text('Incorrect'), findsOneWidget);
+      if (find.byKey(const Key('try-again')).evaluate().isNotEmpty) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pump();
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(find.text('Right answer'), findsOneWidget);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
     expect(find.text('Question 2 of 20'), findsOneWidget);
   });
@@ -457,6 +512,58 @@ void main() {
           );
         }
       }
+    },
+  );
+
+  testWidgets('a wrong answer offers to try again; the first answer counts', (
+    tester,
+  ) async {
+    _still(tester);
+    final results = await _results();
+    final q = bank.firstWhere((q) => q.options.length >= 3);
+    final session = TestSession([q, q]);
+    await tester.pumpWidget(_app(results, TestScreen(session: session)));
+    await tester.pumpAndSettle();
+    final wrong = (q.answer + 1) % q.options.length;
+    await tester.tap(find.byKey(Key('option-$wrong')));
+    await tester.pumpAndSettle();
+    expect(find.text('Incorrect'), findsOneWidget);
+    expect(find.byKey(const Key('try-again')), findsOneWidget);
+    expect(find.byKey(const Key('show-answer')), findsOneWidget);
+    expect(find.text(q.explanation.en), findsNothing);
+    await tester.tap(find.byKey(const Key('try-again')));
+    await tester.pumpAndSettle();
+    expect(find.text('Incorrect'), findsNothing);
+    // Неверный вариант больше не нажимается.
+    await tester.tap(find.byKey(Key('option-$wrong')), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Incorrect'), findsNothing);
+    await tester.ensureVisible(find.byKey(Key('option-${q.answer}')));
+    await tester.tap(find.byKey(Key('option-${q.answer}')));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
+    expect(find.text(q.explanation.en), findsOneWidget);
+    expect(session.answers.first, wrong, reason: 'the first try is scored');
+    expect(session.correctCount, 0);
+  });
+
+  testWidgets(
+    'with one option left there is nothing to guess: only the answer',
+    (tester) async {
+      _still(tester);
+      final results = await _results();
+      final q = bank.firstWhere((q) => q.options.length == 2);
+      await tester.pumpWidget(
+        _app(results, TestScreen(session: TestSession([q]))),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('option-${1 - q.answer}')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('try-again')), findsNothing);
+      await tester.tap(find.byKey(const Key('show-answer')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('right-answer')), findsOneWidget);
+      expect(find.text('See the result'), findsOneWidget);
     },
   );
 }

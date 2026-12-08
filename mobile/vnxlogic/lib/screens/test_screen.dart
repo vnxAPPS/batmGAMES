@@ -8,12 +8,13 @@ import '../logic/session.dart';
 import '../results_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/question_view.dart';
+import '../widgets/question_play.dart';
 import 'page.dart';
 import 'result_screen.dart';
 
-/// Тест на время: вопросы по очереди, ответ засчитывается сразу, верный
-/// ответ показывается только в разборе в конце.
+/// Тест на время: вопросы по очереди. После ответа сразу «Верно!» с разбором
+/// или «Неверно» с выбором — попробовать ещё раз или посмотреть ответ. В
+/// зачёт идёт первая попытка; пока открыт разбор, время не идёт.
 class TestScreen extends StatefulWidget {
   const TestScreen({super.key, required this.session, this.limit = testTime});
 
@@ -26,8 +27,10 @@ class TestScreen extends StatefulWidget {
 
 class _TestScreenState extends State<TestScreen> {
   int _index = 0;
-  int? _selected;
   bool _finished = false;
+
+  /// Вопрос закрыт и на экране разбор: таймер стоит.
+  bool _paused = false;
 
   /// Прошедшее время считаем тиками таймера: так оно одинаково идёт и в
   /// приложении, и в тестах с поддельными часами.
@@ -40,7 +43,7 @@ class _TestScreenState extends State<TestScreen> {
   void initState() {
     super.initState();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
+      if (!mounted || _paused) return;
       _elapsed += const Duration(seconds: 1);
       if (_elapsed >= widget.limit) {
         _finish(timeUp: true);
@@ -56,22 +59,16 @@ class _TestScreenState extends State<TestScreen> {
     super.dispose();
   }
 
-  void _select(int i) {
-    if (_selected != null || _finished) return;
-    Host.instance.haptic(Haptic.selection);
-    setState(() => _selected = i);
-    Future.delayed(const Duration(milliseconds: 240), () {
-      if (!mounted || _finished) return;
-      _s.answers[_index] = i;
-      if (_index + 1 >= _s.questions.length) {
-        _finish();
-      } else {
-        setState(() {
-          _index += 1;
-          _selected = null;
-        });
-      }
-    });
+  void _next() {
+    if (_finished) return;
+    if (_index + 1 >= _s.questions.length) {
+      _finish();
+    } else {
+      setState(() {
+        _index += 1;
+        _paused = false;
+      });
+    }
   }
 
   Future<void> _finish({bool timeUp = false}) async {
@@ -191,11 +188,15 @@ class _TestScreenState extends State<TestScreen> {
             const SizedBox(height: 12),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 220),
-              child: QuestionView(
+              child: QuestionPlay(
                 key: ValueKey(q.id),
                 question: q,
-                selected: _selected,
-                onSelect: _select,
+                nextLabel: _index + 1 >= _s.questions.length
+                    ? l.toResult
+                    : l.next,
+                onFirstAnswer: (i) => _s.answers[_index] = i,
+                onClosed: () => _paused = true,
+                onNext: _next,
               ),
             ),
           ],
