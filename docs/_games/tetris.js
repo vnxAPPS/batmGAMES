@@ -229,27 +229,29 @@ export default {
     this.drawStats(boardX, boardY);
   },
 
-  drawBlock(x, y, color) {
+  drawBlock(x, y, color, size = this.blockSize) {
     const { ctx } = this;
-    const size = this.blockSize;
 
     ctx.fillStyle = color;
     ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
 
     // Highlight
     ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-    ctx.fillRect(x + 1, y + 1, size - 2, 4);
+    ctx.fillRect(x + 1, y + 1, size - 2, Math.max(2, Math.round(size / 7)));
   },
 
   drawNextPiece(boardX, boardY) {
     if (!this.nextPiece) return;
 
     const { ctx } = this;
-    const previewX = boardX + this.cols * this.blockSize + 20;
+    // Sized to fit the space right of the board, even on a narrow phone.
+    const previewX = boardX + this.cols * this.blockSize + 10;
     const previewY = boardY;
+    const pb = Math.max(8, Math.floor(this.blockSize * 0.6));
 
     ctx.fillStyle = '#f2f4ff';
-    ctx.font = '14px sans-serif';
+    ctx.font = `${this.fontSize()}px sans-serif`;
+    ctx.textAlign = 'left';
     ctx.fillText('NEXT', previewX, previewY + 14);
 
     const shape = this.nextPiece.shape;
@@ -259,9 +261,10 @@ export default {
       for (let col = 0; col < shape[row].length; col++) {
         if (shape[row][col]) {
           this.drawBlock(
-            previewX + col * this.blockSize,
-            previewY + 30 + row * this.blockSize,
-            color
+            previewX + col * pb,
+            previewY + 26 + row * pb,
+            color,
+            pb
           );
         }
       }
@@ -270,12 +273,13 @@ export default {
 
   drawStats(boardX, boardY) {
     const { ctx } = this;
-    const statsX = boardX - 100;
+    // Right-aligned against the board, so the text never runs off-screen.
+    const statsX = boardX - 10;
     const statsY = boardY;
 
     ctx.fillStyle = '#f2f4ff';
-    ctx.font = '14px sans-serif';
-    ctx.textAlign = 'left';
+    ctx.font = `${this.fontSize()}px sans-serif`;
+    ctx.textAlign = 'right';
 
     ctx.fillText(`SCORE`, statsX, statsY + 14);
     ctx.fillText(`${this.score}`, statsX, statsY + 36);
@@ -474,6 +478,10 @@ export default {
   // ══════════════════════════════════════════════════════════════
   // Resize Handler
   // ══════════════════════════════════════════════════════════════
+  fontSize() {
+    return Math.max(10, Math.min(14, Math.floor(this.blockSize * 0.55)));
+  },
+
   onResize(width, height) {
     this.blockSize = Math.floor(Math.min(
       width / (this.cols + 6),

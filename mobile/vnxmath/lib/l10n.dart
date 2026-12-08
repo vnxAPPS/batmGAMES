@@ -48,6 +48,4 @@ class L10n {
           'The app collects no data at all.';
   String get close => ru ? 'Закрыть' : 'Close';
   String get answerLabel => ru ? 'Ответ' : 'Answer';
-  String get pyramidTip =>
-      ru ? 'Блок = сумма двух под ним' : 'Block = sum of the two below';
 }

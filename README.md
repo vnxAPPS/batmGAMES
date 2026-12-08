@@ -13,40 +13,62 @@
 ## 🏗 Архитектура
 
 ```
-/bot           — Telegram-бот (Python, aiogram 3)
-/games         — HTML5 игры (статика для GitHub Pages)
-  /_platform   — SDK платформы
-  /character   — Конструктор персонажа
-  /runner      — Roblox Runner
-  /fnf-beat    — FNF Beat Battle Solo
-  /slide9      — FNF Slidenotefication 9
-  /territory   — Битва за территорию
+/app           — Telegram-бот (Python, aiogram 3)
+/docs          — сайт игр (GitHub Pages: https://vnxapps.github.io/batmGAMES/)
+  games.json   — каталог: единственное место, где описана игра
+  index.html   — витрина, строится из games.json
+  play.html    — общий плеер для canvas-игр (play.html?game=<slug>)
+  /_platform   — batm.js (SDK v4), catalog.js, platform.js (оболочка игр)
+  /_games      — canvas-игры, по одному модулю на игру
+  /character   — конструктор персонажа
+  /territory   — «Битва за территорию» (отдельная страница)
+  /vnxmath/play — vnxMATH, веб-сборка Flutter (тип app)
 /mobile        — нативные игры для Google Play (Flutter), см. mobile/README.md
   /vnxmath     — vnxMATH: математические загадки
   /vnxlight    — vnxLIGHT: фонарик
+/tests         — node --test (SDK, каталог) и Playwright-смоук всех игр
 ```
 
 ## 🚀 Запуск
 
 ```bash
 # Бот
-cd bot
 uv sync
 uv run python -m app
 
-# Игры (GitHub Pages)
-# → https://vnxapps.github.io/batmGAMES/games/
+# Сайт локально
+python3 -m http.server -d docs 8080   # → http://localhost:8080/
+
+# Тесты
+node --test tests/platform/*.test.mjs
+node --test tests/e2e/smoke.test.mjs   # нужен Playwright с Chromium
 ```
+
+В `.env` бота: `GAMES_BASE_URL=https://vnxapps.github.io/batmGAMES` (без `/games`).
+
+## ➕ Как добавить игру
+
+1. **Canvas-игра:** модуль `docs/_games/<slug>.js` по Game API
+   (см. `docs/_games/DEVELOPER_GUIDE.md`) и запись в `docs/games.json`
+   с `"type": "module"`.
+2. **Отдельная страница:** папка `docs/<slug>/` и запись с `"type": "page"`, `"url": "<slug>/"`.
+3. **Приложение (Flutter web):** сборка в `docs/<slug>/play/` и запись с `"type": "app"`.
+
+Статус `soon` показывает карточку «Скоро», `hidden` прячет игру. CI проверяет
+каталог, ссылки и запускает каждую игру в браузере.
 
 ## 🔧 SDK
 
 ```javascript
-import { getPlayer, saveRecord } from '/_platform/sdk.js';
+import batm from './_platform/batm.js';
 
-const player = await getPlayer();
-// { id, username, character: {legs, torso, arms, head, hair, face, name} }
-
-await saveRecord('runner', 1250);
+await batm.init({ headerColor: '#05070c' });   // Telegram: ready, expand, цвета, safe area
+batm.records.save('runner', 1250);             // лучший результат, синхронизируется с Telegram CloudStorage
+batm.character.get();                          // персонаж игрока
+batm.store.set('progress', { level: 3 });      // любые данные игры (до 4 КБ на ключ в облаке)
+batm.back.show(() => history.back());          // нативная кнопка «Назад» Telegram
+batm.haptic('success');
+batm.t({ ru: 'Привет', en: 'Hello' });         // язык из Telegram или браузера
 ```
 
 ---

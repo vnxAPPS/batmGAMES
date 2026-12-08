@@ -52,8 +52,8 @@ void main() {
     await tester.tap(find.byKey(const Key('check')));
     await tester.pumpAndSettle();
     expect(find.text('Correct!'), findsOneWidget);
-    // После верного ответа показано правило задачи.
-    expect(find.text(levels[0].hint.en), findsOneWidget);
+    // После верного ответа показано объяснение задачи.
+    expect(find.text(levels[0].explanation.en), findsOneWidget);
     expect(progress.isSolved(0), isTrue);
     expect(progress.usedHint(0), isFalse);
 

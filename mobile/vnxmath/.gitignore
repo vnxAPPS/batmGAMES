@@ -57,3 +57,6 @@ key.properties
 # Артефакты CI и стенда.
 dist-math/
 smoke/
+
+# CI output (IPA, simulator screenshots)
+/out/

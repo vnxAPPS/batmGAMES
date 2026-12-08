@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../device.dart';
 import '../theme.dart';
 
 /// Фон: тёмно-синий градиент и медленно плывущие мятные и синие пятна.
@@ -77,19 +78,33 @@ class _AuroraPainter extends CustomPainter {
     final a = t * 2 * math.pi;
     void blob(Offset center, double radius, Color color) {
       final paint = Paint()
-        ..shader = RadialGradient(
-          colors: [color, color.withValues(alpha: 0)],
-        ).createShader(Rect.fromCircle(center: center, radius: radius));
+        ..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)])
+            .createShader(Rect.fromCircle(center: center, radius: radius));
       canvas.drawCircle(center, radius, paint);
     }
 
     final w = size.width, h = size.height;
-    blob(Offset(w * (0.2 + 0.08 * math.sin(a)), h * (0.15 + 0.05 * math.cos(a))),
-        w * 0.75, Palette.mint.withValues(alpha: 0.16));
-    blob(Offset(w * (0.9 + 0.06 * math.cos(a * 2)), h * (0.45 + 0.06 * math.sin(a))),
-        w * 0.7, Palette.blue.withValues(alpha: 0.14));
-    blob(Offset(w * (0.3 + 0.07 * math.cos(a)), h * (0.95 + 0.04 * math.sin(a * 2))),
-        w * 0.8, Palette.teal.withValues(alpha: 0.12));
+    blob(
+      Offset(w * (0.2 + 0.08 * math.sin(a)), h * (0.15 + 0.05 * math.cos(a))),
+      w * 0.75,
+      Palette.mint.withValues(alpha: 0.16),
+    );
+    blob(
+      Offset(
+        w * (0.9 + 0.06 * math.cos(a * 2)),
+        h * (0.45 + 0.06 * math.sin(a)),
+      ),
+      w * 0.7,
+      Palette.blue.withValues(alpha: 0.14),
+    );
+    blob(
+      Offset(
+        w * (0.3 + 0.07 * math.cos(a)),
+        h * (0.95 + 0.04 * math.sin(a * 2)),
+      ),
+      w * 0.8,
+      Palette.teal.withValues(alpha: 0.12),
+    );
   }
 
   @override
@@ -144,6 +159,110 @@ class Glass extends StatelessWidget {
   }
 }
 
+/// Рамка фокуса для пульта телевизора и клавиатуры. Обёрнутая кнопка
+/// получает мятную рамку и чуть увеличивается, когда до неё дошли стрелками.
+/// Пальцем по экрану рамка не появляется: Flutter различает эти режимы.
+class FocusRing extends StatefulWidget {
+  const FocusRing({
+    super.key,
+    required this.child,
+    this.radius = 18,
+    this.circle = false,
+  });
+
+  final Widget child;
+  final double radius;
+  final bool circle;
+
+  @override
+  State<FocusRing> createState() => _FocusRingState();
+}
+
+class _FocusRingState extends State<FocusRing> {
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Свой узел фокуса не заводим: лишний узел вокруг кнопки ломает переходы
+    // стрелками. Вместо этого следим, внутри ли нас кнопка с фокусом.
+    FocusManager.instance.addListener(_update);
+    FocusManager.instance.addHighlightModeListener(_onMode);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_update);
+    FocusManager.instance.removeHighlightModeListener(_onMode);
+    super.dispose();
+  }
+
+  void _onMode(FocusHighlightMode _) {
+    if (mounted && _focused) setState(() {});
+  }
+
+  void _update() {
+    if (!mounted) return;
+    final focus = FocusManager.instance.primaryFocus?.context;
+    var inside = false;
+    if (focus != null && focus.mounted) {
+      inside = focus == context;
+      focus.visitAncestorElements((e) {
+        if (e == context) inside = true;
+        return !inside;
+      });
+    }
+    if (inside != _focused) setState(() => _focused = inside);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // На телевизоре касаний нет, и Flutter там может так и не переключиться
+    // в режим клавиатуры: рамку показываем всегда, когда кнопка выбрана.
+    final show =
+        _focused &&
+        (Device.isTv ||
+            FocusManager.instance.highlightMode ==
+                FocusHighlightMode.traditional);
+    final shape = widget.circle ? BoxShape.circle : BoxShape.rectangle;
+    final radius = widget.circle
+        ? null
+        : BorderRadius.circular(widget.radius + 3);
+    return AnimatedScale(
+      scale: show ? 1.06 : 1,
+      duration: const Duration(milliseconds: 120),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: shape,
+          borderRadius: radius,
+          boxShadow: [
+            if (show)
+              BoxShadow(
+                color: Palette.mint.withValues(alpha: 0.55),
+                blurRadius: 22,
+              ),
+          ],
+        ),
+        // Рамка есть всегда, просто прозрачная: если добавлять её только при
+        // фокусе, Container меняет устройство, кнопка внутри пересоздаётся и
+        // теряет фокус.
+        child: Container(
+          foregroundDecoration: BoxDecoration(
+            shape: shape,
+            borderRadius: radius,
+            border: Border.all(
+              color: show ? Palette.mintLight : Colors.transparent,
+              width: 3,
+            ),
+          ),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
 /// Главная кнопка: мятный градиент, мягкое свечение.
 class MintButton extends StatelessWidget {
   const MintButton({
@@ -152,17 +271,21 @@ class MintButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.height = 60,
+    this.autofocus = false,
+    this.focusNode,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final double height;
+  final bool autofocus;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
-    return AnimatedOpacity(
+    final button = AnimatedOpacity(
       duration: const Duration(milliseconds: 200),
       opacity: enabled ? 1 : 0.45,
       child: DecoratedBox(
@@ -183,6 +306,8 @@ class MintButton extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(height / 2),
             onTap: onPressed,
+            autofocus: autofocus,
+            focusNode: focusNode,
             child: SizedBox(
               height: height,
               child: Center(
@@ -202,6 +327,7 @@ class MintButton extends StatelessWidget {
         ),
       ),
     );
+    return FocusRing(radius: height / 2, child: button);
   }
 }
 
@@ -212,36 +338,42 @@ class GhostButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.autofocus = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(30),
-        onTap: onPressed,
-        child: Container(
-          height: 56,
-          decoration: BoxDecoration(
-            color: Palette.surface,
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: Palette.stroke),
-          ),
-          child: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, color: Palette.mintLight, size: 22),
-                  const SizedBox(width: 10),
+    return FocusRing(
+      radius: 30,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(30),
+          onTap: onPressed,
+          autofocus: autofocus,
+          child: Container(
+            height: 56,
+            decoration: BoxDecoration(
+              color: Palette.surface,
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: Palette.stroke),
+            ),
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, color: Palette.mintLight, size: 22),
+                    const SizedBox(width: 10),
+                  ],
+                  Text(label, style: font(17, 700, color: Palette.mintLight)),
                 ],
-                Text(label, style: font(17, 700, color: Palette.mintLight)),
-              ],
+              ),
             ),
           ),
         ),
@@ -278,10 +410,10 @@ class RoundIconButton extends StatelessWidget {
           height: 48,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: glow ? Palette.mint.withValues(alpha: 0.18) : Palette.surface,
-            border: Border.all(
-              color: glow ? Palette.mint : Palette.stroke,
-            ),
+            color: glow
+                ? Palette.mint.withValues(alpha: 0.18)
+                : Palette.surface,
+            border: Border.all(color: glow ? Palette.mint : Palette.stroke),
             boxShadow: [
               if (glow)
                 BoxShadow(
@@ -294,7 +426,8 @@ class RoundIconButton extends StatelessWidget {
         ),
       ),
     );
-    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
+    final ringed = FocusRing(circle: true, child: button);
+    return tooltip == null ? ringed : Tooltip(message: tooltip!, child: ringed);
   }
 }
 
@@ -318,8 +451,7 @@ class LogoMark extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         sign,
-        style: font(tile * 0.62, 800,
-            color: filled ? Palette.bgBottom : color),
+        style: font(tile * 0.62, 800, color: filled ? Palette.bgBottom : color),
       ),
     );
     return SizedBox(

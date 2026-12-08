@@ -1,0 +1,146 @@
+{
+  "$schema": "./games.schema.json",
+  "version": 1,
+  "games": [
+    {
+      "slug": "vnxmath",
+      "type": "app",
+      "status": "live",
+      "url": "vnxmath/play/",
+      "title": { "ru": "vnxMATH", "en": "vnxMATH" },
+      "description": {
+        "ru": "60 числовых загадок: найди закономерность и впиши число.",
+        "en": "60 number riddles: spot the pattern, fill in the number."
+      },
+      "emoji": "∑",
+      "icon": "vnxmath/logo.png",
+      "color": "#3BE08C",
+      "category": "puzzle",
+      "badge": "new",
+      "wide": true,
+      "studio": "vnxAPPS"
+    },
+    {
+      "slug": "runner",
+      "type": "module",
+      "status": "live",
+      "title": { "ru": "Roblox Runner", "en": "Roblox Runner" },
+      "description": {
+        "ru": "Беги, перепрыгивай кубики! Чем дальше — тем быстрее.",
+        "en": "Run and jump over the blocks. The further, the faster."
+      },
+      "emoji": "🏃",
+      "color": "#FF7000",
+      "category": "arcade",
+      "badge": "play",
+      "wide": true
+    },
+    {
+      "slug": "snake",
+      "type": "module",
+      "status": "live",
+      "title": { "ru": "Змейка", "en": "Snake" },
+      "description": { "ru": "Классическая змейка.", "en": "The classic snake." },
+      "emoji": "🐍",
+      "color": "#22E77C",
+      "category": "arcade",
+      "badge": "play"
+    },
+    {
+      "slug": "tetris",
+      "type": "module",
+      "status": "live",
+      "title": { "ru": "Тетрис", "en": "Tetris" },
+      "description": { "ru": "Складывай фигуры, убирай линии.", "en": "Stack the pieces, clear the lines." },
+      "emoji": "🟪",
+      "color": "#A23CF5",
+      "category": "puzzle",
+      "badge": "play"
+    },
+    {
+      "slug": "2048",
+      "type": "module",
+      "status": "live",
+      "title": { "ru": "2048", "en": "2048" },
+      "description": { "ru": "Сдвигай плитки, дойди до 2048!", "en": "Slide the tiles, reach 2048." },
+      "emoji": "🔢",
+      "color": "#FFD23E",
+      "category": "puzzle",
+      "badge": "play"
+    },
+    {
+      "slug": "minesweeper",
+      "type": "module",
+      "status": "live",
+      "title": { "ru": "Сапёр", "en": "Minesweeper" },
+      "description": { "ru": "Открывай клетки, избегай мин.", "en": "Open the cells, avoid the mines." },
+      "emoji": "💣",
+      "color": "#00C2FF",
+      "category": "puzzle",
+      "badge": "play"
+    },
+    {
+      "slug": "territory",
+      "type": "page",
+      "status": "live",
+      "url": "territory/",
+      "title": { "ru": "Битва за территорию", "en": "Territory Battle" },
+      "description": {
+        "ru": "Перетягивай войска между башнями, захвати карту у ИИ.",
+        "en": "Drag troops between towers and take the map from the AI."
+      },
+      "emoji": "⚔️",
+      "color": "#FFA94D",
+      "category": "strategy",
+      "badge": "new"
+    },
+    {
+      "slug": "memory",
+      "type": "module",
+      "status": "live",
+      "title": { "ru": "Memory Palace", "en": "Memory Palace" },
+      "description": {
+        "ru": "Запомни карточки и найди все пары, пока не кончилось время.",
+        "en": "Memorise the cards and find every pair before time runs out."
+      },
+      "emoji": "🃏",
+      "color": "#FF4FA3",
+      "category": "puzzle",
+      "badge": "new"
+    },
+    {
+      "slug": "orbital",
+      "type": "module",
+      "status": "live",
+      "title": { "ru": "Orbital", "en": "Orbital" },
+      "description": {
+        "ru": "Тап — прыжок на орбиту выше. Собирай энергию, уворачивайся от обломков.",
+        "en": "Tap to hop to the next orbit. Grab energy, dodge the debris."
+      },
+      "emoji": "🪐",
+      "color": "#4FC3FF",
+      "category": "arcade",
+      "badge": "new"
+    },
+    {
+      "slug": "fnf-beat",
+      "type": "module",
+      "status": "soon",
+      "title": { "ru": "FNF Beat", "en": "FNF Beat" },
+      "description": { "ru": "Лови стрелки в такт под синт-бит.", "en": "Hit the arrows on the beat." },
+      "emoji": "🎹",
+      "color": "#A23CF5",
+      "category": "rhythm"
+    },
+    {
+      "slug": "slide9",
+      "type": "module",
+      "status": "hidden",
+      "title": { "ru": "Slidenotefication 9", "en": "Slidenotefication 9" },
+      "description": { "ru": "Ритм-игра.", "en": "A rhythm game." },
+      "emoji": "🌀",
+      "color": "#A23CF5",
+      "category": "rhythm"
+    }
+  ]
+}

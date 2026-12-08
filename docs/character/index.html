@@ -29,7 +29,9 @@ html, body {
 #app {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: var(--batm-vh, 100dvh);
+  padding-top: var(--batm-safe-top, 0px);
+  padding-bottom: var(--batm-safe-bottom, 0px);
   max-width: 480px;
   margin: 0 auto;
 }
@@ -59,6 +61,7 @@ html, body {
   transition: all 0.15s;
   flex-shrink: 0;
 }
+[data-batm-telegram="1"] .back-btn { visibility: hidden; }
 .back-btn:active {
   transform: scale(0.92);
   box-shadow: 0 0 18px rgba(255,112,0,0.5), inset 0 0 12px rgba(255,112,0,0.15);
@@ -302,9 +305,17 @@ html, body {
   </div>
 </div>
 
-<script>
-const tg = window.Telegram?.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+<script type="module">
+import batm from '../_platform/batm.js';
+const tg = batm.inTelegram ? batm.tg : null;
+batm.init({ headerColor: '#05070c', backgroundColor: '#05070c' }).then(() => {
+  const cloud = batm.character.get();
+  if (cloud && JSON.stringify(cloud) !== JSON.stringify(character)) {
+    character = { ...character, ...cloud };
+    renderAttrName(); renderValDisplay(); redraw();
+  }
+});
+batm.back.show(() => { location.href = '../'; });
 
 // ── Palette & Options ────────────────────────────────────────────
 const COLORS = [
@@ -346,8 +357,10 @@ let character = {
   name:         '',
 };
 
-const saved = localStorage.getItem('batm_character');
-if (saved) { try { character = { ...character, ...JSON.parse(saved) }; } catch(e){} }
+// v4: the character lives in the batm SDK (local + Telegram CloudStorage);
+// the old batm_character key is migrated by batm.init().
+const saved = batm.character.get();
+if (saved) character = { ...character, ...saved };
 
 let attrIdx = 0; // current attribute index
 
@@ -362,7 +375,8 @@ function resizeCanvas() {
   canvas.height = size * 1.35;
 }
 resizeCanvas();
-new ResizeObserver(resizeCanvas).observe(area);
+// Resizing a canvas wipes it, so draw again every time.
+new ResizeObserver(() => { resizeCanvas(); redraw(); }).observe(area);
 
 // ── Draw character ───────────────────────────────────────────────
 function drawCharacter(glowPart) {
@@ -698,14 +712,18 @@ swipeTarget.addEventListener('touchend', e => {
 // ── Save ──────────────────────────────────────────────────────────
 document.getElementById('save-btn').addEventListener('click', () => {
   character.name = document.getElementById('name-input').value.trim() || character.name;
-  localStorage.setItem('batm_character', JSON.stringify(character));
+  batm.character.set({ ...character });
+  batm.store.flush();
+  batm.haptic('success');
 
   const btn = document.getElementById('save-btn');
   btn.textContent = '✅ Сохранено';
   btn.classList.add('saved');
   setTimeout(() => { btn.textContent = '💾 Сохранить'; btn.classList.remove('saved'); }, 2000);
 
-  if (tg) tg.sendData(JSON.stringify(character));
+  // sendData only works when the bot opened us from a keyboard button;
+  // from an inline button or the menu it would close the app for nothing.
+  if (tg && !tg.initData) tg.sendData(JSON.stringify(character));
 });
 
 // ── Canvas float animation ────────────────────────────────────────

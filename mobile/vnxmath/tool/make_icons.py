@@ -154,7 +154,80 @@ def store():
     fg.convert("RGB").save(STORE / "feature-1024x500.png")
 
 
+def tv():
+    """Баннер Android TV: 320×180 для лаунчера и 1280×720 для страницы в Play."""
+
+    def banner(w, h):
+        img = vgradient(w, h, NAVY_TOP, NAVY_BOTTOM).convert("RGBA")
+        glow(img, (w * 0.2, h * 0.3), h * 0.9, MINT, 60)
+        glow(img, (w * 0.9, h * 0.9), h * 0.9, BLUE, 55)
+        d = ImageDraw.Draw(img)
+        mark = logo(round(h * 0.46))
+        gap = round(h * 0.12)
+
+        def text_w(size):
+            return d.textlength("vnx", font=font(size, 500)) + d.textlength("MATH", font=font(size, 800))
+
+        # Шрифт подбираем так, чтобы знак и надпись заняли 80% ширины.
+        size = round(h * 0.3)
+        while mark.width + gap + text_w(size) > w * 0.8 and size > 8:
+            size -= 1
+        total = mark.width + gap + text_w(size)
+        x0 = round((w - total) / 2)
+        img.alpha_composite(mark, (x0, (h - mark.height) // 2))
+        tx = x0 + mark.width + gap
+        ty = h // 2
+        d.text((tx, ty), "vnx", font=font(size, 500), fill=DIM, anchor="lm")
+        vnx_w = d.textlength("vnx", font=font(size, 500))
+        d.text((tx + vnx_w, ty), "MATH", font=font(size, 800), fill=MINT, anchor="lm")
+        return img.convert("RGB")
+
+    out = RES / "drawable-xhdpi"
+    out.mkdir(parents=True, exist_ok=True)
+    banner(320, 180).save(out / "banner.png")
+    banner(1280, 720).save(STORE / "tv-banner-1280x720.png")
+
+
+def ios():
+    """Значок iOS: один 1024×1024 без прозрачности, остальные размеры
+    Xcode делает сам; углы скругляет система."""
+    out = ROOT / "ios/Runner/Assets.xcassets/AppIcon.appiconset"
+    for old in out.glob("*.png"):
+        old.unlink()
+    icon = background(1024)
+    mark = logo(600)
+    icon.alpha_composite(mark, (212, 212))
+    icon.convert("RGB").save(out / "AppIcon-1024.png")
+    (out / "Contents.json").write_text(
+        '{\n'
+        '  "images" : [\n'
+        '    {\n'
+        '      "filename" : "AppIcon-1024.png",\n'
+        '      "idiom" : "universal",\n'
+        '      "platform" : "ios",\n'
+        '      "size" : "1024x1024"\n'
+        '    }\n'
+        '  ],\n'
+        '  "info" : {\n'
+        '    "author" : "xcode",\n'
+        '    "version" : 1\n'
+        '  }\n'
+        '}\n',
+        encoding="utf-8",
+    )
+
+
 if __name__ == "__main__":
-    adaptive()
-    store()
+    import sys
+
+    # «tv» — только баннеры телевизора, остальные картинки не трогаем.
+    if sys.argv[1:] == ["tv"]:
+        tv()
+    elif sys.argv[1:] == ["ios"]:
+        ios()
+    else:
+        adaptive()
+        store()
+        tv()
+        ios()
     print("готово")

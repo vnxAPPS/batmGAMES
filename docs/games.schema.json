@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "batmGAMES catalogue",
+  "type": "object",
+  "required": ["version", "games"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "games": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slug", "type", "status", "title", "description", "emoji", "color", "category"],
+        "properties": {
+          "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" },
+          "type": {
+            "enum": ["module", "page", "app"],
+            "description": "module: canvas game in docs/_games/<slug>.js run by play.html; page: a page of its own at url; app: a full app build (Flutter web) at url"
+          },
+          "status": { "enum": ["live", "soon", "hidden"] },
+          "url": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/_.-]*/$" },
+          "title": { "$ref": "#/$defs/text" },
+          "description": { "$ref": "#/$defs/text" },
+          "emoji": { "type": "string", "minLength": 1, "maxLength": 8 },
+          "icon": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9/_.-]*\\.(png|webp|svg)$",
+            "description": "Logo shown on the card instead of the emoji: a path under docs/, outside folders that CI regenerates (not <slug>/play/). The emoji stays as the fallback if the image fails to load"
+          },
+          "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "category": { "enum": ["arcade", "puzzle", "strategy", "rhythm", "education"] },
+          "badge": { "enum": ["play", "new"] },
+          "wide": { "type": "boolean" },
+          "studio": { "type": "string" },
+          "stores": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "googlePlay": { "type": "string", "pattern": "^https://play\\.google\\.com/" },
+              "appStore": { "type": "string", "pattern": "^https://apps\\.apple\\.com/" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "object",
+      "required": ["ru", "en"],
+      "properties": { "ru": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } },
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}

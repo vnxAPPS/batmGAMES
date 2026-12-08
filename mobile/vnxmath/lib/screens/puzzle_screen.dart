@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../host/host.dart';
 import '../l10n.dart';
 import '../progress_scope.dart';
 import '../puzzles/levels.dart';
@@ -40,16 +41,56 @@ class _PuzzleScreenState extends State<PuzzleScreen>
     duration: const Duration(milliseconds: 900),
   );
 
+  /// Фокус на «Дальше» после верного ответа: с пульта достаточно нажать «ОК».
+  final _nextFocus = FocusNode(debugLabel: 'next');
+
+  static const _digitKeys = [
+    LogicalKeyboardKey.digit0,
+    LogicalKeyboardKey.digit1,
+    LogicalKeyboardKey.digit2,
+    LogicalKeyboardKey.digit3,
+    LogicalKeyboardKey.digit4,
+    LogicalKeyboardKey.digit5,
+    LogicalKeyboardKey.digit6,
+    LogicalKeyboardKey.digit7,
+    LogicalKeyboardKey.digit8,
+    LogicalKeyboardKey.digit9,
+  ];
+  static const _numpadKeys = [
+    LogicalKeyboardKey.numpad0,
+    LogicalKeyboardKey.numpad1,
+    LogicalKeyboardKey.numpad2,
+    LogicalKeyboardKey.numpad3,
+    LogicalKeyboardKey.numpad4,
+    LogicalKeyboardKey.numpad5,
+    LogicalKeyboardKey.numpad6,
+    LogicalKeyboardKey.numpad7,
+    LogicalKeyboardKey.numpad8,
+    LogicalKeyboardKey.numpad9,
+  ];
+
+  /// Цифры на пульте телевизора и на клавиатуре вводят ответ сразу, без
+  /// хождения стрелками по экранной клавиатуре.
+  Map<ShortcutActivator, VoidCallback> get _keyBindings => {
+    for (var d = 0; d <= 9; d++) ...{
+      SingleActivator(_digitKeys[d]): () => _press('$d'),
+      SingleActivator(_numpadKeys[d]): () => _press('$d'),
+    },
+    const SingleActivator(LogicalKeyboardKey.backspace): () => _press('⌫'),
+    const SingleActivator(LogicalKeyboardKey.delete): () => _press('⌫'),
+  };
+
   @override
   void dispose() {
     _shake.dispose();
     _burst.dispose();
+    _nextFocus.dispose();
     super.dispose();
   }
 
   void _press(String key) {
     if (_solved) return;
-    HapticFeedback.selectionClick();
+    Host.instance.haptic(Haptic.selection);
     setState(() {
       _message = null;
       if (key == '⌫') {
@@ -66,13 +107,16 @@ class _PuzzleScreenState extends State<PuzzleScreen>
     final progress = ProgressScope.of(context);
     final l = L10n.of(context);
     if (int.tryParse(_input) == puzzle.answer) {
-      HapticFeedback.mediumImpact();
+      Host.instance.haptic(Haptic.correct);
       setState(() => _solved = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _nextFocus.requestFocus();
+      });
       _burst.forward(from: 0);
       if (_hint || _answer) await progress.markHinted(widget.level);
       await progress.markSolved(widget.level);
     } else {
-      HapticFeedback.heavyImpact();
+      Host.instance.haptic(Haptic.wrong);
       _shake.forward(from: 0);
       setState(() {
         _wrong++;
@@ -96,8 +140,10 @@ class _PuzzleScreenState extends State<PuzzleScreen>
         transitionsBuilder: (_, a, _, child) => FadeTransition(
           opacity: a,
           child: SlideTransition(
-            position: Tween(begin: const Offset(0.06, 0), end: Offset.zero)
-                .animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
+            position: Tween(
+              begin: const Offset(0.06, 0),
+              end: Offset.zero,
+            ).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
             child: child,
           ),
         ),
@@ -109,96 +155,153 @@ class _PuzzleScreenState extends State<PuzzleScreen>
   Widget build(BuildContext context) {
     final l = L10n.of(context);
     final puzzle = levels[widget.level];
-    return Scaffold(
-      body: AuroraBackground(
-        child: SafeArea(
-          child: Stack(
+    final header = Row(
+      children: [
+        RoundIconButton(
+          icon: Icons.arrow_back_rounded,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        Expanded(
+          child: Text(
+            l.level(widget.level + 1),
+            textAlign: TextAlign.center,
+            style: font(20, 800),
+          ),
+        ),
+        RoundIconButton(
+          key: const Key('hint'),
+          icon: Icons.lightbulb_outline_rounded,
+          tooltip: l.hint,
+          glow: _wrong >= 2 && !_hint,
+          onPressed: () => setState(() => _hint = true),
+        ),
+      ],
+    );
+    final card = Expanded(
+      child: AnimatedBuilder(
+        animation: _shake,
+        builder: (context, child) {
+          final t = _shake.value;
+          final dx = math.sin(t * math.pi * 6) * 14 * (1 - t);
+          return Transform.translate(offset: Offset(dx, 0), child: child);
+        },
+        child: Glass(
+          highlight: _solved,
+          padding: const EdgeInsets.all(18),
+          child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        RoundIconButton(
-                          icon: Icons.arrow_back_rounded,
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                        Expanded(
-                          child: Text(
-                            l.level(widget.level + 1),
-                            textAlign: TextAlign.center,
-                            style: font(20, 800),
-                          ),
-                        ),
-                        RoundIconButton(
-                          key: const Key('hint'),
-                          icon: Icons.lightbulb_outline_rounded,
-                          tooltip: l.hint,
-                          glow: _wrong >= 2 && !_hint,
-                          onPressed: () => setState(() => _hint = true),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Expanded(
-                      child: AnimatedBuilder(
-                        animation: _shake,
-                        builder: (context, child) {
-                          final t = _shake.value;
-                          final dx = math.sin(t * math.pi * 6) * 14 * (1 - t);
-                          return Transform.translate(
-                              offset: Offset(dx, 0), child: child);
-                        },
-                        child: Glass(
-                          highlight: _solved,
-                          padding: const EdgeInsets.all(18),
-                          // Задача видна целиком: на низком экране она
-                          // ужимается, а не уходит под край прокрутки.
-                          child: LayoutBuilder(
-                            builder: (context, c) => Center(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: SizedBox(
-                                  width: c.maxWidth,
-                                  child: PuzzleView(
-                                      puzzle: puzzle, input: _input),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+              // Задание — в одном месте и одним стилем у всех типов задач.
+              Text(
+                puzzle.task.of(l.ru),
+                key: const Key('task'),
+                textAlign: TextAlign.center,
+                style: font(15, 600, color: Palette.textDim),
+              ),
+              const SizedBox(height: 12),
+              // Задача видна целиком: на низком экране она ужимается, а не
+              // уходит под край прокрутки.
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, c) => Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: c.maxWidth,
+                        child: PuzzleView(puzzle: puzzle, input: _input),
                       ),
                     ),
-                    AnimatedSize(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeOutCubic,
-                      child: _hintPanel(l),
-                    ),
-                    SizedBox(
-                      height: 30,
-                      child: Center(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
-                          child: Text(
-                            _message ?? '',
-                            key: ValueKey(_message),
-                            style: font(15, 700, color: Palette.error),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Keypad(onKey: _press, onCheck: _input.isEmpty ? null : _check),
-                  ],
+                  ),
                 ),
               ),
-              if (_solved)
-                _SuccessOverlay(
-                  burst: _burst,
-                  onNext: _next,
-                  rule: puzzle.hint.of(l.ru),
-                ),
             ],
+          ),
+        ),
+      ),
+    );
+    final hint = AnimatedSize(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+      child: _hintPanel(l),
+    );
+    final message = SizedBox(
+      height: 30,
+      child: Center(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: Text(
+            _message ?? '',
+            key: ValueKey(_message),
+            style: font(15, 700, color: Palette.error),
+          ),
+        ),
+      ),
+    );
+    final keypad = Keypad(
+      onKey: _press,
+      onCheck: _input.isEmpty ? null : _check,
+    );
+
+    return Scaffold(
+      body: CallbackShortcuts(
+        bindings: _keyBindings,
+        child: AuroraBackground(
+          child: SafeArea(
+            child: Stack(
+              children: [
+                // Пока открыта карточка «Верно!», фокус не уходит за неё.
+                ExcludeFocus(
+                  excluding: _solved,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    child: LayoutBuilder(
+                      builder: (context, c) {
+                        // Горизонтальный экран (телевизор, планшет):
+                        // задача слева, клавиатура справа.
+                        if (c.maxWidth > c.maxHeight * 1.2) {
+                          return Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    header,
+                                    const SizedBox(height: 14),
+                                    card,
+                                    hint,
+                                    message,
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 24),
+                              SizedBox(
+                                width: math.min(400, c.maxWidth * 0.38),
+                                child: Center(child: keypad),
+                              ),
+                            ],
+                          );
+                        }
+                        return Column(
+                          children: [
+                            header,
+                            const SizedBox(height: 14),
+                            card,
+                            hint,
+                            message,
+                            keypad,
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                if (_solved)
+                  _SuccessOverlay(
+                    burst: _burst,
+                    onNext: _next,
+                    rule: puzzle.explanation.of(l.ru),
+                    nextFocus: _nextFocus,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -226,8 +329,10 @@ class _PuzzleScreenState extends State<PuzzleScreen>
             if (!_answer)
               TextButton(
                 onPressed: () => setState(() => _answer = true),
-                child: Text(l.showAnswer,
-                    style: font(14, 700, color: Palette.mintLight)),
+                child: Text(
+                  l.showAnswer,
+                  style: font(14, 700, color: Palette.mintLight),
+                ),
               ),
           ],
         ),
@@ -252,6 +357,7 @@ class Keypad extends StatelessWidget {
     ];
     final l = L10n.of(context);
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         for (final row in rows)
           Padding(
@@ -272,7 +378,12 @@ class Keypad extends StatelessWidget {
                               onPressed: onCheck,
                             ),
                           )
-                        : _Key(label: k, onTap: () => onKey(k)),
+                        // С «1» начинается управление с пульта.
+                        : _Key(
+                            label: k,
+                            onTap: () => onKey(k),
+                            autofocus: k == '1',
+                          ),
                   ),
                 ],
               ],
@@ -284,30 +395,38 @@ class Keypad extends StatelessWidget {
 }
 
 class _Key extends StatelessWidget {
-  const _Key({required this.label, required this.onTap});
+  const _Key({
+    required this.label,
+    required this.onTap,
+    this.autofocus = false,
+  });
 
   final String label;
   final VoidCallback onTap;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        key: Key('key-$label'),
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          height: 56,
-          decoration: BoxDecoration(
-            color: Palette.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Palette.stroke),
+    return FocusRing(
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: Key('key-$label'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          autofocus: autofocus,
+          child: Container(
+            height: 56,
+            decoration: BoxDecoration(
+              color: Palette.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Palette.stroke),
+            ),
+            alignment: Alignment.center,
+            child: label == '⌫'
+                ? const Icon(Icons.backspace_outlined, color: Palette.textDim)
+                : Text(label, style: font(24, 700)),
           ),
-          alignment: Alignment.center,
-          child: label == '⌫'
-              ? const Icon(Icons.backspace_outlined, color: Palette.textDim)
-              : Text(label, style: font(24, 700)),
         ),
       ),
     );
@@ -319,17 +438,25 @@ class _SuccessOverlay extends StatelessWidget {
     required this.burst,
     required this.onNext,
     required this.rule,
+    required this.nextFocus,
   });
 
   final AnimationController burst;
   final VoidCallback onNext;
 
-  /// Правило задачи одной строкой: после ответа видно, почему он верный.
+  /// Объяснение задачи законченной фразой: после ответа видно, почему он
+  /// верный. Переносится на сколько угодно строк, не обрезается.
   final String rule;
+  final FocusNode nextFocus;
 
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context);
+    // Карточка одинаковая на любом экране: не шире 440, на низком экране
+    // (телевизор, телефон боком) значок меньше, длинный текст прокручивается.
+    final compact = MediaQuery.sizeOf(context).height < 640;
+    final burstSize = compact ? 104.0 : 140.0;
+    final badge = compact ? 64.0 : 84.0;
     return Positioned.fill(
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
@@ -344,61 +471,73 @@ class _SuccessOverlay extends StatelessWidget {
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(28),
-            child: Glass(
-              highlight: true,
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 140,
-                    height: 140,
-                    child: AnimatedBuilder(
-                      animation: burst,
-                      builder: (context, _) => CustomPaint(
-                        painter: _BurstPainter(burst.value),
-                        child: Center(
-                          child: Transform.scale(
-                            scale: Curves.elasticOut
-                                .transform(burst.value.clamp(0, 1)),
-                            child: Container(
-                              width: 84,
-                              height: 84,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: Palette.mintGradient,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Palette.mint.withValues(alpha: 0.5),
-                                    blurRadius: 30,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Glass(
+                highlight: true,
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: burstSize,
+                        height: burstSize,
+                        child: AnimatedBuilder(
+                          animation: burst,
+                          builder: (context, _) => CustomPaint(
+                            painter: _BurstPainter(burst.value),
+                            child: Center(
+                              child: Transform.scale(
+                                scale: Curves.elasticOut.transform(
+                                  burst.value.clamp(0, 1),
+                                ),
+                                child: Container(
+                                  width: badge,
+                                  height: badge,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: Palette.mintGradient,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Palette.mint.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                        blurRadius: 30,
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                  child: Icon(
+                                    Icons.check_rounded,
+                                    size: badge * 0.6,
+                                    color: Palette.bgBottom,
+                                  ),
+                                ),
                               ),
-                              child: const Icon(Icons.check_rounded,
-                                  size: 50, color: Palette.bgBottom),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 12),
+                      Text(l.correct, style: font(30, 800)),
+                      const SizedBox(height: 10),
+                      Text(
+                        rule,
+                        key: const Key('rule'),
+                        textAlign: TextAlign.center,
+                        style: font(15, 600, color: Palette.textDim),
+                      ),
+                      const SizedBox(height: 22),
+                      MintButton(
+                        key: const Key('next'),
+                        label: l.next,
+                        icon: Icons.arrow_forward_rounded,
+                        onPressed: onNext,
+                        focusNode: nextFocus,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  Text(l.correct, style: font(30, 800)),
-                  const SizedBox(height: 10),
-                  Text(
-                    rule,
-                    key: const Key('rule'),
-                    textAlign: TextAlign.center,
-                    style: font(15, 600, color: Palette.textDim),
-                  ),
-                  const SizedBox(height: 22),
-                  MintButton(
-                    key: const Key('next'),
-                    label: l.next,
-                    icon: Icons.arrow_forward_rounded,
-                    onPressed: onNext,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -417,7 +556,12 @@ class _BurstPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (t == 0 || t == 1) return;
     final c = size.center(Offset.zero);
-    final colors = [Palette.mint, Palette.blue, Palette.mintLight, Palette.amber];
+    final colors = [
+      Palette.mint,
+      Palette.blue,
+      Palette.mintLight,
+      Palette.amber,
+    ];
     for (var i = 0; i < 18; i++) {
       final a = i * 2 * math.pi / 18;
       final d = 30 + 46 * Curves.easeOutCubic.transform(t);
@@ -447,15 +591,25 @@ class AllDoneDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.emoji_events_rounded, size: 56, color: Palette.amber),
+            const Icon(
+              Icons.emoji_events_rounded,
+              size: 56,
+              color: Palette.amber,
+            ),
             const SizedBox(height: 12),
             Text(l.allDone, style: font(24, 800), textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Text(l.allDoneText,
-                style: font(15, 500, color: Palette.textDim),
-                textAlign: TextAlign.center),
+            Text(
+              l.allDoneText,
+              style: font(15, 500, color: Palette.textDim),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 20),
-            MintButton(label: l.home, onPressed: () => Navigator.of(context).pop()),
+            MintButton(
+              label: l.home,
+              autofocus: true,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
           ],
         ),
       ),
