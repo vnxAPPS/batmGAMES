@@ -117,7 +117,8 @@ else
   shot no-result
   fail=1
 fi
-tap '^1\. (Закон|Исключ|Достаточ|Что следует|Рыцари|Law|Non-|Excluded|Sufficient|What follows|Knights)' && sleep 2 && shot review
+# Порядок рубрик в тесте случайный: первым в разборе может быть любая.
+tap '^1\. (Закон|Исключ|Достаточ|Что следует|Правила силлогизма|Рыцари|Вопросы автора|Law|Non-|Excluded|Sufficient|What follows|Syllogism|Knights|Author)' && sleep 2 && shot review
 adb shell input keyevent 4
 sleep 2
 shot home-best
