@@ -129,6 +129,12 @@ describe('game logos (the optional "icon" of a card)', () => {
     });
   }
 
+  test('the vnxLOGIC logo on the card is the very file of the Play Store icon', () => {
+    const card = readFileSync(join(DOCS, 'vnxlogic/logo.png'));
+    const store = readFileSync(fileURLToPath(new URL('../../mobile/vnxlogic/store/icon-512.png', import.meta.url)));
+    assert.ok(card.equals(store), 'docs/vnxlogic/logo.png differs from mobile/vnxlogic/store/icon-512.png');
+  });
+
   test('the vnxMATH logo on the card is the very file of the Play Store icon', () => {
     // One logo for vnxMATH everywhere. If the app icon is ever redrawn, the
     // card has to follow, and this test is the reminder.

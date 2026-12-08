@@ -1,0 +1,96 @@
+# vnxLOGIC — iOS (mobile/vnxlogic/ios).
+#
+# Без аккаунта Apple Developer: сборка без подписи (проверка, что проект
+# собирается под iOS) и запуск на симуляторе iPhone со скриншотами главного
+# экрана. Артефакт vnxLOGIC-unsigned.ipa подписывается позже — в Xcode
+# своим Apple ID (бесплатно, на свой iPhone, 7 дней) или для TestFlight
+# после вступления в Apple Developer Program.
+name: vnxlogic-ios
+
+on:
+  push:
+    paths:
+      - mobile/vnxlogic/lib/**
+      - mobile/vnxlogic/ios/**
+      - mobile/vnxlogic/assets/**
+      - mobile/vnxlogic/pubspec.*
+      - .github/workflows/vnxlogic-ios.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vnxlogic-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.47.6
+
+defaults:
+  run:
+    working-directory: mobile/vnxlogic
+
+jobs:
+  ios:
+    name: Сборка и симулятор
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+
+      - name: Release build without signing
+        run: flutter build ios --release --no-codesign
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p out/Payload
+          cp -R build/ios/iphoneos/Runner.app out/Payload/
+          (cd out && zip -qry vnxLOGIC-unsigned.ipa Payload)
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' out/Payload/Runner.app/Info.plist
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' out/Payload/Runner.app/Info.plist
+          du -h out/vnxLOGIC-unsigned.ipa
+
+      - name: Simulator build
+        run: flutter build ios --simulator --debug
+      - name: Run on an iPhone simulator
+        run: |
+          set -x
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devs = json.load(sys.stdin)["devices"]
+          for runtime, items in sorted(devs.items(), reverse=True):
+              if "iOS" not in runtime:
+                  continue
+              for d in items:
+                  if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]:
+                      print(d["udid"]); sys.exit()
+          ')
+          test -n "$DEVICE"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl status_bar "$DEVICE" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$DEVICE" build/ios/iphonesimulator/Runner.app
+          mkdir -p out/screens
+          for lang in ru en; do
+            xcrun simctl terminate "$DEVICE" com.vnxapps.logic || true
+            xcrun simctl launch "$DEVICE" com.vnxapps.logic -AppleLanguages "($lang)" -AppleLocale "$lang"
+            sleep 25
+            xcrun simctl io "$DEVICE" screenshot "out/screens/ios-home-$lang.png"
+          done
+          # The app must still be running (no crash on start).
+          xcrun simctl spawn "$DEVICE" launchctl list | grep -i "com.vnxapps.logic"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vnxlogic-ios
+          path: |
+            mobile/vnxlogic/out/vnxLOGIC-unsigned.ipa
+            mobile/vnxlogic/out/screens/
+          retention-days: 14

@@ -1,0 +1,88 @@
+# vnxLOGIC для batmGAMES — веб-сборка Flutter (mobile/vnxlogic → docs/vnxlogic/play).
+#
+# Тесты → сборка с базой /batmGAMES/vnxlogic/play/ → публикация в docs/
+# (tool/publish_web.sh: одна сборка CanvasKit, без CDN Google) →
+# браузерный прогон всего сайта с новой сборкой (в том числе синхронизация
+# результатов с облаком Telegram) → коммит сборки обратно в ветку.
+#
+# В main сборка попадает только через PR: сюда CI не пишет.
+name: vnxlogic-web
+
+on:
+  push:
+    paths:
+      - mobile/vnxlogic/lib/**
+      - mobile/vnxlogic/web/**
+      - mobile/vnxlogic/assets/**
+      - mobile/vnxlogic/pubspec.*
+      - mobile/vnxlogic/tool/publish_web.sh
+      - .github/workflows/vnxlogic-web.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vnxlogic-web-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.47.6
+  PLAYWRIGHT_VERSION: 1.57.0
+
+jobs:
+  web:
+    name: Сборка, публикация, прогон
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Tests
+        working-directory: mobile/vnxlogic
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+      - name: Build and publish to docs/vnxlogic/play
+        working-directory: mobile/vnxlogic
+        run: tool/publish_web.sh
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Site tests with the new build
+        run: |
+          npm install --no-save --no-package-lock playwright@${PLAYWRIGHT_VERSION}
+          npx playwright install --with-deps chromium
+          node --test --test-reporter=spec tests/platform/*.test.mjs
+          node --test --test-reporter=spec tests/e2e/smoke.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vnxlogic-web
+          path: |
+            docs/vnxlogic/play/
+            tests/e2e/out/
+          retention-days: 14
+
+      - name: Commit the build to this branch
+        if: github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop'
+        run: |
+          git add -A docs/vnxlogic/play
+          if git diff --cached --quiet; then
+            echo "docs/vnxlogic/play is up to date"
+            exit 0
+          fi
+          git -c user.name=vnx-ci -c user.email=ci@vnxapps.dev \
+            commit -m "vnxLOGIC web: publish build of ${GITHUB_SHA::7}"
+          # Другая веб-сборка могла успеть закоммитить в ту же ветку.
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase origin "$GITHUB_REF_NAME"
+          done
+          exit 1

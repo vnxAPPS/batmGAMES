@@ -349,6 +349,28 @@ describe('pages and apps', () => {
     await context.close();
   });
 
+  test('vnxlogic: the best result from the cloud becomes the platform record', async (t) => {
+    if (!existsSync(join(DOCS, 'vnxlogic/play/index.html'))) { t.skip('not built'); return; }
+    const context = await browser.newContext({ ...PHONE, locale: 'ru-RU' });
+    await context.route('https://telegram.org/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+    await context.addInitScript(telegramScript);
+    await context.addInitScript(() => {
+      window.__tg.cloud.results = JSON.stringify({ v: { best: 77, trained: ['kn-both-liars'] }, t: 1 });
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${origin}${BASE_PATH}vnxlogic/play/`);
+    await page.waitForFunction(() => window.batm?.records.get('vnxlogic')?.score === 77, null, { timeout: 30000 });
+    const best = await page.evaluate(() => localStorage.getItem('flutter.best'));
+    assert.equal(best, '77');
+    await page.waitForSelector('#splash', { state: 'detached', timeout: 30000 });
+    await page.waitForTimeout(1500);
+    await shot(page, 'app-vnxlogic-synced');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
   test('territory: a win is recorded', async () => {
     const { page, context, errors } = await openPage('territory/', { telegram: true });
     await page.evaluate(() => document.getElementById('ov-btn').click());
@@ -487,8 +509,10 @@ describe('game logos', () => {
       assert.equal(logo.src, 'vnxmath/logo.png');
       assert.equal(logo.loaded, 512, 'the logo did not load');
       assert.ok(logo.shown >= 36, `the logo is too small: ${logo.shown}px`);
-      // Games without a logo keep their emoji.
-      assert.equal(await page.$$eval('.card:not([data-slug="vnxmath"]) .emoji img', (e) => e.length), 0);
+      // Every game with an "icon" shows it; games without one keep their emoji.
+      const withIcon = catalog.games.filter((g) => g.icon && g.status !== 'hidden').map((g) => g.slug).sort();
+      const shown = await page.$$eval('.card .emoji img', (els) => els.map((e) => e.closest('.card').dataset.slug).sort());
+      assert.deepEqual(shown, withIcon);
       await shot(page, `catalogue-logo-${telegram ? 'telegram' : 'browser'}`);
       assert.deepEqual(errors, []);
       await context.close();

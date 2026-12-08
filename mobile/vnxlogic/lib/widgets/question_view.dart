@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+
+import '../l10n.dart';
+import '../logic/questions.dart';
+import '../theme.dart';
+import 'common.dart';
+
+/// Как показать вариант: обычный, выбранный, верный или неверный.
+enum OptionState { idle, selected, right, wrong }
+
+/// Вопрос целиком: условие в карточке, вопрос, варианты ответа.
+class QuestionView extends StatelessWidget {
+  const QuestionView({
+    super.key,
+    required this.question,
+    required this.onSelect,
+    this.selected,
+    this.reveal = false,
+  });
+
+  final Question question;
+  final ValueChanged<int>? onSelect;
+  final int? selected;
+
+  /// Показать верный ответ (тренировка, разбор).
+  final bool reveal;
+
+  OptionState _state(int i) {
+    if (reveal) {
+      if (i == question.answer) return OptionState.right;
+      if (i == selected) return OptionState.wrong;
+      return OptionState.idle;
+    }
+    return i == selected ? OptionState.selected : OptionState.idle;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L10n.of(context);
+    final q = question;
+    final lines = q.premises;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Glass(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          radius: 22,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, line) in lines.indexed)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    l.t(line),
+                    // Правило рыцарей — пояснение, а не условие.
+                    style: (q is KnightsQuestion && i == 0)
+                        ? font(14, 600, color: Palette.textDim)
+                        : font(17, 700),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(l.t(q.prompt), textAlign: TextAlign.center, style: font(19, 800)),
+        const SizedBox(height: 18),
+        _Options(question: q, state: _state, onSelect: onSelect),
+      ],
+    );
+  }
+}
+
+class _Options extends StatelessWidget {
+  const _Options({
+    required this.question,
+    required this.state,
+    required this.onSelect,
+  });
+
+  final Question question;
+  final OptionState Function(int) state;
+  final ValueChanged<int>? onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L10n.of(context);
+    final options = question.options;
+    OptionTile tile(int i, double height) => OptionTile(
+      key: Key('option-$i'),
+      label: l.optionLabel(i + 1, l.t(options[i].text)),
+      state: state(i),
+      onTap: onSelect == null ? null : () => onSelect!(i),
+      height: height,
+      child: Text(
+        l.t(options[i].text),
+        textAlign: TextAlign.center,
+        style: font(17, 700),
+      ),
+    );
+    final short = options.every((o) => l.t(o.text).length <= 14);
+    if (!short) {
+      return Column(
+        children: [
+          for (var i = 0; i < options.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: tile(i, 60),
+            ),
+        ],
+      );
+    }
+    // Короткие варианты («Да» / «Нет», имена) — сеткой по два.
+    return LayoutBuilder(
+      builder: (context, c) {
+        final width = (c.maxWidth - 10) / 2;
+        return Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          alignment: WrapAlignment.center,
+          children: [
+            for (var i = 0; i < options.length; i++)
+              SizedBox(width: width, child: tile(i, 60)),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Кнопка-вариант. Подсвечивается выбором, верным и неверным ответом;
+/// с пульта и клавиатуры получает рамку фокуса.
+class OptionTile extends StatelessWidget {
+  const OptionTile({
+    super.key,
+    required this.child,
+    required this.state,
+    required this.onTap,
+    required this.label,
+    this.height = 64,
+  });
+
+  final Widget child;
+  final OptionState state;
+  final VoidCallback? onTap;
+  final double height;
+
+  /// Подпись для экранного диктора: «Вариант 2: Да, следует».
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final (border, bg) = switch (state) {
+      OptionState.idle => (Palette.stroke, Palette.surface),
+      OptionState.selected => (
+        Palette.accent,
+        Palette.accent.withValues(alpha: 0.2),
+      ),
+      OptionState.right => (Palette.mint, Palette.mint.withValues(alpha: 0.18)),
+      OptionState.wrong => (
+        Palette.error,
+        Palette.error.withValues(alpha: 0.16),
+      ),
+    };
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: FocusRing(
+        radius: 18,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              constraints: BoxConstraints(minHeight: height),
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: border,
+                  width: state == OptionState.idle ? 1 : 2,
+                ),
+              ),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
