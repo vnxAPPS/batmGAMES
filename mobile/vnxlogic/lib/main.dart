@@ -60,7 +60,7 @@ class VnxLogicApp extends StatelessWidget {
         title: 'vnxLOGIC',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
-        supportedLocales: const [Locale('en'), Locale('ru')],
+        supportedLocales: const [Locale('en'), Locale('ru'), Locale('tr')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         shortcuts: shortcuts,
         navigatorObservers: [Host.instance.navigatorObserver],

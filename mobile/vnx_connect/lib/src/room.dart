@@ -66,11 +66,20 @@ int pointsForPlace(int place) => switch (place) {
 /// меряет сама комната (часы телевизора), поэтому быстрый телефон не
 /// может «соврать» о своём времени.
 class PartyRoom {
-  PartyRoom({this.maxPlayers = 8, Random? random, Stopwatch? clock})
-    : _random = random ?? Random.secure(),
-      _clock = clock ?? Stopwatch();
+  PartyRoom({
+    this.maxPlayers = 8,
+    Random? random,
+    Stopwatch? clock,
+    String Function(int n)? defaultName,
+  }) : _random = random ?? Random.secure(),
+       _clock = clock ?? Stopwatch(),
+       defaultName = defaultName ?? ((n) => 'Player $n');
 
   final int maxPlayers;
+
+  /// Имя для того, кто не ввёл своё: «Игрок 2» на языке экрана игры
+  /// (имена видят все на общем экране). Игра задаёт его под свой язык.
+  String Function(int n) defaultName;
   final Random _random;
   final Stopwatch _clock;
   final _changes = StreamController<void>.broadcast();
@@ -204,9 +213,14 @@ class PartyRoom {
 
   String _uniqueName(String raw) {
     var name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
-    if (name.isEmpty) name = 'Игрок';
-    if (name.length > 16) name = name.substring(0, 16).trimRight();
     final taken = players.map((p) => p.name).toSet();
+    if (name.isEmpty) {
+      // Номер — по порядку прихода: второй без имени после Ани — «Игрок 2».
+      for (var n = players.length + 1; ; n++) {
+        if (!taken.contains(defaultName(n))) return defaultName(n);
+      }
+    }
+    if (name.length > 16) name = name.substring(0, 16).trimRight();
     if (!taken.contains(name)) return name;
     for (var i = 2; ; i++) {
       if (!taken.contains('$name $i')) return '$name $i';

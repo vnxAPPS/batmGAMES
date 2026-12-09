@@ -33,7 +33,7 @@ Future<Widget> _app(Widget home, {Locale locale = const Locale('en')}) async {
     child: MaterialApp(
       theme: buildTheme(),
       locale: locale,
-      supportedLocales: const [Locale('en'), Locale('ru')],
+      supportedLocales: const [Locale('en'), Locale('ru'), Locale('tr')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: home,
     ),
@@ -178,5 +178,36 @@ void main() {
     expect(find.text('Игроки: 0 из 8'), findsOneWidget);
     expect(find.text('Начать игру'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a player without a name is "Oyuncu 1" on a Turkish screen', (
+    tester,
+  ) async {
+    _still(tester);
+    _size(tester, const Size(960, 540));
+    final party = FakeParty();
+    await tester.pumpWidget(
+      await _app(PartyScreen(controller: party), locale: const Locale('tr')),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(party.room.join('')!.name, 'Oyuncu 1');
+    expect(party.room.join('Ayşe')!.name, 'Ayşe');
+    expect(party.room.join('  ')!.name, 'Oyuncu 3');
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Oyuncular: 3 / 8'), findsOneWidget);
+    expect(find.text('Oyunu başlat'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('…and "Игрок 1" on a Russian one', (tester) async {
+    _still(tester);
+    final party = FakeParty();
+    await tester.pumpWidget(
+      await _app(PartyScreen(controller: party), locale: const Locale('ru')),
+    );
+    await tester.pump();
+    expect(party.room.join('')!.name, 'Игрок 1');
   });
 }

@@ -77,6 +77,14 @@ class _PartyScreenState extends State<PartyScreen> {
     _start();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Без имени — «Игрок 2» на языке экрана: имена видят все.
+    final l = L10n.of(context);
+    _room.defaultName = l.playerN;
+  }
+
   Future<void> _start() async {
     setState(() => _starting = true);
     String? url;

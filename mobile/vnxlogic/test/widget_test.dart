@@ -47,7 +47,7 @@ Widget _app(
   child: MaterialApp(
     theme: buildTheme(),
     locale: locale,
-    supportedLocales: const [Locale('en'), Locale('ru')],
+    supportedLocales: const [Locale('en'), Locale('ru'), Locale('tr')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: home,
   ),
@@ -260,7 +260,7 @@ void main() {
 
   group('every question fits and renders', () {
     for (final size in const [Size(320, 640), Size(360, 760), Size(430, 932)]) {
-      for (final locale in const [Locale('en'), Locale('ru')]) {
+      for (final locale in const [Locale('en'), Locale('ru'), Locale('tr')]) {
         testWidgets(
           '${size.width.toInt()}×${size.height.toInt()} ${locale.languageCode}',
           (tester) async {
@@ -336,7 +336,7 @@ void main() {
     _still(tester);
     _screen(tester, const Size(320, 640));
     final results = await _results();
-    for (final locale in const [Locale('en'), Locale('ru')]) {
+    for (final locale in const [Locale('en'), Locale('ru'), Locale('tr')]) {
       for (final c in activeCategories) {
         await tester.pumpWidget(
           _app(
@@ -358,7 +358,7 @@ void main() {
       _still(tester);
       _screen(tester, const Size(320, 640));
       final results = await _results();
-      for (final locale in const [Locale('en'), Locale('ru')]) {
+      for (final locale in const [Locale('en'), Locale('ru'), Locale('tr')]) {
         for (var i = 0; i < textbook.length; i++) {
           await tester.pumpWidget(
             _app(

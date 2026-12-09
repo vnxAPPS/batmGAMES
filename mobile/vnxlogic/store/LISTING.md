@@ -11,7 +11,7 @@
 | Поле | Значение |
 |---|---|
 | Название (до 30 символов) | `vnxLOGIC: тест на логику` |
-| Язык по умолчанию | Русский |
+| Язык по умолчанию | **Английский (en-US)** — самый большой рынок, его видят все страны без своего перевода. Переводы страницы: русский (ru-RU) и турецкий (tr-TR). Приложение само на трёх языках (решение владельца, 2026-12-09) |
 | Приложение или игра | **Игра** |
 | Платное или бесплатное | Бесплатное |
 
@@ -43,8 +43,81 @@
 > • После каждого ответа — сразу «Верно» или «Неверно»: попробуй ещё раз или посмотри разбор
 > • Тест из 20 вопросов с результатом — от «Новичка» до «Мастера логики»
 > • vnxCONNECT: играйте компанией — вопрос на экране телевизора, ответы с телефонов. Нужен общий Wi-Fi, на телефоны ничего ставить не надо
+> • На русском, английском и турецком
 > • Без рекламы и покупок, работает без интернета, на телефоне и телевизоре
 > • Не собирает никаких данных
+
+### English (en-US)
+
+**Title** (30): `vnxLOGIC: logic test`
+
+**Short description** (80):
+
+> Logic textbook, the four laws and Aristotle’s syllogisms: puzzles explained
+
+**Full description:**
+
+> vnxLOGIC — logic for people who love to think.
+>
+> Four laws that every piece of reasoning rests on: identity,
+> non-contradiction, excluded middle and sufficient reason. Each rubric has a
+> short lesson and puzzles with detailed explanations.
+>
+> Never studied logic? Start with the textbook: six short chapters in plain
+> words — from Aristotle and the four laws to the square of opposition, the
+> syllogism and its seven rules.
+>
+> • Spot the shifted meaning in an argument
+> • Decide whether two statements can be true together
+> • Find the exact negation of a statement
+> • Tell whether a conclusion follows from the premises
+> • What follows? 30 puzzles about made-up creatures: pick the necessary conclusion
+> • Aristotle’s syllogisms: which of the seven rules is broken?
+> • Knights and knaves: who tells the truth?
+> • Right after each answer — “Correct” or “Incorrect”: try again or see the explanation
+> • A 20-question test with a result — from “Beginner” to “Logic master”
+> • vnxCONNECT: play together — the question on the TV, answers from phones. Same Wi-Fi, nothing to install on the phones
+> • In English, Russian and Turkish
+> • No ads or purchases, works offline, on phones and TVs
+> • Collects no data
+
+### Türkçe (tr-TR)
+
+**Başlık** (30): `vnxLOGIC: mantık testi`
+
+**Kısa açıklama** (80):
+
+> Mantık ders kitabı, dört ilke ve Aristoteles kıyasları: açıklamalı bulmacalar
+
+**Tam açıklama:**
+
+> vnxLOGIC — düşünmeyi sevenler için mantık.
+>
+> Her akıl yürütmenin dayandığı dört ilke: özdeşlik, çelişmezlik, üçüncü
+> halin imkânsızlığı ve yeter sebep. Her bölümde kısa bir ders ve ayrıntılı
+> açıklamalı bulmacalar.
+>
+> Daha önce hiç mantık çalışmadın mı? Ders kitabıyla başla: sade bir dille
+> altı kısa bölüm — Aristoteles ve dört ilkeden karşıtlık karesine, kıyasa ve
+> onun yedi kuralına.
+>
+> • Bir akıl yürütmedeki kavram kaymasını bul
+> • İki önermenin birlikte doğru olup olamayacağına karar ver
+> • Bir önermenin tam değillemesini bul
+> • Sonucun öncüllerden çıkıp çıkmadığını belirle
+> • Ne çıkar? Uydurma yaratıklar hakkında 30 bulmaca: kesin sonucu seç
+> • Aristoteles kıyasları: yedi kuraldan hangisi bozuluyor?
+> • Şövalyeler ve yalancılar: kim doğru söylüyor?
+> • Her cevaptan hemen sonra “Doğru” ya da “Yanlış”: bir daha dene ya da açıklamaya bak
+> • Sonuçlu 20 soruluk test — “Acemi”den “Mantık ustası”na
+> • vnxCONNECT: hep birlikte oyna — soru televizyonda, cevaplar telefonlardan. Aynı Wi-Fi yeterli, telefonlara bir şey kurmaya gerek yok
+> • Türkçe, İngilizce ve Rusça
+> • Reklam ve satın alma yok, internetsiz çalışır, telefonda ve televizyonda
+> • Hiçbir veri toplamaz
+
+Турецкий текст стоит показать носителю перед публикацией: термины логики
+взяты из турецких учебников (özdeşlik ilkesi, kıyas, öncül), но живой глаз
+лучше.
 
 Не писать «IQ», «научный тест интеллекта» и подобное: это непроверенное
 утверждение, правила Google Play о вводящих в заблуждение заявлениях.

@@ -161,7 +161,7 @@ void main() {
     p.send({'t': 'answer', 'round': 1, 'option': 0}); // ещё не в игре
     p.send({'t': 'join', 'name': 42});
     await p.until(() => p.state['phase'] == 'lobby');
-    expect(host.room.players.single.name, 'Игрок');
+    expect(host.room.players.single.name, 'Player 1');
     await p.ws.close();
   });
 

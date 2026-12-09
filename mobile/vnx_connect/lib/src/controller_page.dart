@@ -50,24 +50,37 @@ li{background:#ffffff12;border:1px solid var(--stroke);border-radius:14px;paddin
 </main>
 <script>
 (function(){
-var ru=(navigator.language||'').toLowerCase().indexOf('ru')===0;
-var T=ru?{
- joinTitle:'Игра на телевизоре',joinText:'Введи имя — оно появится на экране.',name:'Твоё имя',play:'Играть',
+var lang=(navigator.language||'').toLowerCase().slice(0,2);
+var TEXTS={
+ru:{
+ joinTitle:'Игра на телевизоре',joinText:'Введи имя — оно появится на экране. Можно и без имени.',name:'Твоё имя',play:'Играть',
  wait:'Ты в игре!',waitText:'Ждём начала на телевизоре. Уже в игре:',
  look:'Смотри на экран и жми ответ!',got:'Ответ принят',gotText:'Смотри на экран — кто окажется быстрее?',
- late:'Время вышло',right:'Верно!',wrong:'Неверно',first:'Ты первый!',plus:function(n){return n===1?'очко':(n<5?'очка':'очков')},points:'Очки',place:'место',
+ right:'Верно!',wrong:'Неверно',first:'Ты первый!',plus:function(n){return n===1?'очко':(n<5?'очка':'очков')},points:'Очки',place:function(n){return n+' место'},
  noAnswer:'Без ответа',firstWas:'Первым верно ответил(а): ',over:'Игра окончена',winner:'Победитель: ',
  full:'Комната полна',started:'Игра уже идёт',refusedText:'Подожди следующую игру на телевизоре.',
  connecting:'Подключаемся к телевизору…',lost:'Связь с телевизором потеряна, переподключаемся…'
-}:{
- joinTitle:'Game on the TV',joinText:'Enter your name — it will show on the screen.',name:'Your name',play:'Play',
+},
+tr:{
+ joinTitle:'Televizyonda oyun',joinText:'Adını yaz — ekranda görünecek. İstersen boş bırakabilirsin.',name:'Adın',play:'Oyna',
+ wait:'Oyundasın!',waitText:'Televizyonda başlamasını bekliyoruz. Oyuncular:',
+ look:'Ekrana bak ve cevabı seç!',got:'Cevabın alındı',gotText:'Ekrana bak — kim daha hızlıydı?',
+ right:'Doğru!',wrong:'Yanlış',first:'İlk sen bildin!',plus:function(n){return 'puan'},points:'Puan',place:function(n){return n+'. sıra'},
+ noAnswer:'Cevap yok',firstWas:'İlk doğru cevap: ',over:'Oyun bitti',winner:'Kazanan: ',
+ full:'Oda dolu',started:'Oyun zaten başladı',refusedText:'Televizyondaki bir sonraki oyunu bekle.',
+ connecting:'Televizyona bağlanılıyor…',lost:'Televizyonla bağlantı koptu, yeniden bağlanılıyor…'
+},
+en:{
+ joinTitle:'Game on the TV',joinText:'Enter your name — it will show on the screen. You can skip it.',name:'Your name',play:'Play',
  wait:'You are in!',waitText:'Waiting for the TV to start. Players:',
  look:'Look at the screen and tap the answer!',got:'Answer sent',gotText:'Watch the screen — who was faster?',
- late:'Time is up',right:'Correct!',wrong:'Incorrect',first:'You were first!',plus:function(n){return n===1?'pt':'pts'},points:'Points',place:'place',
+ right:'Correct!',wrong:'Incorrect',first:'You were first!',plus:function(n){return n===1?'pt':'pts'},points:'Points',place:function(n){return 'place '+n},
  noAnswer:'No answer',firstWas:'First correct: ',over:'Game over',winner:'Winner: ',
  full:'The room is full',started:'A game is already on',refusedText:'Wait for the next game on the TV.',
  connecting:'Connecting to the TV…',lost:'Lost the TV, reconnecting…'
-};
+}};
+var T=TEXTS[lang]||TEXTS.en;
+document.documentElement.lang=TEXTS[lang]?lang:'en';
 function $(id){return document.getElementById(id)}
 function txt(id,s){$(id).textContent=s}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -76,12 +89,12 @@ $('name').value=store('vnxc-name')||'';
 var ws=null,token=store('vnxc-token'),joined=false,state=null,lastPhase='';
 function show(id,on){$(id).hidden=!on}
 function send(m){if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))}
-function join(){var n=$('name').value.trim();if(!n){$('name').focus();return}store('vnxc-name',n);send({t:'join',name:n,token:token||undefined})}
+function join(){var n=$('name').value.trim();store('vnxc-name',n);send({t:'join',name:n,token:token||undefined})}
 $('joinBtn').onclick=join;$('name').onkeydown=function(e){if(e.key==='Enter')join()};
 function connect(){
  txt('status',joined?T.lost:T.connecting);
  ws=new WebSocket('ws://'+location.host+'/ws');
- ws.onopen=function(){txt('status','');if(token&&store('vnxc-name'))send({t:'join',name:store('vnxc-name'),token:token});else render()};
+ ws.onopen=function(){txt('status','');if(token)send({t:'join',name:store('vnxc-name')||'',token:token});else render()};
  ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.t==='welcome'){token=m.token;store('vnxc-token',token);joined=true}
   else if(m.t==='refused'){token=null;joined=false;state={phase:'refused',why:m.why};render()}
@@ -117,10 +130,10 @@ function render(){
   var ok=s.answered===s.right,first=s.first===s.name&&ok;
   var head=s.answered==null?T.noAnswer:(ok?T.right:T.wrong);
   var line=(s.points>0?'+'+s.points+' '+T.plus(s.points)+(first?' · '+T.first:''):(s.first?T.firstWas+s.first:''));
-  info(head,line+' · '+T.points+': '+s.score+' · '+s.place+' '+T.place,ok?'ok':'bad');
+  info(head,line+' · '+T.points+': '+s.score+' · '+T.place(s.place),ok?'ok':'bad');
   options(s,false);
   if(lastPhase!=='reveal'&&navigator.vibrate)navigator.vibrate(ok?[30,40,30]:120)}
- else if(s.phase==='over'){info(T.over,T.points+': '+s.score+' · '+s.place+' '+T.place+(s.winner?' · '+T.winner+s.winner:''),s.place===1?'gold':'')}
+ else if(s.phase==='over'){info(T.over,T.points+': '+s.score+' · '+T.place(s.place)+(s.winner?' · '+T.winner+s.winner:''),s.place===1?'gold':'')}
  lastPhase=s.phase;
 }
 render();connect();

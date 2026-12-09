@@ -98,4 +98,19 @@ void main() {
     expect(borya.score, 0);
     expect(room.round, 0);
   });
+
+  test(
+    'a player without a name gets "Player N" in the language of the screen',
+    () {
+      final room = PartyRoom(defaultName: (n) => 'Oyuncu $n');
+      expect(room.join('')!.name, 'Oyuncu 1');
+      expect(room.join('Аня')!.name, 'Аня');
+      expect(room.join('   ')!.name, 'Oyuncu 3', reason: 'numbered by arrival');
+      room.defaultName = (n) => 'Игрок $n';
+      expect(room.join('')!.name, 'Игрок 4');
+      expect(room.join('Игрок 5')!.name, 'Игрок 5');
+      expect(room.join('')!.name, 'Игрок 6', reason: 'skips a taken name');
+      expect(PartyRoom().join('')!.name, 'Player 1');
+    },
+  );
 }

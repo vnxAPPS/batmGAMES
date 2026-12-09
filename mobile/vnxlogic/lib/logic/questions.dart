@@ -37,6 +37,7 @@ class InferenceQuestion extends Question {
   Tr get prompt => Tr(
     'Следует ли отсюда: «${quote(conclusion.text.ru)}»?',
     'Does it follow that “${quote(conclusion.text.en)}”?',
+    'Buradan “${quote(conclusion.text.tr)}” sonucu çıkar mı?',
   );
 
   @override
@@ -85,8 +86,8 @@ class PairQuestion extends Question {
 
   @override
   List<Tr> get premises => [
-    Tr('1. ${a.text.ru}', '1. ${a.text.en}'),
-    Tr('2. ${b.text.ru}', '2. ${b.text.en}'),
+    Tr('1. ${a.text.ru}', '1. ${a.text.en}', '1. ${a.text.tr}'),
+    Tr('2. ${b.text.ru}', '2. ${b.text.en}', '2. ${b.text.tr}'),
   ];
 
   @override
@@ -94,10 +95,12 @@ class PairQuestion extends Question {
       ? const Tr(
           'Могут ли оба утверждения быть ложными одновременно?',
           'Can both statements be false at the same time?',
+          'İki önerme aynı anda yanlış olabilir mi?',
         )
       : const Tr(
           'Могут ли оба утверждения быть истинными одновременно?',
           'Can both statements be true at the same time?',
+          'İki önerme aynı anda doğru olabilir mi?',
         );
 
   @override
@@ -145,6 +148,7 @@ class NegationQuestion extends Question {
   Tr get prompt => const Tr(
     'Какое утверждение означает, что это неверно?',
     'Which statement means that this is false?',
+    'Hangi önerme bunun yanlış olduğunu söyler?',
   );
 
   @override
@@ -174,12 +178,22 @@ class NegationQuestion extends Question {
 enum Flaw { none, equivocation, nonSequitur }
 
 const flawOptions = [
-  TextOption(Tr('Рассуждение верно', 'The reasoning is valid')),
   TextOption(
-    Tr('Ошибка: слово меняет смысл', 'Flaw: a word changes its meaning'),
+    Tr('Рассуждение верно', 'The reasoning is valid', 'Akıl yürütme geçerli'),
   ),
   TextOption(
-    Tr('Ошибка: вывод не следует', 'Flaw: the conclusion does not follow'),
+    Tr(
+      'Ошибка: слово меняет смысл',
+      'Flaw: a word changes its meaning',
+      'Hata: bir kelime anlam değiştiriyor',
+    ),
+  ),
+  TextOption(
+    Tr(
+      'Ошибка: вывод не следует',
+      'Flaw: the conclusion does not follow',
+      'Hata: sonuç çıkmıyor',
+    ),
   ),
 ];
 
@@ -225,7 +239,11 @@ class EquivocationQuestion extends Question {
   List<Tr> get premises => lines;
 
   @override
-  Tr get prompt => const Tr('Верно ли рассуждение?', 'Is the reasoning valid?');
+  Tr get prompt => const Tr(
+    'Верно ли рассуждение?',
+    'Is the reasoning valid?',
+    'Akıl yürütme geçerli mi?',
+  );
 
   @override
   List<TextOption> get options => flawOptions;
@@ -296,6 +314,7 @@ class FollowsQuestion extends Question {
   Tr get prompt => const Tr(
     'Что из этого обязательно следует?',
     'Which of these necessarily follows?',
+    'Bunlardan hangisi kesinlikle çıkar?',
   );
 
   @override
@@ -376,31 +395,42 @@ const ruleOptions = <int, Tr>{
   0: Tr(
     'Все правила соблюдены, вывод верен',
     'All rules hold, the conclusion is valid',
+    'Bütün kurallara uyuluyor, sonuç geçerli',
   ),
-  1: Tr('Правило 1: терминов не три', 'Rule 1: not exactly three terms'),
+  1: Tr(
+    'Правило 1: терминов не три',
+    'Rule 1: not exactly three terms',
+    '1. kural: terim sayısı üç değil',
+  ),
   2: Tr(
     'Правило 2: средний термин не распределён',
     'Rule 2: the middle term is not distributed',
+    '2. kural: orta terim dağıtılmamış',
   ),
   3: Tr(
     'Правило 3: термин распределён только в выводе',
     'Rule 3: a term is distributed only in the conclusion',
+    '3. kural: bir terim yalnızca sonuçta dağıtılmış',
   ),
   4: Tr(
     'Правило 4: обе посылки отрицательные',
     'Rule 4: both premises are negative',
+    '4. kural: iki öncül de olumsuz',
   ),
   5: Tr(
     'Правило 5: посылка отрицательная, а вывод нет (или наоборот)',
     'Rule 5: a negative premise but an affirmative conclusion (or vice versa)',
+    '5. kural: öncül olumsuz ama sonuç olumlu (ya da tersi)',
   ),
   6: Tr(
     'Правило 6: обе посылки частные',
     'Rule 6: both premises are particular',
+    '6. kural: iki öncül de tikel',
   ),
   7: Tr(
     'Правило 7: посылка частная, вывод общий',
     'Rule 7: particular premise, universal conclusion',
+    '7. kural: öncül tikel, sonuç tümel',
   ),
 };
 
@@ -440,6 +470,7 @@ class SyllogismRuleQuestion extends Question {
   Tr get prompt => const Tr(
     'Какое правило силлогизма нарушено — или все соблюдены?',
     'Which rule of the syllogism is broken — or do all hold?',
+    'Kıyasın hangi kuralı bozuluyor — yoksa hepsine uyuluyor mu?',
   );
 
   @override
