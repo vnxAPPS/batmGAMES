@@ -527,6 +527,7 @@
   import {
     THEMES, initTheme, applyTheme, themeMeta, loadHosts, hostOrder, orderGames,
   } from './_platform/theme.js';
+  import { drawCharacter } from './_platform/character.js';
 
   const UI = {
     tagline:       { ru: 'Игровая платформа в Telegram', en: 'Games right in Telegram' },
@@ -779,23 +780,8 @@
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
-    const c = {
-      head: char.head_color || '#ffd23e', torso: char.torso_color || '#22c55e',
-      legs: char.legs_color || '#2d4fd6', arms: char.arms_color || '#ffd23e',
-    };
-    const cx = W / 2, s = W * 0.38;
-    ctx.fillStyle = c.legs;
-    ctx.fillRect(cx - s * 0.25, H * 0.62, s * 0.22, s * 0.38);
-    ctx.fillRect(cx + s * 0.03, H * 0.62, s * 0.22, s * 0.38);
-    ctx.fillStyle = c.torso; ctx.fillRect(cx - s * 0.3, H * 0.35, s * 0.6, s * 0.3);
-    ctx.fillStyle = c.arms;
-    ctx.fillRect(cx - s * 0.46, H * 0.37, s * 0.16, s * 0.22);
-    ctx.fillRect(cx + s * 0.3, H * 0.37, s * 0.16, s * 0.22);
-    ctx.fillStyle = c.head; ctx.fillRect(cx - s * 0.26, H * 0.1, s * 0.52, s * 0.26);
-    ctx.fillStyle = '#3d2817'; ctx.fillRect(cx - s * 0.26, H * 0.08, s * 0.52, s * 0.08);
-    ctx.fillStyle = '#1a1a1a';
-    ctx.fillRect(cx - s * 0.14, H * 0.17, s * 0.1, s * 0.09);
-    ctx.fillRect(cx + s * 0.04, H * 0.17, s * 0.1, s * 0.09);
+    // Тот же рендерер, что в играх: стиль «Матрица» виден и здесь.
+    drawCharacter(ctx, W / 2, H * 0.42, H * 0.52, char);
   }
 
   batm.back.hide();

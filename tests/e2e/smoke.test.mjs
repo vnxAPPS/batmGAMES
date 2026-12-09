@@ -398,6 +398,50 @@ describe('character', () => {
     assert.match(await page.textContent('#profile-stats'), /321/);
     await context.close();
   });
+
+  test('the matrix style reaches the catalogue avatar and survives a reload', async () => {
+    const { page, context, errors } = await openPage('character/');
+    await page.waitForSelector('#attr-down');
+    // Ноги, торс, руки, голова → стиль.
+    for (let i = 0; i < 4; i += 1) await page.click('#attr-down');
+    assert.match(await page.textContent('#attr-name'), /СТИЛЬ/);
+    await page.click('#val-next');
+    await page.waitForFunction(() => /Матрица/.test(document.querySelector('.val-label')?.textContent || ''));
+    await page.click('#save-btn');
+
+    // Классические цвета персонажа по умолчанию; в матрице их быть не должно.
+    const CLASSIC = [[45, 79, 214], [34, 197, 94], [255, 210, 62]];
+    const palette = async (selector) => page.evaluate(({ sel, classic }) => {
+      const canvas = document.querySelector(sel);
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let painted = 0;
+      let neon = 0;
+      let old = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (!data[i + 3]) continue;
+        painted += 1;
+        if (data[i + 1] > 200 && data[i] < 80) neon += 1;
+        if (classic.some(([r, g, b]) => data[i] === r && data[i + 1] === g && data[i + 2] === b)) old += 1;
+      }
+      return { neon, old, painted };
+    }, { sel: selector, classic: CLASSIC });
+
+    const editor = await palette('#char-canvas');
+    assert.ok(editor.neon / editor.painted > 0.08, 'редактор не перекрасил героя');
+    assert.equal(editor.old, 0, 'в матрице остались классические цвета');
+
+    await page.goto(`${origin}${BASE_PATH}`);
+    await page.waitForSelector('#avatar-canvas');
+    const catalogue = await palette('#avatar-canvas');
+    assert.ok(catalogue.neon / catalogue.painted > 0.08, 'каталог нарисовал героя в старой палитре');
+    assert.equal(catalogue.old, 0, 'каталог использовал классическую палитру');
+    await page.reload();
+    await page.waitForSelector('#avatar-canvas');
+    const reloaded = await palette('#avatar-canvas');
+    assert.ok(reloaded.neon / reloaded.painted > 0.08, 'после перезагрузки стиль потерялся');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
 });
 
 // ── Old links ───────────────────────────────────────────────────────────
