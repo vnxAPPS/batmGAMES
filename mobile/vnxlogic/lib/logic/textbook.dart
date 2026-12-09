@@ -72,7 +72,7 @@ const textbook = <Chapter>[
         Tr(
           '«Все кошки умеют летать. Мурка — кошка. Значит, Мурка умеет летать». Рассуждение правильное по форме, но первая посылка ложна — поэтому и вывод ложен.',
           '“All cats can fly. Murka is a cat. So Murka can fly.” The reasoning is valid in form, but the first premise is false — so is the conclusion.',
-          '“Bütün kediler uçabilir. Tekir bir kedidir. O halde Tekir uçabilir.” Akıl yürütme biçim olarak geçerli, ama birinci öncül yanlış — sonuç da öyle.',
+          '“Bütün kediler uçabilir. Tekir bir kedidir. O hâlde Tekir uçabilir.” Akıl yürütme biçim olarak geçerli, ama birinci öncül yanlış — sonuç da öyle.',
         ),
       ),
       Block.text(
@@ -115,7 +115,7 @@ const textbook = <Chapter>[
         Tr(
           '2. Закон противоречия: «неверно, что А и не-А»',
           '2. Law of non-contradiction: “not both A and not-A”',
-          '2. Çelişmezlik ilkesi: “hem A hem A-değil olamaz”',
+          '2. Çelişmezlik ilkesi: “hem A hem A olmayan olamaz”',
         ),
         Tr(
           'Два противоположных утверждения об одном и том же, в одно время и в одном отношении, не могут быть оба истинными.',
@@ -127,7 +127,7 @@ const textbook = <Chapter>[
         Tr(
           '3. Закон исключённого третьего: «А или не-А»',
           '3. Law of excluded middle: “A or not-A”',
-          '3. Üçüncü halin imkânsızlığı ilkesi: “ya A ya A-değil”',
+          '3. Üçüncü hâlin imkânsızlığı ilkesi: “ya A ya A olmayan”',
         ),
         Tr(
           'Из двух противоречащих утверждений одно обязательно истинно — третьего не дано.',
@@ -263,7 +263,11 @@ const textbook = <Chapter>[
         ),
       ),
       Block.rule(
-        Tr('Противоположность: A — E', 'Contraries: A — E', 'Karşıtlık: A — E'),
+        Tr(
+          'Противоположность: A — E',
+          'Contraries: A — E',
+          'Üst karşıtlık: A — E',
+        ),
         Tr(
           'Оба не могут быть истинными, но могут быть оба ложными: если одни студенты отличники, а другие нет.',
           'They cannot both be true, but both can be false: when some students are honours students and others are not.',
@@ -286,7 +290,7 @@ const textbook = <Chapter>[
         Tr(
           'Подчинение: A → I, E → O',
           'Subalternation: A → I, E → O',
-          'Altlık: A → I, E → O',
+          'Altıklık: A → I, E → O',
         ),
         Tr(
           'Из общего следует частное: если все студенты — отличники, то и некоторые — отличники.',
@@ -315,7 +319,7 @@ const textbook = <Chapter>[
         Tr(
           'Все люди смертны.\nСократ — человек.\nЗначит, Сократ смертен.',
           'All humans are mortal.\nSocrates is a human.\nSo Socrates is mortal.',
-          'Bütün insanlar ölümlüdür.\nSokrates bir insandır.\nO halde Sokrates ölümlüdür.',
+          'Bütün insanlar ölümlüdür.\nSokrates bir insandır.\nO hâlde Sokrates ölümlüdür.',
         ),
       ),
       Block.rule(
@@ -410,7 +414,7 @@ const textbook = <Chapter>[
         Tr(
           '«Все кошки — млекопитающие. Все собаки — млекопитающие. Значит, все собаки — кошки». Средний термин «млекопитающие» ни разу не распределён — нарушено правило 2.',
           '“All cats are mammals. All dogs are mammals. So all dogs are cats.” The middle term “mammals” is never distributed — rule 2 is broken.',
-          '“Bütün kediler memelidir. Bütün köpekler memelidir. O halde bütün köpekler kedidir.” Orta terim “memeliler” hiç dağıtılmamış — 2. kural bozuluyor.',
+          '“Bütün kediler memelidir. Bütün köpekler memelidir. O hâlde bütün köpekler kedidir.” Orta terim “memeliler” hiç dağıtılmamış — 2. kural bozuluyor.',
         ),
       ),
     ],

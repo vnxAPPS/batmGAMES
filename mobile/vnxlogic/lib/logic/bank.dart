@@ -77,7 +77,7 @@ const _identity = <Question>[
       Tr(
         'Значит, Робин Гуд стрелял из овоща.',
         'So Tom swung a mammal.',
-        'O halde Ocak gökyüzünde parlar.',
+        'O hâlde Ocak gökyüzünde parlar.',
       ),
     ],
     model: [Stmt(Quant.all, 1, 3), Stmt(Quant.all, 0, 2)],
@@ -105,7 +105,7 @@ const _identity = <Question>[
       Tr(
         'Значит, к компьютеру подключён грызун.',
         'So a rodent is plugged into the computer.',
-        'O halde bir kemirgen bilgisayara takılı.',
+        'O hâlde bir kemirgen bilgisayara takılı.',
       ),
     ],
     model: [Stmt(Quant.all, 1, 3), Stmt(Quant.all, 0, 2)],
@@ -135,7 +135,7 @@ const _identity = <Question>[
       Tr(
         'Значит, все киты дышат воздухом.',
         'So all whales breathe air.',
-        'O halde bütün balinalar hava solur.',
+        'O hâlde bütün balinalar hava solur.',
       ),
     ],
     model: [Stmt(Quant.all, 0, 1), Stmt(Quant.all, 1, 3)],
@@ -167,7 +167,7 @@ const _identity = <Question>[
       Tr(
         'Значит, эта певица светит собственным светом.',
         'So this singer shines with her own light.',
-        'O halde bu şarkıcı kendi ışığıyla parlar.',
+        'O hâlde bu şarkıcı kendi ışığıyla parlar.',
       ),
     ],
     model: [Stmt(Quant.all, 1, 3), Stmt(Quant.all, 0, 2)],
@@ -195,7 +195,7 @@ const _identity = <Question>[
       Tr(
         'Значит, знание измеряется в ньютонах.',
         'So knowledge is measured in watts.',
-        'O halde bilgi vatla ölçülür.',
+        'O hâlde bilgi vatla ölçülür.',
       ),
     ],
     model: [Stmt(Quant.all, 0, 1), Stmt(Quant.all, 2, 3)],
@@ -225,7 +225,7 @@ const _identity = <Question>[
       Tr(
         'Значит, мой сосед — кошка.',
         'So my neighbour is a cat.',
-        'O halde komşum bir kedidir.',
+        'O hâlde komşum bir kedidir.',
       ),
     ],
     model: [Stmt(Quant.all, 3, 1), Stmt(Quant.all, 0, 1)],
@@ -257,7 +257,7 @@ const _identity = <Question>[
       Tr(
         'Значит, этот родник открывает замок.',
         'So this stream begins at something that stretches when pulled.',
-        'O halde bu bardak gökten yağar.',
+        'O hâlde bu bardak gökten yağar.',
       ),
     ],
     model: [Stmt(Quant.all, 1, 3), Stmt(Quant.all, 0, 2)],
@@ -287,7 +287,7 @@ const _identity = <Question>[
       Tr(
         'Значит, ни одна акула не дышит лёгкими.',
         'So no shark breathes with lungs.',
-        'O halde hiçbir köpekbalığı akciğerle solumaz.',
+        'O hâlde hiçbir köpekbalığı akciğerle solumaz.',
       ),
     ],
     model: [Stmt(Quant.no, 1, 3), Stmt(Quant.all, 0, 1)],
@@ -296,7 +296,7 @@ const _identity = <Question>[
     explanation: Tr(
       '«Рыбы» в обеих посылках — одно понятие. Акулы входят в рыб, а ни одна рыба не дышит лёгкими — значит, и акулы тоже.',
       '“Fish” is one concept in both premises. Sharks are fish, and no fish breathes with lungs — so neither does any shark.',
-      '“Balık” iki öncülde de tek bir kavram. Köpekbalıkları balıktır ve hiçbir balık akciğerle solumaz — o halde hiçbir köpekbalığı da solumaz.',
+      '“Balık” iki öncülde de tek bir kavram. Köpekbalıkları balıktır ve hiçbir balık akciğerle solumaz — o hâlde hiçbir köpekbalığı da solumaz.',
     ),
   ),
   EquivocationQuestion(
@@ -317,7 +317,7 @@ const _identity = <Question>[
       Tr(
         'Значит, некоторые студенты — чемпионы.',
         'So some students are champions.',
-        'O halde bazı öğrenciler şampiyondur.',
+        'O hâlde bazı öğrenciler şampiyondur.',
       ),
     ],
     model: [Stmt(Quant.some, 0, 1), Stmt(Quant.some, 1, 3)],
@@ -541,7 +541,7 @@ final _excludedMiddle = <Question>[
     explanation: const Tr(
       'Могут: если одни студенты — отличники, а другие — нет, ложны оба. «Все» и «ни один» — противоположности, но не противоречие: закон исключённого третьего к ним не относится.',
       'Yes: if some students are honours students and others are not, both are false. “All” and “none” are contraries, not contradictories — the law of excluded middle does not apply to them.',
-      'Evet: bazı öğrenciler başarılıysa, bazıları değilse ikisi de yanlıştır. “Bütün” ve “hiçbiri” karşıttır, çelişik değil — üçüncü halin imkânsızlığı ilkesi onlara uygulanmaz.',
+      'Evet: bazı öğrenciler başarılıysa, bazıları değilse ikisi de yanlıştır. “Bütün” ve “hiçbiri” karşıttır, çelişik değil — üçüncü hâlin imkânsızlığı ilkesi onlara uygulanmaz.',
     ),
   ),
   PairQuestion(
@@ -870,7 +870,7 @@ final _sufficientReason = <Question>[
     explanation: Tr(
       'Из посылок следует обратное: в комнате светло. Значит, утверждение «в комнате темно» ложно.',
       'The premises imply the opposite: the room is light. So “the room is dark” is false.',
-      'Öncüller tersini gerektiriyor: oda aydınlık. O halde “oda karanlık” yanlıştır.',
+      'Öncüller tersini gerektiriyor: oda aydınlık. O hâlde “oda karanlık” yanlıştır.',
     ),
   ),
   const InferenceQuestion(
@@ -1021,7 +1021,7 @@ final _sufficientReason = <Question>[
     explanation: const Tr(
       'Блорги входят в фьюнов, а фьюны — в зиппов. Значит, и все блорги — зиппы.',
       'Blorgs are inside fewns, and fewns are inside zipps. So all blorgs are zipps.',
-      'Blorglar fyunların içinde, fyunlar da ziplerin içinde. O halde bütün blorglar ziptir.',
+      'Blorglar fyunların içinde, fyunlar da ziplerin içinde. O hâlde bütün blorglar ziptir.',
     ),
   ),
   InferenceQuestion(
@@ -1138,7 +1138,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, Сократ смертен.',
         'So Socrates is mortal.',
-        'O halde Sokrates ölümlüdür.',
+        'O hâlde Sokrates ölümlüdür.',
       ),
     ],
     major: const Stmt(Quant.all, 1, 2),
@@ -1169,7 +1169,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, ни одна акула не дышит лёгкими.',
         'So no shark breathes with lungs.',
-        'O halde hiçbir köpekbalığı akciğerle solumaz.',
+        'O hâlde hiçbir köpekbalığı akciğerle solumaz.',
       ),
     ],
     major: const Stmt(Quant.no, 1, 2),
@@ -1200,7 +1200,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, все собаки — кошки.',
         'So all dogs are cats.',
-        'O halde bütün köpekler kedidir.',
+        'O hâlde bütün köpekler kedidir.',
       ),
     ],
     major: const Stmt(Quant.all, 2, 1),
@@ -1231,7 +1231,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, ни один кит не дышит лёгкими.',
         'So no whale breathes with lungs.',
-        'O halde hiçbir balina akciğerle solumaz.',
+        'O hâlde hiçbir balina akciğerle solumaz.',
       ),
     ],
     major: const Stmt(Quant.no, 1, 2),
@@ -1262,7 +1262,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, некоторые насекомые делают мёд.',
         'So some insects make honey.',
-        'O halde bazı böcekler bal yapar.',
+        'O hâlde bazı böcekler bal yapar.',
       ),
     ],
     major: const Stmt(Quant.all, 1, 2),
@@ -1293,7 +1293,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, все кролики — хищники.',
         'So all rabbits are predators.',
-        'O halde bütün tavşanlar yırtıcıdır.',
+        'O hâlde bütün tavşanlar yırtıcıdır.',
       ),
     ],
     major: const Stmt(Quant.no, 2, 1),
@@ -1324,7 +1324,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, некоторые студенты — отличники.',
         'So some students are honours students.',
-        'O halde bazı öğrenciler başarılı öğrencidir.',
+        'O hâlde bazı öğrenciler başarılı öğrencidir.',
       ),
     ],
     major: const Stmt(Quant.some, 1, 2),
@@ -1355,7 +1355,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, некоторые поэты — лентяи.',
         'So some poets are idlers.',
-        'O halde bazı şairler tembeldir.',
+        'O hâlde bazı şairler tembeldir.',
       ),
     ],
     major: const Stmt(Quant.some, 1, 2),
@@ -1386,7 +1386,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, все животные откладывают яйца.',
         'So all animals lay eggs.',
-        'O halde bütün hayvanlar yumurtlar.',
+        'O hâlde bütün hayvanlar yumurtlar.',
       ),
     ],
     major: const Stmt(Quant.all, 1, 2),
@@ -1417,7 +1417,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, ни одна собака не животное.',
         'So no dog is an animal.',
-        'O halde hiçbir köpek hayvan değildir.',
+        'O hâlde hiçbir köpek hayvan değildir.',
       ),
     ],
     major: const Stmt(Quant.all, 1, 2),
@@ -1448,7 +1448,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, все, кто живёт в воде, — млекопитающие.',
         'So everyone who lives in water is a mammal.',
-        'O halde suda yaşayan her canlı memelidir.',
+        'O hâlde suda yaşayan her canlı memelidir.',
       ),
     ],
     major: const Stmt(Quant.all, 1, 2),
@@ -1479,7 +1479,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, некоторые солдаты — не герои.',
         'So some soldiers are not heroes.',
-        'O halde bazı askerler kahraman değildir.',
+        'O hâlde bazı askerler kahraman değildir.',
       ),
     ],
     major: const Stmt(Quant.no, 1, 2),
@@ -1510,7 +1510,7 @@ final _syllogisms = <Question>[
       _t(
         'Значит, эта актриса — газовый шар.',
         'So this actress is a ball of gas.',
-        'O halde bu oyuncu bir gaz topudur.',
+        'O hâlde bu oyuncu bir gaz topudur.',
       ),
     ],
     major: const Stmt(Quant.all, 1, 2),
@@ -2327,7 +2327,7 @@ final _follows = <Question>[
         _vilyushka,
         'Не всякая вилюшка может похвастаться прямым хвостом.',
         'Not every vilyushka can boast a straight tail.',
-        'Her vilyuşka düz kuyruğuyla övünemez.',
+        'Bütün vilyuşkaların kuyruğunun düz olduğu doğru değildir.',
       ),
       _w(
         Quant.someNot,
@@ -2351,7 +2351,7 @@ final _follows = <Question>[
     explanation: const Tr(
       'Раз есть вилюшки с кривым хвостом, прямой хвост не у всех. А есть ли вилюшки с прямым хвостом — неизвестно.',
       'Since some vilyushkas have crooked tails, not all have straight ones. Whether any have a straight tail is unknown.',
-      'Bazı vilyuşkaların kuyruğu çarpık olduğuna göre, hepsinin kuyruğu düz değildir. Düz kuyruklu olan var mı, bilinmiyor.',
+      'Bazı vilyuşkaların kuyruğu çarpık olduğuna göre, bütün vilyuşkaların kuyruğunun düz olduğu doğru değildir. Düz kuyruklu olan var mı, bilinmiyor.',
     ),
   ),
   FollowsQuestion(
@@ -2370,7 +2370,7 @@ final _follows = <Question>[
         And(Not(V('fluffy')), Not(V('red'))),
         'Пырзик гладкий и не рыжий.',
         'The pyrzik is smooth and not ginger.',
-        'Pırzik tüysüz ve kızıl değil.',
+        'Pırzik tüysüzdür ve kızıl değildir.',
       ),
       _p(
         _xor(Not(V('fluffy')), Not(V('red'))),
@@ -2444,7 +2444,7 @@ final _follows = <Question>[
         Not(And(V('lazy'), V('messy'))),
         'Кряклик не бывает одновременно ленивым и неряшливым.',
         'The kryaklik is not both lazy and messy.',
-        'Kryaklik hem tembel hem dağınık değildir.',
+        'Kryaklikte tembellik ile dağınıklık bir arada değildir.',
       ),
       _p(
         And(Not(V('lazy')), Not(V('messy'))),
@@ -2723,7 +2723,7 @@ final _follows = <Question>[
     explanation: const Tr(
       '«И то, и другое» — значит, и каждое по отдельности. Слова «только» в условии нет.',
       '“Both” means each one separately too. The word “only” is not in the statement.',
-      '“İkisi de” her birini ayrı ayrı da kapsar. “Yalnızca” kelimesi önermede yok.',
+      '“Hem … hem” her birini ayrı ayrı da kapsar. “Yalnızca” kelimesi önermede yok.',
     ),
   ),
   FollowsQuestion(
@@ -2889,7 +2889,7 @@ final _follows = <Question>[
     explanation: const Tr(
       'Видов всего два; не квадратная — значит, круглая (исключённое третье).',
       'There are only two kinds; not square means round (excluded middle).',
-      'Yalnızca iki tür var; kare değilse yuvarlaktır (üçüncü halin imkânsızlığı).',
+      'Yalnızca iki tür var; kare değilse yuvarlaktır (üçüncü hâlin imkânsızlığı).',
     ),
   ),
   FollowsQuestion(
@@ -2990,13 +2990,13 @@ final _follows = <Question>[
         _fyuk,
         'Не всякий фьюк прозрачен.',
         'Not every fyuk is transparent.',
-        'Her fyük şeffaf değildir.',
+        'Bütün fyüklerin şeffaf olduğu doğru değildir.',
       ),
     ],
     explanation: const Tr(
       '«Некоторые — не» и «не всякий» — одно и то же. Есть ли прозрачные фьюки — неизвестно.',
       '“Some are not” and “not every” say the same thing. Whether any fyuk is transparent is unknown.',
-      '“Bazıları değil” ile “her biri değil” aynı şeyi söylüyor. Şeffaf bir fyük var mı, bilinmiyor.',
+      '“Bazıları … değildir” ile “hepsinin … olduğu doğru değildir” aynı şeyi söyler. Şeffaf bir fyük var mı, bilinmiyor.',
     ),
   ),
   FollowsQuestion(
@@ -3235,7 +3235,7 @@ final _follows = <Question>[
         Not(V('all')),
         'Тимоша решил не все задачи.',
         'Timosha did not solve every problem.',
-        'Mert her soruyu çözmedi.',
+        'Mert soruların hepsini çözmedi.',
       ),
       _p(
         V('late'),
@@ -3307,7 +3307,7 @@ final _follows = <Question>[
         Imp(V('scratch'), V('glad')),
         'Фырчик радуется, когда ему чешут спинку.',
         'The fyrchik is happy when its back is scratched.',
-        'Fırçik sırtı kaşındığında mutlu olur.',
+        'Sırtını kaşıyınca fırçik mutlu olur.',
       ),
     ],
     choices: [
@@ -3327,7 +3327,7 @@ final _follows = <Question>[
         And(V('scratch'), Not(V('glad'))),
         'Фырчик не радуется, когда ему чешут спинку.',
         'The fyrchik is not happy when its back is scratched.',
-        'Fırçik sırtı kaşındığında mutlu olmaz.',
+        'Sırtını kaşıyınca fırçik mutlu olmaz.',
       ),
     ],
     explanation: const Tr(

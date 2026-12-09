@@ -94,7 +94,7 @@
 > vnxLOGIC — düşünmeyi sevenler için mantık.
 >
 > Her akıl yürütmenin dayandığı dört ilke: özdeşlik, çelişmezlik, üçüncü
-> halin imkânsızlığı ve yeter sebep. Her bölümde kısa bir ders ve ayrıntılı
+> hâlin imkânsızlığı ve yeter sebep. Her bölümde kısa bir ders ve ayrıntılı
 > açıklamalı bulmacalar.
 >
 > Daha önce hiç mantık çalışmadın mı? Ders kitabıyla başla: sade bir dille

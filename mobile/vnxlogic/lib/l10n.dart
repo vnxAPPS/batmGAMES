@@ -234,7 +234,7 @@ class L10n {
     Category.excludedMiddle => _s(
       'Исключённое третье',
       'Excluded middle',
-      'Üçüncü halin imkânsızlığı',
+      'Üçüncü hâlin imkânsızlığı',
     ),
     Category.sufficientReason => _s(
       'Достаточное основание',

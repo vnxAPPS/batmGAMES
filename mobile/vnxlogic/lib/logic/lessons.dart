@@ -40,7 +40,7 @@ const lessons = <Category, Lesson>{
     example: Tr(
       '«Все звёзды — раскалённые шары газа. Эта певица — звезда. Значит, она — шар газа». «Звезда» здесь в двух смыслах.',
       '“All stars are balls of hot gas. This singer is a star. So she is a ball of gas.” “Star” is used in two senses.',
-      '“Bütün yıldızlar sıcak gaz toplarıdır. Bu şarkıcı bir yıldızdır. O halde o bir gaz topudur.” “Yıldız” iki anlamda kullanılmış.',
+      '“Bütün yıldızlar sıcak gaz toplarıdır. Bu şarkıcı bir yıldızdır. O hâlde o bir gaz topudur.” “Yıldız” iki anlamda kullanılmış.',
     ),
     mistake: Tr(
       'Подмена понятия: одно слово, два разных понятия. Ищите слово, которое повторяется, и спрашивайте: значит ли оно в обоих местах одно и то же?',
@@ -57,7 +57,7 @@ const lessons = <Category, Lesson>{
     law: Tr(
       'Неверно, что А и не-А',
       'Not both A and not-A',
-      'Hem A hem A-değil olamaz',
+      'Hem A hem A olmayan olamaz',
     ),
     body: [
       Tr(
@@ -86,12 +86,12 @@ const lessons = <Category, Lesson>{
     title: Tr(
       'Закон исключённого третьего',
       'Law of excluded middle',
-      'Üçüncü halin imkânsızlığı ilkesi',
+      'Üçüncü hâlin imkânsızlığı ilkesi',
     ),
     law: Tr(
       'А или не-А — третьего не дано',
       'A or not-A — there is no third',
-      'Ya A ya A-değil — üçüncüsü yok',
+      'Ya A ya A olmayan — üçüncü bir hâl yok',
     ),
     body: [
       Tr(
@@ -136,7 +136,7 @@ const lessons = <Category, Lesson>{
       Tr(
         'Правильные формы: «если A, то B; A — значит, B» и «если A, то B; не B — значит, не A». Неправильные: «если A, то B; B — значит, A» и «если A, то B; не A — значит, не B».',
         'Valid forms: “if A then B; A — so B” and “if A then B; not B — so not A”. Invalid: “if A then B; B — so A” and “if A then B; not A — so not B”.',
-        'Geçerli biçimler: “A ise B; A — o halde B” ve “A ise B; B değil — o halde A değil”. Geçersiz: “A ise B; B — o halde A” ve “A ise B; A değil — o halde B değil”.',
+        'Geçerli biçimler: “A ise B; A — o hâlde B” ve “A ise B; B değil — o hâlde A değil”. Geçersiz: “A ise B; B — o hâlde A” ve “A ise B; A değil — o hâlde B değil”.',
       ),
     ],
     example: Tr(
@@ -216,12 +216,12 @@ const lessons = <Category, Lesson>{
     example: Tr(
       '«Все люди смертны. Сократ — человек. Значит, Сократ смертен». Средний термин «люди» распределён в первой посылке, все правила соблюдены.',
       '“All humans are mortal. Socrates is a human. So Socrates is mortal.” The middle term “humans” is distributed in the first premise; every rule holds.',
-      '“Bütün insanlar ölümlüdür. Sokrates bir insandır. O halde Sokrates ölümlüdür.” Orta terim “insanlar” birinci öncülde dağıtılmış; bütün kurallara uyuluyor.',
+      '“Bütün insanlar ölümlüdür. Sokrates bir insandır. O hâlde Sokrates ölümlüdür.” Orta terim “insanlar” birinci öncülde dağıtılmış; bütün kurallara uyuluyor.',
     ),
     mistake: Tr(
       'Нераспределённый средний термин: «все кошки — млекопитающие, все собаки — млекопитающие, значит, собаки — кошки».',
       'An undistributed middle: “all cats are mammals, all dogs are mammals, so dogs are cats”.',
-      'Dağıtılmamış orta terim: “bütün kediler memelidir, bütün köpekler memelidir, o halde köpekler kedidir”.',
+      'Dağıtılmamış orta terim: “bütün kediler memelidir, bütün köpekler memelidir, o hâlde köpekler kedidir”.',
     ),
   ),
   Category.knights: Lesson(
@@ -244,7 +244,7 @@ const lessons = <Category, Lesson>{
       Tr(
         'Каждый либо рыцарь, либо лжец (исключённое третье), и никто не может быть обоими (противоречие).',
         'Everyone is either a knight or a knave (excluded middle), and no one is both (non-contradiction).',
-        'Herkes ya şövalyedir ya yalancı (üçüncü halin imkânsızlığı) ve kimse ikisi birden değildir (çelişmezlik).',
+        'Herkes ya şövalyedir ya yalancı (üçüncü hâlin imkânsızlığı) ve kimse ikisi birden değildir (çelişmezlik).',
       ),
     ],
     example: Tr(

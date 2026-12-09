@@ -397,4 +397,103 @@ void main() {
       );
     },
   );
+
+  group('Turkish keeps the logic', () {
+    List<Sentence> sentences(Question q) => switch (q) {
+      InferenceQuestion() => [...q.given, q.conclusion],
+      PairQuestion() => [q.a, q.b],
+      NegationQuestion() => [q.statement, ...q.choices],
+      FollowsQuestion() => [...q.given, ...q.background, ...q.choices],
+      _ => <Sentence>[],
+    };
+    bool has(F f, bool Function(F) p) =>
+        p(f) ||
+        switch (f) {
+          V() => false,
+          Not(f: final a) => has(a, p),
+          And(:final a, :final b) ||
+          Or(:final a, :final b) ||
+          Imp(:final a, :final b) => has(a, p) || has(b, p),
+        };
+
+    test('every statement carries its quantifier or connective in Turkish', () {
+      final quant = {
+        Quant.all: RegExp(
+          r'Bütün|\bHer\b|\bher\b|herkes|hepsi|yoktur|Birkaç|Birçok',
+        ),
+        Quant.no: RegExp(r'Hiçbir|hiç(?=[\s.,]|$)'),
+        Quant.some: RegExp(r'Bazı|bazı|En azından|doğru değildir'),
+        Quant.someNot: RegExp(r'Bazı|bazıları|doğru değildir|çıkabilir'),
+      };
+      final or = RegExp(r'ya da|\bya\b|veya');
+      final ifs = RegExp(
+        r'(sa|se|san|sen|ise)\b|yınca|yince|dığında|diğinde|zaman|ancak ve ancak|yalnızca|olmadan|sonra|hepsi değildir',
+      );
+      // Сказано другими словами, как и в оригинале.
+      const lexical = {
+        'İkisinden tam olarak biri gelecek.',
+        'Uysal bir jujelka okşanabilir.',
+      };
+      final bad = <String>[];
+      for (final q in bank) {
+        for (final s in sentences(q)) {
+          final t = s.text.tr;
+          if (lexical.contains(t)) continue;
+          switch (s) {
+            case CatSentence(:final stmt):
+              if (!quant[stmt.q]!.hasMatch(t)) {
+                bad.add('${q.id}: ${stmt.q.name}: $t');
+              }
+            case PropSentence(:final formula):
+              final f = formula is Not ? formula.f : formula;
+              if (f is Or && !or.hasMatch(t)) bad.add('${q.id}: or: $t');
+              if (has(formula, (x) => x is Imp) && !ifs.hasMatch(t)) {
+                bad.add('${q.id}: if: $t');
+              }
+          }
+        }
+      }
+      expect(bad, isEmpty, reason: bad.join('\n'));
+    });
+
+    test('no ambiguous Turkish constructions, textbook spelling', () {
+      final texts = <String>[
+        for (final q in bank)
+          for (final t in [
+            q.prompt,
+            q.explanation,
+            ...q.premises,
+            for (final o in q.options) o.text,
+          ])
+            t.tr,
+        for (final l in lessons.values)
+          for (final t in [l.title, l.law, ...l.body, l.example, l.mistake])
+            t.tr,
+        for (final ch in textbook) ...[
+          ch.title.tr,
+          for (final b in ch.blocks) ...[b.text.tr, ?b.title?.tr],
+        ],
+      ];
+      final banned = {
+        // «Her X … değil» — и «не каждый», и «ни один»: пишем
+        // «Bütün X’lerin … olduğu doğru değildir».
+        RegExp(
+          r'(^|[.!?“] *)Her [^—.]*(değildir|değil|mez|maz|medi|madı)(?=[\s.,!?”]|$)',
+        ): 'Her … değil',
+        RegExp(r'(^|\s)her \S+ \S*(medi|madı)(?=[\s.,!?”]|$)'): 'her … -medi',
+        // «hem A hem B değil» без «Hiçbir» — «не оба» или «ни то, ни другое».
+        RegExp(r'^(?!.*Hiçbir).*hem \S+ hem \S+ değil'): 'hem … hem … değil',
+        // Как в учебнике логики Минобразования Турции.
+        RegExp(r'\b[Oo] halde\b|halin\b'): 'hâl without circumflex',
+        RegExp(r'Altlık|A-değil'): 'old term',
+        RegExp(r'kaşındığında'): 'itch, not scratch',
+      };
+      final bad = [
+        for (final t in texts)
+          for (final e in banned.entries)
+            if (e.key.hasMatch(t)) '${e.value}: $t',
+      ];
+      expect(bad, isEmpty, reason: bad.join('\n'));
+    });
+  });
 }
