@@ -589,3 +589,79 @@ describe('themes', () => {
     await context.close();
   });
 });
+
+// ── The catalogue layout: equal cards, columns by width, chips ──────────
+
+describe('catalogue layout', () => {
+  test('every card has the same size, whatever the game', async () => {
+    const { page, context, errors } = await openPage('');
+    await page.waitForSelector('#grid-live .card');
+    const sizes = await page.$$eval('#grid-live .card', (els) => els.map((e) => {
+      const r = e.getBoundingClientRect();
+      return `${Math.round(r.width)}x${Math.round(r.height)}`;
+    }));
+    assert.equal(new Set(sizes).size, 1, `different sizes: ${[...new Set(sizes)].join(', ')}`);
+    assert.ok(sizes.length >= 2, 'not enough cards to compare');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  for (const [width, columns] of [[390, 2], [700, 3], [1000, 4], [1300, 5]]) {
+    test(`${width}px wide: ${columns} columns`, async () => {
+      const { page, context } = await openPage('');
+      await page.waitForSelector('#grid-live .card');
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForTimeout(150);
+      const actual = await page.evaluate(() => getComputedStyle(document.getElementById('grid-live'))
+        .gridTemplateColumns.split(' ').length);
+      assert.equal(actual, columns);
+      await context.close();
+    });
+  }
+
+  test('chips filter by new and by category, and the count follows', async () => {
+    const { page, context, errors } = await openPage('');
+    await page.waitForSelector('#grid-live .card');
+    const all = await page.$$eval('#grid-live .card', (els) => els.map((e) => e.dataset.slug));
+
+    await page.click('.chip[data-filter="new"]');
+    const fresh = await page.$$eval('#grid-live .card', (els) => els.map((e) => ({
+      slug: e.dataset.slug, badge: e.querySelector('.badge')?.textContent ?? '',
+    })));
+    assert.ok(fresh.length > 0, 'no new games to filter');
+    for (const game of fresh) assert.equal(game.badge, 'NEW', `${game.slug} is not new`);
+    assert.equal(await page.evaluate(() => document.getElementById('grid-soon').hidden), true,
+      'the coming-soon section should hide under a filter');
+    assert.match(await page.textContent('#live-count'), new RegExp(`^${fresh.length}\b`));
+
+    await page.click('.chip[data-filter="puzzle"]');
+    const puzzles = await page.$$eval('#grid-live .card', (els) => els.map((e) => e.dataset.slug));
+    const expected = catalog.games
+      .filter((g) => g.status === 'live' && g.category === 'puzzle')
+      .map((g) => g.slug);
+    assert.deepEqual(new Set(puzzles), new Set(expected));
+
+    await page.click('.chip[data-filter="all"]');
+    assert.deepEqual(await page.$$eval('#grid-live .card', (els) => els.map((e) => e.dataset.slug)), all);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('live cards carry the word Play; coming-soon cards do not', async () => {
+    const { page, context } = await openPage('');
+    await page.waitForSelector('#grid-live .card');
+    const liveCtas = await page.$$eval('#grid-live .card .cta', (els) => els.map((e) => e.textContent.trim()));
+    const live = await page.$$eval('#grid-live .card', (els) => els.length);
+    assert.equal(liveCtas.length, live < 2 ? live : live);
+    for (const text of liveCtas) assert.match(text, /^(Играть|Play)$/);
+    assert.equal(await page.$$eval('#grid-soon .card .cta', (els) => els.length), 0);
+    await context.close();
+  });
+
+  test('the vnxMATH logo is still the game logo, not a drawn illustration', async () => {
+    const { page, context } = await openPage('');
+    await page.waitForSelector('[data-slug="vnxmath"] .emoji img');
+    assert.equal(await page.getAttribute('[data-slug="vnxmath"] .emoji img', 'src'), 'vnxmath/logo.png');
+    await context.close();
+  });
+});
