@@ -495,3 +495,97 @@ describe('game logos', () => {
     });
   }
 });
+
+// ── Themes ──────────────────────────────────────────────────────────────
+//
+// The interface has four themes; games draw their own canvas colours and are
+// out of scope. The matrix theme is the default on games.helloneo.uk, the
+// player's own choice wins over the domain default.
+
+describe('themes', () => {
+  const bg = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundImage);
+
+  test('browser: the catalogue starts dark', async () => {
+    const { page, context, errors } = await openPage('');
+    await page.waitForSelector('#grid-live .card');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('?theme=matrix paints the matrix palette and monospace type', async () => {
+    const { page, context, errors } = await openPage('?theme=matrix');
+    await page.waitForSelector('#grid-live .card');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'matrix');
+    assert.match(await bg(page), /2, 16, 8/);
+    assert.match(await page.evaluate(() => getComputedStyle(document.body).fontFamily), /monospace/i);
+    await shot(page, 'theme-matrix');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  for (const theme of ['light', 'newyear']) {
+    test(`?theme=${theme} applies its palette`, async () => {
+      const { page, context, errors } = await openPage(`?theme=${theme}`);
+      await page.waitForSelector('#grid-live .card');
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
+      const image = await bg(page);
+      if (theme === 'light') assert.match(image, /255, 255, 255/);
+      else assert.match(image, /12, 31, 21/);
+      await shot(page, `theme-${theme}`);
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+  }
+
+  test('the gear opens four themes and the choice survives a reload', async () => {
+    const { page, context, errors } = await openPage('');
+    await page.waitForSelector('#grid-live .card');
+    assert.ok(await page.isVisible('#settings-btn'), 'the gear is not visible');
+    await page.click('#settings-btn');
+    await page.waitForSelector('#settings-panel:not([hidden])');
+    assert.equal(await page.$$eval('.theme-option', (els) => els.length), 4);
+    assert.equal(await page.getAttribute('#settings-btn', 'aria-expanded'), 'true');
+
+    await page.click('.theme-option[data-theme="light"]');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+    assert.equal(await page.evaluate(() => localStorage.getItem('batm:theme')), 'light');
+    assert.equal(await page.getAttribute('.theme-option[data-theme="light"]', 'aria-pressed'), 'true');
+
+    await page.reload();
+    await page.waitForSelector('#grid-live .card');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+    await shot(page, 'theme-light-persisted');
+
+    // Escape closes the sheet.
+    await page.click('#settings-btn');
+    await page.waitForSelector('#settings-panel:not([hidden])');
+    await page.keyboard.press('Escape');
+    assert.ok(await page.evaluate(() => document.getElementById('settings-panel').hidden));
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('telegram: the gear works there too', async () => {
+    const { page, context, errors } = await openPage('', { telegram: true });
+    await page.waitForSelector('#grid-live .card');
+    await page.click('#settings-btn');
+    await page.click('.theme-option[data-theme="newyear"]');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'newyear');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('a saved theme carries from the catalogue into a game', async () => {
+    const context = await browser.newContext({ ...PHONE, locale: 'ru-RU' });
+    await context.route('https://telegram.org/**', (route) => route.fulfill({
+      status: 200, contentType: 'text/javascript', body: '/* stubbed in tests */',
+    }));
+    await context.addInitScript(() => localStorage.setItem('batm:theme', 'matrix'));
+    const page = await context.newPage();
+    await page.goto(`${origin}${BASE_PATH}play.html?game=snake`, { waitUntil: 'load' });
+    await page.waitForSelector('#start-screen:not(.hidden)');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'matrix');
+    await context.close();
+  });
+});

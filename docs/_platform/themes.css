@@ -1,0 +1,91 @@
+/**
+ * Темы площадки.
+ *
+ * Меняется только интерфейс: каталог, стартовый и финальный экраны, настройки,
+ * профиль. Игры рисуют на холсте своими цветами и остаются как есть.
+ *
+ * Остальные цвета интерфейса выводятся из этих токенов через color-mix,
+ * поэтому новая тема — это один блок ниже, а не правки по всему HTML.
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg1: #05070c;
+  --bg2: #0a0d12;
+  --card: #161d2b;
+  --text: #f2f4ff;
+  --muted: #8b92b0;
+  --accent: #ff7000;
+  --accent2: #a23cf5;
+  --accent-blue: #3b9eff;
+  --accent-green: #22e77c;
+  --ok: #22e77c;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg1: #eef1f7;
+  --bg2: #ffffff;
+  --card: #ffffff;
+  --text: #12151f;
+  --muted: #5d6478;
+  --accent: #e8590c;
+  --accent2: #7c3aed;
+  --accent-blue: #1d6fd0;
+  --accent-green: #0e9f5a;
+  --ok: #0e9f5a;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+[data-theme="newyear"] {
+  color-scheme: dark;
+  --bg1: #06120c;
+  --bg2: #0c1f15;
+  --card: #12301f;
+  --text: #f0fff4;
+  --muted: #8fb3a0;
+  --accent: #e0313f;
+  --accent2: #f5c542;
+  --accent-blue: #5ec8ff;
+  --accent-green: #43d17d;
+  --ok: #43d17d;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+[data-theme="matrix"] {
+  color-scheme: dark;
+  --bg1: #000000;
+  --bg2: #021008;
+  --card: #041a0d;
+  --text: #b9ffd2;
+  --muted: #4f8f65;
+  --accent: #00ff66;
+  --accent2: #7dffb0;
+  --accent-blue: #00d0ff;
+  --accent-green: #00ff66;
+  --ok: #00ff66;
+  --font-ui: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/*
+ * Производные токены: границы, разделители, подложки. Одна формула на все
+ * темы — светлая получает тёмные границы, матрица — зелёные.
+ */
+:root {
+  --border: color-mix(in srgb, var(--text) 9%, transparent);
+  --divider: color-mix(in srgb, var(--text) 7%, transparent);
+  --card-2: color-mix(in srgb, var(--card) 55%, var(--bg1));
+  --tint: color-mix(in srgb, var(--accent2) 16%, transparent);
+  --tint-strong: color-mix(in srgb, var(--accent2) 32%, transparent);
+  --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent);
+  --ok-tint: color-mix(in srgb, var(--ok) 12%, transparent);
+  --toast-bg: color-mix(in srgb, var(--card) 92%, var(--text) 8%);
+  --danger: #ff4d6d;
+  --danger-tint: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+body {
+  font-family: var(--font-ui);
+}

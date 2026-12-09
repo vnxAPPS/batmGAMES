@@ -16,6 +16,7 @@
  */
 
 import batm from './batm.js';
+import { themeMeta } from './theme.js';
 import { loadCatalog, playableModule } from './catalog.js';
 
 const DEFAULT_CHARACTER = {
@@ -135,8 +136,8 @@ class BatmGamesPlatform {
       return;
     }
     batm.init({
-      headerColor: '#05070c',
-      backgroundColor: '#05070c',
+      headerColor: themeMeta(document.documentElement.dataset.theme || 'dark').header,
+      backgroundColor: themeMeta(document.documentElement.dataset.theme || 'dark').header,
       slugs: catalog.games.map((g) => g.slug),
     }).then(() => {
       if (this.state === 'idle' && this.currentGame) this.showStartScreen();

@@ -6,6 +6,20 @@
   <title>batmGAMES</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="_platform/styles.css">
+  <link rel="stylesheet" href="_platform/themes.css">
+  <script>
+    /* Тема до первой отрисовки, иначе светлая и «матрица» мигают тёмным. */
+    (function () {
+      try {
+        var ok = { dark: 1, light: 1, newyear: 1, matrix: 1 };
+        var p = new URLSearchParams(location.search).get('theme');
+        var s = localStorage.getItem('batm:theme');
+        document.documentElement.dataset.theme = (p && ok[p]) ? p : ((s && ok[s]) ? s : 'dark');
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
   <style>
     /* v4: Telegram height and safe areas; Telegram draws its own back button. */
     #platform-shell { height: var(--batm-vh, 100dvh); }
@@ -22,8 +36,8 @@
     #platform-toast {
       position: fixed; left: 50%; bottom: calc(24px + var(--batm-safe-bottom, 0px));
       transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
-      padding: 10px 20px; border-radius: 999px; background: rgba(22,29,43,0.95);
-      border: 1px solid rgba(255,255,255,0.1); color: var(--text); font-size: 13px; font-weight: 700;
+      padding: 10px 20px; border-radius: 999px; background: var(--toast-bg);
+      border: 1px solid var(--border); color: var(--text); font-size: 13px; font-weight: 700;
       transition: opacity .2s, transform .2s; z-index: 300;
     }
     #platform-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -106,6 +120,11 @@
   <!-- ══════════════════════════════════════════════════════════════ -->
   <script type="module">
     import Platform from './_platform/platform.js';
+    import { initTheme, loadHosts } from './_platform/theme.js';
+
+    // Тема: ?theme= → выбор игрока → тема домена → схема Telegram → тёмная.
+    const hosts = await loadHosts(new URL('../hosts.json', import.meta.url));
+    initTheme({ hosts });
 
     // play.html?game=runner — the slug is checked against games.json.
     const slug = new URLSearchParams(location.search).get('game');

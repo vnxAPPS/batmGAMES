@@ -5,21 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>batmGAMES 🕹</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+  /* Тема до первой отрисовки, иначе светлая и «матрица» мигают тёмным.
+     Здесь только выбор игрока и ?theme=; тема домена приходит из hosts.json
+     позже, вместе с модулем theme.js. */
+  (function () {
+    try {
+      var ok = { dark: 1, light: 1, newyear: 1, matrix: 1 };
+      var p = new URLSearchParams(location.search).get('theme');
+      var s = localStorage.getItem('batm:theme');
+      document.documentElement.dataset.theme = (p && ok[p]) ? p : ((s && ok[s]) ? s : 'dark');
+    } catch (e) {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  })();
+</script>
 <style>
-  :root {
-    --bg1: #05070c;
-    --bg2: #0a0d12;
-    --card: #161d2b;
-    --accent:  #ff7000;
-    --accent2: #a23cf5;
-    --text:  #f2f4ff;
-    --muted: #8b92b0;
-  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(ellipse 120% 50% at 50% -5%, #0d1120, var(--bg1));
+    font-family: var(--font-ui);
+    background: radial-gradient(ellipse 120% 50% at 50% -5%, var(--bg2), var(--bg1));
     color: var(--text);
     min-height: 100vh;
     padding: clamp(14px, 4vw, 36px);
@@ -36,6 +42,7 @@
     width: 100%;
     max-width: 480px;
     text-align: center;
+    position: relative;
   }
   .logo {
     display: inline-flex;
@@ -48,22 +55,22 @@
     font-size: clamp(22px, 6vw, 38px);
     font-weight: 900;
     font-style: italic;
-    color: #ff7000;
+    color: var(--accent);
     letter-spacing: -0.02em;
-    text-shadow: 0 0 20px rgba(255,112,0,0.6), 0 0 50px rgba(255,112,0,0.2);
+    text-shadow: 0 0 20px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 50px color-mix(in srgb, var(--accent) 20%, transparent);
   }
   .logo .games {
     font-size: clamp(30px, 8vw, 54px);
     font-weight: 900;
     font-style: italic;
-    color: #fff;
+    color: var(--text);
     letter-spacing: -0.03em;
-    text-shadow: 0 0 30px rgba(255,255,255,0.15);
+    text-shadow: 0 0 30px color-mix(in srgb, var(--text) 15%, transparent);
   }
   .logo .gamepad {
     font-size: clamp(24px, 6vw, 40px);
     font-style: normal;
-    filter: drop-shadow(0 0 8px rgba(255,112,0,0.8));
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 80%, transparent));
     margin-left: 0.1em;
   }
   .tagline {
@@ -76,8 +83,8 @@
   .profile-card {
     width: 100%;
     max-width: 480px;
-    background: linear-gradient(135deg, #1a1f2e 0%, #0f1320 100%);
-    border: 1px solid rgba(162,60,245,0.2);
+    background: linear-gradient(135deg, var(--tint) 0%, var(--card) 100%);
+    border: 1px solid color-mix(in srgb, var(--accent2) 22%, transparent);
     border-radius: 20px;
     padding: 14px 16px;
     display: flex;
@@ -94,14 +101,14 @@
   .profile-card:active { transform: scale(0.97); }
   /* glow via box-shadow instead of absolute pseudo to avoid height collapse */
   .profile-card {
-    box-shadow: 0 0 60px -10px rgba(162,60,245,0.25), inset 0 1px 0 rgba(255,255,255,0.05);
+    box-shadow: 0 0 60px -10px color-mix(in srgb, var(--accent2) 25%, transparent), inset 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent);
   }
   .profile-avatar {
     width: 54px;
     height: 54px;
     border-radius: 14px;
-    background: linear-gradient(135deg, #2a1545, #1a0f2e);
-    border: 1.5px solid rgba(162,60,245,0.4);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent2) 22%, var(--card)), var(--card));
+    border: 1.5px solid color-mix(in srgb, var(--accent2) 45%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -126,7 +133,7 @@
     margin-top: 3px;
   }
   .profile-stats span {
-    color: #c97eff;
+    color: var(--accent2);
     font-weight: 600;
   }
   .profile-arrow {
@@ -142,9 +149,9 @@
     font-weight: 700;
     padding: 3px 8px;
     border-radius: 999px;
-    background: rgba(162,60,245,0.15);
-    color: #c97eff;
-    border: 1px solid rgba(162,60,245,0.35);
+    background: var(--tint);
+    color: var(--accent2);
+    border: 1px solid color-mix(in srgb, var(--accent2) 35%, transparent);
     letter-spacing: 0.05em;
   }
 
@@ -166,7 +173,7 @@
     content: '';
     flex: 1;
     height: 1px;
-    background: rgba(255,255,255,0.06);
+    background: var(--divider);
   }
 
   /* ── Grid ── */
@@ -185,8 +192,8 @@
     flex-direction: column;
     text-decoration: none;
     color: var(--text);
-    background: linear-gradient(160deg, var(--card), #0d1018);
-    border: 1px solid rgba(255,255,255,0.065);
+    background: linear-gradient(160deg, var(--card), var(--card-2));
+    border: 1px solid var(--border);
     border-radius: 18px;
     padding: 14px 14px 16px;
     overflow: hidden;
@@ -199,7 +206,7 @@
   /* Coming soon cards dimmed, not links */
   .card.soon {
     opacity: 0.72;
-    border: 1px solid rgba(255,255,255,0.065);
+    border: 1px solid var(--border);
     font: inherit;
     text-align: left;
   }
@@ -221,14 +228,14 @@
   }
   .catalog-error {
     width: 100%; max-width: 480px; padding: 16px; border-radius: 16px;
-    background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.3);
-    color: #ffb3c1; font-size: 13px; white-space: pre-line;
+    background: var(--danger-tint); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+    color: color-mix(in srgb, var(--danger) 65%, var(--text)); font-size: 13px; white-space: pre-line;
   }
   .toast {
     position: fixed; left: 50%; bottom: calc(24px + var(--batm-safe-bottom, 0px));
     transform: translateX(-50%) translateY(20px); opacity: 0;
-    padding: 10px 20px; border-radius: 999px; background: rgba(22,29,43,0.95);
-    border: 1px solid rgba(255,255,255,0.1); color: var(--text);
+    padding: 10px 20px; border-radius: 999px; background: var(--toast-bg);
+    border: 1px solid var(--border); color: var(--text);
     font-size: 13px; font-weight: 700; transition: opacity .2s, transform .2s;
     pointer-events: none; z-index: 10;
   }
@@ -279,9 +286,9 @@
     letter-spacing: 0.05em;
     line-height: 1;
   }
-  .badge.play { background: rgba(0,226,110,0.1); color: #22e77c; border: 1px solid rgba(34,231,124,0.3); }
-  .badge.new  { background: rgba(255,112,0,0.12); color: #ff7000; border: 1px solid rgba(255,112,0,0.35); }
-  .badge.soon { background: rgba(139,146,176,0.1); color: #8b92b0; border: 1px solid rgba(139,146,176,0.2); }
+  .badge.play { background: var(--ok-tint); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent); }
+  .badge.new  { background: var(--accent-tint); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+  .badge.soon { background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); border: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); }
 
   /* Wide card (spans 2 cols) */
   .card.wide {
@@ -296,7 +303,105 @@
     opacity: 0.5;
     padding-bottom: 8px;
   }
+
+  /* ── Settings: шестерёнка и выбор темы ── */
+  .settings-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--card) 80%, transparent);
+    color: var(--muted);
+    cursor: pointer;
+    transition: transform 0.15s, color 0.15s, border-color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .settings-btn:active { transform: scale(0.92); }
+  .settings-btn[aria-expanded="true"] {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .settings-btn svg { width: 20px; height: 20px; }
+
+  .settings-backdrop {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--bg1) 70%, transparent);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 40;
+  }
+  .settings-panel {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + var(--batm-safe-bottom, 0px));
+    transform: translateX(-50%);
+    width: min(440px, calc(100vw - 24px));
+    z-index: 41;
+    padding: 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--card) 96%, var(--bg1));
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+  }
+  .settings-panel h2 {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+  .settings-sub {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+  .theme-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .theme-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg2) 70%, transparent);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s;
+  }
+  .theme-option:active { transform: scale(0.97); }
+  .theme-option[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: var(--accent-tint);
+  }
+  .swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .swatch span {
+    display: block;
+    width: 100%;
+    height: 50%;
+  }
+  .swatch span:first-child { border-radius: 7px 7px 0 0; }
+  .swatch span:last-child { border-radius: 0 0 7px 7px; }
 </style>
+<link rel="stylesheet" href="_platform/themes.css">
 </head>
 <body>
 
@@ -306,6 +411,13 @@
       <span class="batm">batm</span><span class="games">GAMES</span><span class="gamepad">🎮</span>
     </div>
     <div class="tagline" data-i18n="tagline">Игровая платформа в Telegram</div>
+    <button class="settings-btn" id="settings-btn" type="button"
+            aria-label="Настройки" aria-expanded="false" aria-controls="settings-panel" title="Настройки">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10.03 3V3a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.03c.2.6.73 1.03 1.36 1.03H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1.03Z"></path>
+      </svg>
+    </button>
   </div>
 
   <!-- ── Profile ── -->
@@ -331,9 +443,21 @@
   <div class="footer" data-i18n="footer">🕹 batmGAMES · играй прямо в Telegram</div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- ── Settings: выбор темы ── -->
+  <div class="settings-backdrop" id="settings-backdrop" hidden></div>
+  <div class="settings-panel" id="settings-panel" role="dialog" aria-modal="true"
+       aria-labelledby="settings-title" hidden>
+    <h2 id="settings-title" data-i18n="settings">Настройки</h2>
+    <p class="settings-sub" data-i18n="themeLabel">Тема оформления</p>
+    <div class="theme-list" id="theme-list"></div>
+  </div>
+
 <script type="module">
   import batm from './_platform/batm.js';
   import { loadCatalog, sections, hrefFor } from './_platform/catalog.js';
+  import {
+    THEMES, initTheme, applyTheme, themeMeta, loadHosts, hostOrder, orderGames,
+  } from './_platform/theme.js';
 
   const UI = {
     tagline:       { ru: 'Игровая платформа в Telegram', en: 'Games right in Telegram' },
@@ -350,6 +474,8 @@
     noGames:       { ru: 'Ещё не играл — начни прямо сейчас!', en: 'No games yet — start now!' },
     stats:         { ru: 'Игр сыграно: <span>{n}</span> · Рекорд: <span>{best}</span>', en: 'Games played: <span>{n}</span> · Best: <span>{best}</span>' },
     broken:        { ru: 'Каталог не загрузился. Проверьте соединение и откройте снова.', en: 'The catalogue did not load. Check the connection and reopen.' },
+    settings:      { ru: 'Настройки', en: 'Settings' },
+    themeLabel:    { ru: 'Тема оформления', en: 'Theme' },
   };
   const t = (k) => batm.t(UI[k]);
 
@@ -398,15 +524,75 @@
     return el;
   }
 
-  function renderCatalog(data) {
+  function renderCatalog(data, hosts) {
     const { live, soon } = sections(data);
     const gridLive = document.getElementById('grid-live');
     const gridSoon = document.getElementById('grid-soon');
-    gridLive.replaceChildren(...live.map((g) => card(g, false)));
+    // Порядок домена: в «матрице» на games.helloneo.uk первыми идут её игры.
+    const orderedLive = orderGames(live, hostOrder(hosts, location.hostname));
+    gridLive.replaceChildren(...orderedLive.map((g) => card(g, false)));
     gridSoon.replaceChildren(...soon.map((g) => card(g, true)));
     document.getElementById('label-soon').hidden = !soon.length;
     gridSoon.hidden = !soon.length;
   }
+
+  // ── Тема оформления (шестерёнка в шапке) ───────────────────────
+
+  const settingsBtn = document.getElementById('settings-btn');
+  const panel = document.getElementById('settings-panel');
+  const backdrop = document.getElementById('settings-backdrop');
+  const themeList = document.getElementById('theme-list');
+
+  function renderThemeList() {
+    const active = document.documentElement.dataset.theme;
+    themeList.replaceChildren(...THEMES.map((theme) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theme-option';
+      btn.dataset.theme = theme.id;
+      btn.setAttribute('aria-pressed', String(theme.id === active));
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.setAttribute('aria-hidden', 'true');
+      for (const color of theme.swatch) {
+        const half = document.createElement('span');
+        half.style.background = color;
+        swatch.append(half);
+      }
+      const label = document.createElement('span');
+      label.textContent = batm.t(theme.name);
+      btn.append(swatch, label);
+      btn.addEventListener('click', () => chooseTheme(theme.id));
+      return btn;
+    }));
+  }
+
+  function chooseTheme(id) {
+    applyTheme(id, { persist: true });  // выбор игрока важнее темы домена
+    try { batm.tg?.setHeaderColor?.(themeMeta(id).header); } catch { /* старый клиент */ }
+    renderThemeList();
+    batm.haptic('light');
+  }
+
+  function setSettings(open) {
+    settingsBtn.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+    backdrop.hidden = !open;
+    if (open) {
+      renderThemeList();
+      (themeList.querySelector('[aria-pressed="true"]') || themeList.firstElementChild)?.focus();
+    } else {
+      settingsBtn.focus();
+    }
+  }
+
+  settingsBtn.setAttribute('aria-label', t('settings'));
+  settingsBtn.title = t('settings');
+  settingsBtn.addEventListener('click', () => setSettings(panel.hidden));
+  backdrop.addEventListener('click', () => setSettings(false));
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !panel.hidden) setSettings(false);
+  });
 
   function renderProfile() {
     const char = batm.character.get();
@@ -457,10 +643,15 @@
 
   batm.back.hide();
   try {
-    const data = await loadCatalog(new URL('./games.json', location.href));
-    renderCatalog(data);
+    const [data, hosts] = await Promise.all([
+      loadCatalog(new URL('./games.json', location.href)),
+      loadHosts(new URL('./hosts.json', location.href)),
+    ]);
+    // Тема: ?theme= → выбор игрока → тема домена → схема Telegram → тёмная.
+    const theme = initTheme({ hosts }) || 'dark';
+    renderCatalog(data, hosts);
     batm.init({
-      headerColor: '#05070c', backgroundColor: '#05070c',
+      headerColor: themeMeta(theme).header, backgroundColor: themeMeta(theme).header,
       lockSwipes: false, // the catalogue scrolls; swipe down minimises as usual
       slugs: data.games.map((g) => g.slug),
     }).then(renderProfile);
