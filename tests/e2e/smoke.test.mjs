@@ -420,6 +420,50 @@ describe('character', () => {
     assert.match(await page.textContent('#profile-stats'), /321/);
     await context.close();
   });
+
+  test('the matrix style reaches the catalogue avatar and survives a reload', async () => {
+    const { page, context, errors } = await openPage('character/');
+    await page.waitForSelector('#attr-down');
+    // Ноги, торс, руки, голова → стиль.
+    for (let i = 0; i < 4; i += 1) await page.click('#attr-down');
+    assert.match(await page.textContent('#attr-name'), /СТИЛЬ/);
+    await page.click('#val-next');
+    await page.waitForFunction(() => /Матрица/.test(document.querySelector('.val-label')?.textContent || ''));
+    await page.click('#save-btn');
+
+    // Классические цвета персонажа по умолчанию; в матрице их быть не должно.
+    const CLASSIC = [[45, 79, 214], [34, 197, 94], [255, 210, 62]];
+    const palette = async (selector) => page.evaluate(({ sel, classic }) => {
+      const canvas = document.querySelector(sel);
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let painted = 0;
+      let neon = 0;
+      let old = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (!data[i + 3]) continue;
+        painted += 1;
+        if (data[i + 1] > 200 && data[i] < 80) neon += 1;
+        if (classic.some(([r, g, b]) => data[i] === r && data[i + 1] === g && data[i + 2] === b)) old += 1;
+      }
+      return { neon, old, painted };
+    }, { sel: selector, classic: CLASSIC });
+
+    const editor = await palette('#char-canvas');
+    assert.ok(editor.neon / editor.painted > 0.08, 'редактор не перекрасил героя');
+    assert.equal(editor.old, 0, 'в матрице остались классические цвета');
+
+    await page.goto(`${origin}${BASE_PATH}`);
+    await page.waitForSelector('#avatar-canvas');
+    const catalogue = await palette('#avatar-canvas');
+    assert.ok(catalogue.neon / catalogue.painted > 0.08, 'каталог нарисовал героя в старой палитре');
+    assert.equal(catalogue.old, 0, 'каталог использовал классическую палитру');
+    await page.reload();
+    await page.waitForSelector('#avatar-canvas');
+    const reloaded = await palette('#avatar-canvas');
+    assert.ok(reloaded.neon / reloaded.painted > 0.08, 'после перезагрузки стиль потерялся');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
 });
 
 // ── Old links ───────────────────────────────────────────────────────────
@@ -518,4 +562,174 @@ describe('game logos', () => {
       await context.close();
     });
   }
+});
+
+// ── Themes ──────────────────────────────────────────────────────────────
+//
+// The interface has four themes; games draw their own canvas colours and are
+// out of scope. The matrix theme is the default on games.helloneo.uk, the
+// player's own choice wins over the domain default.
+
+describe('themes', () => {
+  const bg = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundImage);
+
+  test('browser: the catalogue starts dark', async () => {
+    const { page, context, errors } = await openPage('');
+    await page.waitForSelector('#grid-live .card');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('?theme=matrix paints the matrix palette and monospace type', async () => {
+    const { page, context, errors } = await openPage('?theme=matrix');
+    await page.waitForSelector('#grid-live .card');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'matrix');
+    assert.match(await bg(page), /2, 16, 8/);
+    assert.match(await page.evaluate(() => getComputedStyle(document.body).fontFamily), /monospace/i);
+    await shot(page, 'theme-matrix');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  for (const theme of ['light', 'newyear']) {
+    test(`?theme=${theme} applies its palette`, async () => {
+      const { page, context, errors } = await openPage(`?theme=${theme}`);
+      await page.waitForSelector('#grid-live .card');
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
+      const image = await bg(page);
+      if (theme === 'light') assert.match(image, /255, 255, 255/);
+      else assert.match(image, /12, 31, 21/);
+      await shot(page, `theme-${theme}`);
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+  }
+
+  test('the gear opens four themes and the choice survives a reload', async () => {
+    const { page, context, errors } = await openPage('');
+    await page.waitForSelector('#grid-live .card');
+    assert.ok(await page.isVisible('#settings-btn'), 'the gear is not visible');
+    await page.click('#settings-btn');
+    await page.waitForSelector('#settings-panel:not([hidden])');
+    assert.equal(await page.$$eval('.theme-option', (els) => els.length), 4);
+    assert.equal(await page.getAttribute('#settings-btn', 'aria-expanded'), 'true');
+
+    await page.click('.theme-option[data-theme="light"]');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+    assert.equal(await page.evaluate(() => localStorage.getItem('batm:theme')), 'light');
+    assert.equal(await page.getAttribute('.theme-option[data-theme="light"]', 'aria-pressed'), 'true');
+
+    await page.reload();
+    await page.waitForSelector('#grid-live .card');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+    await shot(page, 'theme-light-persisted');
+
+    // Escape closes the sheet.
+    await page.click('#settings-btn');
+    await page.waitForSelector('#settings-panel:not([hidden])');
+    await page.keyboard.press('Escape');
+    assert.ok(await page.evaluate(() => document.getElementById('settings-panel').hidden));
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('telegram: the gear works there too', async () => {
+    const { page, context, errors } = await openPage('', { telegram: true });
+    await page.waitForSelector('#grid-live .card');
+    await page.click('#settings-btn');
+    await page.click('.theme-option[data-theme="newyear"]');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'newyear');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('a saved theme carries from the catalogue into a game', async () => {
+    const context = await browser.newContext({ ...PHONE, locale: 'ru-RU' });
+    await context.route('https://telegram.org/**', (route) => route.fulfill({
+      status: 200, contentType: 'text/javascript', body: '/* stubbed in tests */',
+    }));
+    await context.addInitScript(() => localStorage.setItem('batm:theme', 'matrix'));
+    const page = await context.newPage();
+    await page.goto(`${origin}${BASE_PATH}play.html?game=snake`, { waitUntil: 'load' });
+    await page.waitForSelector('#start-screen:not(.hidden)');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'matrix');
+    await context.close();
+  });
+});
+
+// ── The catalogue layout: equal cards, columns by width, chips ──────────
+
+describe('catalogue layout', () => {
+  test('every card has the same size, whatever the game', async () => {
+    const { page, context, errors } = await openPage('');
+    await page.waitForSelector('#grid-live .card');
+    const sizes = await page.$$eval('#grid-live .card', (els) => els.map((e) => {
+      const r = e.getBoundingClientRect();
+      return `${Math.round(r.width)}x${Math.round(r.height)}`;
+    }));
+    assert.equal(new Set(sizes).size, 1, `different sizes: ${[...new Set(sizes)].join(', ')}`);
+    assert.ok(sizes.length >= 2, 'not enough cards to compare');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  for (const [width, columns] of [[390, 2], [700, 3], [1000, 4], [1300, 5]]) {
+    test(`${width}px wide: ${columns} columns`, async () => {
+      const { page, context } = await openPage('');
+      await page.waitForSelector('#grid-live .card');
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForTimeout(150);
+      const actual = await page.evaluate(() => getComputedStyle(document.getElementById('grid-live'))
+        .gridTemplateColumns.split(' ').length);
+      assert.equal(actual, columns);
+      await context.close();
+    });
+  }
+
+  test('chips filter by new and by category, and the count follows', async () => {
+    const { page, context, errors } = await openPage('');
+    await page.waitForSelector('#grid-live .card');
+    const all = await page.$$eval('#grid-live .card', (els) => els.map((e) => e.dataset.slug));
+
+    await page.click('.chip[data-filter="new"]');
+    const fresh = await page.$$eval('#grid-live .card', (els) => els.map((e) => ({
+      slug: e.dataset.slug, badge: e.querySelector('.badge')?.textContent ?? '',
+    })));
+    assert.ok(fresh.length > 0, 'no new games to filter');
+    for (const game of fresh) assert.equal(game.badge, 'NEW', `${game.slug} is not new`);
+    assert.equal(await page.evaluate(() => document.getElementById('grid-soon').hidden), true,
+      'the coming-soon section should hide under a filter');
+    assert.match(await page.textContent('#live-count'), new RegExp(`^${fresh.length}\b`));
+
+    await page.click('.chip[data-filter="puzzle"]');
+    const puzzles = await page.$$eval('#grid-live .card', (els) => els.map((e) => e.dataset.slug));
+    const expected = catalog.games
+      .filter((g) => g.status === 'live' && g.category === 'puzzle')
+      .map((g) => g.slug);
+    assert.deepEqual(new Set(puzzles), new Set(expected));
+
+    await page.click('.chip[data-filter="all"]');
+    assert.deepEqual(await page.$$eval('#grid-live .card', (els) => els.map((e) => e.dataset.slug)), all);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('live cards carry the word Play; coming-soon cards do not', async () => {
+    const { page, context } = await openPage('');
+    await page.waitForSelector('#grid-live .card');
+    const liveCtas = await page.$$eval('#grid-live .card .cta', (els) => els.map((e) => e.textContent.trim()));
+    const live = await page.$$eval('#grid-live .card', (els) => els.length);
+    assert.equal(liveCtas.length, live < 2 ? live : live);
+    for (const text of liveCtas) assert.match(text, /^(Играть|Play)$/);
+    assert.equal(await page.$$eval('#grid-soon .card .cta', (els) => els.length), 0);
+    await context.close();
+  });
+
+  test('the vnxMATH logo is still the game logo, not a drawn illustration', async () => {
+    const { page, context } = await openPage('');
+    await page.waitForSelector('[data-slug="vnxmath"] .emoji img');
+    assert.equal(await page.getAttribute('[data-slug="vnxmath"] .emoji img', 'src'), 'vnxmath/logo.png');
+    await context.close();
+  });
 });
