@@ -1,0 +1,218 @@
+import 'dart:async';
+import 'dart:math';
+
+/// Этап игры в комнате.
+enum RoomPhase { lobby, question, reveal, over }
+
+/// Игрок с телефона.
+class PartyPlayer {
+  PartyPlayer(this.id, this.name, this.token);
+
+  final int id;
+  final String name;
+
+  /// Секрет телефона: с ним игрок возвращается после обрыва связи.
+  final String token;
+  int score = 0;
+  bool connected = true;
+}
+
+/// Вопрос раунда, каким его видит комната: только варианты и верный ответ.
+/// Текст вопроса показывает телевизор, на телефоны он не уходит.
+class PartyQuestion {
+  const PartyQuestion({required this.options, required this.answer});
+
+  final List<String> options;
+  final int answer;
+}
+
+/// Ответ игрока: какой вариант и через сколько миллисекунд после показа.
+class PartyAnswer {
+  const PartyAnswer(this.option, this.ms);
+
+  final int option;
+  final int ms;
+}
+
+/// Итог раунда: верные ответы по скорости и начисленные очки.
+class RoundResult {
+  const RoundResult({
+    required this.number,
+    required this.right,
+    required this.correct,
+    required this.points,
+  });
+
+  final int number;
+  final int right;
+
+  /// Верно ответившие, от самого быстрого.
+  final List<(PartyPlayer, int)> correct;
+
+  /// Очки за раунд по id игрока (0 — неверно или без ответа).
+  final Map<int, int> points;
+
+  PartyPlayer? get first => correct.isEmpty ? null : correct.first.$1;
+}
+
+/// Очки за верный ответ по месту: первому 3, второму 2, остальным 1.
+int pointsForPlace(int place) => switch (place) {
+  0 => 3,
+  1 => 2,
+  _ => 1,
+};
+
+/// Комната vnxCONNECT без сети: игроки, раунды, ответы, очки. Время
+/// меряет сама комната (часы телевизора), поэтому быстрый телефон не
+/// может «соврать» о своём времени.
+class PartyRoom {
+  PartyRoom({this.maxPlayers = 8, Random? random, Stopwatch? clock})
+    : _random = random ?? Random.secure(),
+      _clock = clock ?? Stopwatch();
+
+  final int maxPlayers;
+  final Random _random;
+  final Stopwatch _clock;
+  final _changes = StreamController<void>.broadcast();
+
+  final List<PartyPlayer> players = [];
+  RoomPhase phase = RoomPhase.lobby;
+
+  /// Номер текущего раунда, с 1; 0 — игра не начата.
+  int round = 0;
+  PartyQuestion? question;
+  final Map<int, PartyAnswer> answers = {};
+  RoundResult? last;
+  int _nextId = 1;
+
+  /// Любое изменение: игрок пришёл или ушёл, ответ, раунд.
+  Stream<void> get changes => _changes.stream;
+
+  void _changed() {
+    if (!_changes.isClosed) _changes.add(null);
+  }
+
+  List<PartyPlayer> get standings =>
+      [...players]..sort((a, b) => b.score.compareTo(a.score));
+
+  bool get allAnswered =>
+      phase == RoomPhase.question &&
+      players.where((p) => p.connected).every((p) => answers.containsKey(p.id));
+
+  /// Новый игрок (только до начала игры) или возвращение по секрету.
+  /// `null` — комната полна или игра уже идёт.
+  PartyPlayer? join(String rawName, {String? token}) {
+    if (token != null) {
+      for (final p in players) {
+        if (p.token == token) {
+          p.connected = true;
+          _changed();
+          return p;
+        }
+      }
+    }
+    if (phase != RoomPhase.lobby || players.length >= maxPlayers) return null;
+    final p = PartyPlayer(_nextId++, _uniqueName(rawName), _newToken());
+    players.add(p);
+    _changed();
+    return p;
+  }
+
+  /// Телефон отключился. В лобби игрок уходит совсем, в игре — ждёт
+  /// возвращения со своими очками.
+  void leave(PartyPlayer p) {
+    if (phase == RoomPhase.lobby) {
+      players.remove(p);
+    } else {
+      p.connected = false;
+    }
+    _changed();
+  }
+
+  /// Показать вопрос: часы пошли.
+  void ask(PartyQuestion q) {
+    question = q;
+    round += 1;
+    answers.clear();
+    phase = RoomPhase.question;
+    _clock
+      ..reset()
+      ..start();
+    _changed();
+  }
+
+  /// Ответ с телефона. Засчитывается первый ответ на текущий вопрос.
+  bool answer(PartyPlayer p, {required int round, required int option}) {
+    final q = question;
+    if (phase != RoomPhase.question || q == null) return false;
+    if (round != this.round || answers.containsKey(p.id)) return false;
+    if (option < 0 || option >= q.options.length) return false;
+    answers[p.id] = PartyAnswer(option, _clock.elapsedMilliseconds);
+    _changed();
+    return true;
+  }
+
+  /// Открыть ответ: кто первым ответил верно, начислить очки.
+  RoundResult reveal() {
+    final q = question!;
+    final correct = [
+      for (final p in players)
+        if (answers[p.id]?.option == q.answer) (p, answers[p.id]!.ms),
+    ]..sort((a, b) => a.$2.compareTo(b.$2));
+    final points = {for (final p in players) p.id: 0};
+    for (final (place, (p, _)) in correct.indexed) {
+      final add = pointsForPlace(place);
+      p.score += add;
+      points[p.id] = add;
+    }
+    _clock.stop();
+    phase = RoomPhase.reveal;
+    last = RoundResult(
+      number: round,
+      right: q.answer,
+      correct: correct,
+      points: points,
+    );
+    _changed();
+    return last!;
+  }
+
+  void finish() {
+    phase = RoomPhase.over;
+    _changed();
+  }
+
+  /// Новая игра с теми же игроками: очки обнуляются.
+  void restart() {
+    for (final p in players) {
+      p.score = 0;
+    }
+    players.removeWhere((p) => !p.connected);
+    round = 0;
+    question = null;
+    last = null;
+    answers.clear();
+    phase = RoomPhase.lobby;
+    _changed();
+  }
+
+  /// Место игрока в таблице (с 1); при равных очках место общее.
+  int placeOf(PartyPlayer p) =>
+      1 + players.where((o) => o.score > p.score).length;
+
+  void dispose() => _changes.close();
+
+  String _uniqueName(String raw) {
+    var name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (name.isEmpty) name = 'Игрок';
+    if (name.length > 16) name = name.substring(0, 16).trimRight();
+    final taken = players.map((p) => p.name).toSet();
+    if (!taken.contains(name)) return name;
+    for (var i = 2; ; i++) {
+      if (!taken.contains('$name $i')) return '$name $i';
+    }
+  }
+
+  String _newToken() =>
+      List.generate(16, (_) => _random.nextInt(16).toRadixString(16)).join();
+}

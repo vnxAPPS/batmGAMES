@@ -11,6 +11,8 @@ on:
   push:
     paths:
       - mobile/vnxlogic/lib/**
+      - mobile/vnx_connect/lib/**
+      - mobile/vnx_connect/pubspec.*
       - mobile/vnxlogic/ios/**
       - mobile/vnxlogic/assets/**
       - mobile/vnxlogic/pubspec.*

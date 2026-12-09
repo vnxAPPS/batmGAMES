@@ -43,6 +43,12 @@
   рубрика «Вопросы автора»
   ждёт вопросов владельца. Android, Android TV, iOS и веб, CI
   `vnxlogic-android` / `-ios` / `-web`. Без сети, как vnxMATH.
+- В ветке `claude/vnx-connect` (поверх `claude/vnxlogic`): **vnxCONNECT**
+  (`mobile/vnx_connect`) — игра на экране, телефоны — пульты через домашний
+  Wi-Fi, без серверов; в vnxLOGIC — ⚙ «Настройки» → vnxCONNECT. CI
+  `vnx-connect`, проверка на эмуляторе ТВ в `vnxlogic-android`. Игре
+  нужно разрешение INTERNET (только приём телефонов; исходящих подключений
+  в коде нет — это проверяет CI).
 - Там же **`mobile/vnx_puzzles`**: ряды фигур, матрицы, «лишнее», порядок,
   шифры — для расширенной версии vnxMATH (подключать после 13.12), CI
   `vnx-puzzles`.

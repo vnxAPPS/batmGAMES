@@ -7,6 +7,7 @@ import '../logic/session.dart';
 import '../results_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'settings_screen.dart';
 import 'test_screen.dart';
 import 'textbook_screen.dart';
 import 'training_screen.dart';
@@ -19,14 +20,29 @@ class HomeScreen extends StatelessWidget {
     final l = L10n.of(context);
     final results = ResultsScope.of(context);
     final best = results.best;
-    final about = RoundIconButton(
-      key: const Key('about'),
-      icon: Icons.info_outline_rounded,
-      tooltip: l.about,
-      onPressed: () => showDialog<void>(
-        context: context,
-        builder: (_) => const _AboutDialog(),
-      ),
+    // Справа вверху: настройки (там vnxCONNECT) и «О приложении».
+    final about = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RoundIconButton(
+          key: const Key('settings'),
+          icon: Icons.settings_rounded,
+          tooltip: l.settings,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+          ),
+        ),
+        const SizedBox(width: 10),
+        RoundIconButton(
+          key: const Key('about'),
+          icon: Icons.info_outline_rounded,
+          tooltip: l.about,
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (_) => const _AboutDialog(),
+          ),
+        ),
+      ],
     );
     // На невысоком экране (телефон 16:9) — логотип меньше и без подзаголовка,
     // чтобы учебник, тест и тренировка помещались без прокрутки.

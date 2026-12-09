@@ -14,6 +14,7 @@ on:
   push:
     paths:
       - mobile/vnxlogic/**
+      - mobile/vnx_connect/**
       - .github/workflows/vnxlogic-android.yaml
   workflow_dispatch:
 
@@ -46,6 +47,17 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
+      # Обещание «приложение само в интернет не ходит»: в коде игры и
+      # vnxCONNECT нет исходящих подключений, только сервер для телефонов.
+      - name: Без исходящих подключений
+        run: |
+          hits=$(grep -rnE "HttpClient\(|Socket\.connect|WebSocket\.connect|RawSocket\.connect|http\.(get|post)\(|Uri\.https?\(" lib ../vnx_connect/lib || true)
+          if [ -n "$hits" ]; then
+            echo "::error::Исходящее подключение в коде приложения:"
+            echo "$hits"
+            exit 1
+          fi
+          echo "✓ исходящих подключений нет"
       # Тесты проверяют весь банк вопросов исполнением правил, проход теста
       # и раскладку каждого вопроса на трёх экранах и двух языках.
       - run: flutter test
@@ -144,14 +156,18 @@ jobs:
           [ "$pkg" = "$APP_ID" ] || { echo "::error::Имя пакета $pkg, ожидалось $APP_ID"; exit 1; }
           echo "✓ имя пакета $pkg"
 
-          # Игра обещает в анкете безопасности данных, что не ходит в сеть.
-          # Обещание держится, пока в APK нет разрешения INTERNET.
+          # Разрешения — только из списка. INTERNET нужен vnxCONNECT, чтобы
+          # экран игры принимал телефоны из домашней Wi-Fi-сети; сама игра
+          # никуда не подключается (это проверяет шаг «Без исходящих
+          # подключений» в тестах). Новое разрешение — повод обновить анкету
+          # безопасности данных и политику конфиденциальности.
           perms=$("$aapt2" dump permissions "$apk" | sed -nE "s/.*name='([^']+)'.*/\1/p" | sort)
-          if printf '%s\n' "$perms" | grep -q '^android.permission.INTERNET$'; then
-            echo "::error::В APK появилось разрешение INTERNET: анкета безопасности данных станет неверной."
+          extra=$(printf '%s\n' "$perms" | grep -vxE "android\.permission\.INTERNET|$APP_ID\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" || true)
+          if [ -n "$extra" ]; then
+            echo "::error::Новые разрешения в APK: $extra — обновить анкету безопасности данных."
             exit 1
           fi
-          echo "✓ разрешения INTERNET нет"
+          echo "✓ разрешения: $(printf '%s ' $perms)"
 
           cert=$(keytool -printcert -jarfile "$aab" 2>&1 || true)
           owner=$(printf '%s\n' "$cert" | grep -m1 -E '^(Owner|Владелец):' | sed 's/^\s*//')
@@ -257,6 +273,11 @@ jobs:
             | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+
+      # Node 22 со встроенным WebSocket: «телефоны» для проверки vnxCONNECT.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
       # Flutter собирает только 64-битный x86, а образ Android TV с x86_64
       # у Google есть только для API 36.

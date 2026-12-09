@@ -42,6 +42,29 @@ wait_for() {
   return 1
 }
 
+# Нажать касанием элемент, у которого text или content-desc подходит под
+# регулярное выражение (для мест, где путь пультом не проверяем).
+tap_ui() {
+  local xy
+  dump
+  xy=$(python3 - "$OUT/ui.xml" "$1" <<'PY'
+import re, sys
+xml = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+rx = re.compile(sys.argv[2])
+for node in re.findall(r"<node [^>]*>", xml):
+    a = dict(re.findall(r'([\w-]+)="([^"]*)"', node))
+    if any(rx.search(a.get(k, "")) for k in ("text", "content-desc")):
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", a["bounds"]))
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+PY
+)
+  [ -n "$xy" ] || return 1
+  # shellcheck disable=SC2086
+  adb shell input tap $xy
+  sleep 2
+}
+
 # Кнопка пульта: DPAD_UP 19, DOWN 20, LEFT 21, RIGHT 22, CENTER 23, BACK 4,
 # цифры KEYCODE_0..9 — это 7..16.
 key() {
@@ -167,6 +190,61 @@ if wait_for 'Пройти тест|Take the test'; then
   fi
 fi
 key 4
+sleep 2
+
+# vnxCONNECT: «Настройки» → vnxCONNECT. Два «телефона» подключаются к
+# серверу внутри приложения через проброс порта, «ОК» на пульте начинает
+# игру, телефоны отвечают, телевизор показывает итог раунда.
+if tap_ui 'Настройки|Settings' && wait_for 'vnxCONNECT'; then
+  tap_ui 'vnxCONNECT'
+  if wait_for 'Начать игру|Start the game'; then
+    summary "- vnxCONNECT: QR-код и адрес для телефонов на экране"
+    shot connect-lobby
+    adb forward tcp:8090 tcp:8090 > /dev/null
+    if curl -s --max-time 5 http://127.0.0.1:8090/ | grep -q 'vnx<b>CONNECT</b>'; then
+      summary "- телевизор отдаёт телефонам страницу-пульт"
+    else
+      echo "::error::Телевизор не отдаёт страницу-пульт на порту 8090."
+      fail=1
+    fi
+    node mobile/vnxlogic/tool/connect-phones.mjs 8090 > "$OUT/phones.log" 2>&1 &
+    phones=$!
+    if wait_for 'Боря' && wait_for 'Аня'; then
+      summary "- два телефона в лобби"
+      shot connect-players
+      key 23
+      if wait_for 'Вопрос 1 из|Question 1 of'; then
+        shot connect-question
+        if wait_for 'Первым верно|First correct|Никто не ответил|Nobody got'; then
+          summary "- «ОК» на пульте начал игру, ответы с телефонов приняты, итог раунда"
+          shot connect-result
+        else
+          echo "::error::Итог раунда vnxCONNECT не показан."
+          fail=1
+        fi
+      else
+        echo "::error::Игра vnxCONNECT не началась с пульта."
+        fail=1
+      fi
+    else
+      echo "::error::Телефоны не появились в лобби vnxCONNECT."
+      fail=1
+    fi
+    if wait $phones; then
+      summary "- телефоны получили итог раунда"
+    else
+      echo "::error::Телефоны vnxCONNECT: $(tail -3 "$OUT/phones.log" | tr '\n' ' ')"
+      fail=1
+    fi
+    key 4
+  else
+    echo "::error::Экран vnxCONNECT не открылся."
+    fail=1
+  fi
+else
+  echo "::error::Нет пункта vnxCONNECT в настройках."
+  fail=1
+fi
 
 adb shell ps -A -o PID,NAME > "$OUT/ps.txt" 2>&1
 adb logcat -d -v time > "$OUT/logcat.txt" 2>&1

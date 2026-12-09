@@ -95,6 +95,54 @@ class L10n {
     return text == null ? base : '$base: $text';
   }
 
+  String get settings => ru ? 'Настройки' : 'Settings';
+  String get connectHint => ru
+      ? 'Игра с друзьями: телефоны — пульты, вопрос на экране'
+      : 'Play with friends: phones are controllers, the question is on screen';
+  String get connectWebOnly => ru
+      ? 'vnxCONNECT работает в приложении на телевизоре, планшете или телефоне.'
+      : 'vnxCONNECT works in the app on a TV, tablet or phone.';
+  String get connectStarting => ru
+      ? 'Запускаем игру в домашней сети…'
+      : 'Starting the game on your home network…';
+  String get connectNoWifi => ru
+      ? 'Нет домашней сети. Подключите это устройство к Wi-Fi — к той же сети, что и телефоны.'
+      : 'No home network. Connect this device to Wi-Fi, the same network as the phones.';
+  String get retry => ru ? 'Повторить' : 'Retry';
+  String get connectStep1 => ru
+      ? '1. Телефоны — в том же Wi-Fi, что и этот экран'
+      : '1. Phones on the same Wi-Fi as this screen';
+  String get connectStep2 => ru
+      ? '2. Наведите камеру телефона на код или откройте адрес'
+      : '2. Point the phone camera at the code or open the address';
+  String get connectStep3 => ru
+      ? '3. Введите имя — и ждите вопроса на экране. Кто быстрее ответит верно?'
+      : '3. Enter a name and wait for the question. Who answers right first?';
+  String playersOf(int n, int max) =>
+      ru ? 'Игроки: $n из $max' : 'Players: $n of $max';
+  String get noPlayersYet => ru
+      ? 'Пока никого. Подключите телефоны.'
+      : 'Nobody yet. Connect the phones.';
+  String get startGame => ru ? 'Начать игру' : 'Start the game';
+  String get needPlayers => ru
+      ? 'Сначала подключите хотя бы один телефон'
+      : 'Connect at least one phone first';
+  String roundOf(int i, int n) => ru ? 'Вопрос $i из $n' : 'Question $i of $n';
+  String answeredOf(int a, int n) =>
+      ru ? 'Ответили: $a из $n' : 'Answered: $a of $n';
+  String firstCorrect(String name, int ms) {
+    final s = (ms / 1000).toStringAsFixed(1);
+    return ru ? 'Первым верно: $name · $s с' : 'First correct: $name · $s s';
+  }
+
+  String get nobodyCorrect =>
+      ru ? 'Никто не ответил верно' : 'Nobody got it right';
+  String get finalResults => ru ? 'Итоги' : 'Results';
+  String winner(String name) => ru ? 'Победитель: $name' : 'Winner: $name';
+  String get playAgain => ru ? 'Сыграть ещё' : 'Play again';
+  String get leaveGame => ru ? 'Выйти' : 'Leave';
+  String pointsShort(int n) => ru ? '+$n' : '+$n';
+
   String category(Category c) => switch (c) {
     Category.identity => ru ? 'Закон тождества' : 'Law of identity',
     Category.contradiction => ru ? 'Закон противоречия' : 'Non-contradiction',

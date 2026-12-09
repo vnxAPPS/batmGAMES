@@ -13,6 +13,7 @@ class PageFrame extends StatelessWidget {
     this.onBack,
     this.trailing,
     this.backIcon = Icons.arrow_back_ios_new_rounded,
+    this.maxWidth = 560,
   });
 
   final String title;
@@ -20,6 +21,9 @@ class PageFrame extends StatelessWidget {
   final VoidCallback? onBack;
   final Widget? trailing;
   final IconData backIcon;
+
+  /// Ширина содержимого: 560 для чтения, шире — для экрана ТВ.
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +59,7 @@ class PageFrame extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
+                      constraints: BoxConstraints(maxWidth: maxWidth),
                       child: child,
                     ),
                   ),

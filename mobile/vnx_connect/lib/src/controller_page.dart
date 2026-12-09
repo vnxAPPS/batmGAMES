@@ -1,0 +1,128 @@
+/// Страница-пульт, которую телевизор отдаёт телефонам. Без внешних файлов:
+/// в домашней сети может не быть интернета. Имена игроков выводятся только
+/// через textContent.
+const controllerPage = r'''<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#111A3D">
+<title>vnxCONNECT</title>
+<style>
+:root{--bg1:#111A3D;--bg2:#050A1C;--text:#EAF1FF;--dim:#8D9BC0;--glass:#ffffff14;--stroke:#ffffff26;--accent:#A98BFF;--mint:#3BE08C;--err:#FF6B81;--amber:#FFC857}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--text);font:600 17px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 16px 28px;min-height:100vh;display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:500;color:var(--dim);font-size:18px}.brand b{font-weight:800;color:var(--accent)}
+.me{color:var(--dim);font-size:15px;text-align:right}
+.card{background:var(--glass);border:1px solid var(--stroke);border-radius:22px;padding:16px 18px}
+h1{font-size:24px;margin:4px 0 6px}
+p{margin:6px 0;color:var(--dim)}
+input{width:100%;font:inherit;font-size:20px;padding:16px 18px;border-radius:18px;border:1px solid var(--stroke);background:#ffffff10;color:var(--text);outline:none}
+input:focus{border-color:var(--accent)}
+button{font:inherit;border:0;cursor:pointer}
+.go{width:100%;margin-top:12px;padding:18px;border-radius:30px;font-size:20px;font-weight:800;color:var(--bg2);background:linear-gradient(90deg,#C3A6FF,#7F9BFF)}
+.go:disabled{opacity:.5}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 16px;border-radius:20px;background:var(--glass);border:2px solid var(--stroke);color:var(--text);font-size:19px;text-align:left}
+.opt .l{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:var(--bg2)}
+.opt:nth-child(1) .l{background:#A98BFF}.opt:nth-child(2) .l{background:#6E8BFF}.opt:nth-child(3) .l{background:#FFC857}.opt:nth-child(4) .l{background:#FF7EB6}
+.opt.picked{border-color:var(--accent);background:#A98BFF33}
+.opt.right{border-color:var(--mint);background:#3BE08C2E}
+.opt.wrong{border-color:var(--err);background:#FF6B812A}
+.opt:disabled{cursor:default}
+.big{font-size:28px;font-weight:800;margin:2px 0}
+.ok{color:var(--mint)}.bad{color:var(--err)}.gold{color:var(--amber)}
+ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+li{background:#ffffff12;border:1px solid var(--stroke);border-radius:14px;padding:6px 12px;font-size:15px}
+.status{color:var(--dim);font-size:14px;text-align:center;margin-top:auto}
+[hidden]{display:none!important}
+</style></head>
+<body><main>
+<header><div class="brand">vnx<b>CONNECT</b></div><div class="me" id="me"></div></header>
+<section id="join" class="card" hidden>
+  <h1 id="joinTitle"></h1><p id="joinText"></p>
+  <input id="name" maxlength="16" autocomplete="nickname" enterkeyhint="go">
+  <button class="go" id="joinBtn"></button>
+</section>
+<section id="info" class="card" hidden><div class="big" id="infoTitle"></div><p id="infoText"></p><ul id="players"></ul></section>
+<section id="opts" class="opts" hidden></section>
+<div class="status" id="status"></div>
+</main>
+<script>
+(function(){
+var ru=(navigator.language||'').toLowerCase().indexOf('ru')===0;
+var T=ru?{
+ joinTitle:'Игра на телевизоре',joinText:'Введи имя — оно появится на экране.',name:'Твоё имя',play:'Играть',
+ wait:'Ты в игре!',waitText:'Ждём начала на телевизоре. Уже в игре:',
+ look:'Смотри на экран и жми ответ!',got:'Ответ принят',gotText:'Смотри на экран — кто окажется быстрее?',
+ late:'Время вышло',right:'Верно!',wrong:'Неверно',first:'Ты первый!',plus:function(n){return n===1?'очко':(n<5?'очка':'очков')},points:'Очки',place:'место',
+ noAnswer:'Без ответа',firstWas:'Первым верно ответил(а): ',over:'Игра окончена',winner:'Победитель: ',
+ full:'Комната полна',started:'Игра уже идёт',refusedText:'Подожди следующую игру на телевизоре.',
+ connecting:'Подключаемся к телевизору…',lost:'Связь с телевизором потеряна, переподключаемся…'
+}:{
+ joinTitle:'Game on the TV',joinText:'Enter your name — it will show on the screen.',name:'Your name',play:'Play',
+ wait:'You are in!',waitText:'Waiting for the TV to start. Players:',
+ look:'Look at the screen and tap the answer!',got:'Answer sent',gotText:'Watch the screen — who was faster?',
+ late:'Time is up',right:'Correct!',wrong:'Incorrect',first:'You were first!',plus:function(n){return n===1?'pt':'pts'},points:'Points',place:'place',
+ noAnswer:'No answer',firstWas:'First correct: ',over:'Game over',winner:'Winner: ',
+ full:'The room is full',started:'A game is already on',refusedText:'Wait for the next game on the TV.',
+ connecting:'Connecting to the TV…',lost:'Lost the TV, reconnecting…'
+};
+function $(id){return document.getElementById(id)}
+function txt(id,s){$(id).textContent=s}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+txt('joinTitle',T.joinTitle);txt('joinText',T.joinText);$('name').placeholder=T.name;txt('joinBtn',T.play);
+$('name').value=store('vnxc-name')||'';
+var ws=null,token=store('vnxc-token'),joined=false,state=null,lastPhase='';
+function show(id,on){$(id).hidden=!on}
+function send(m){if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))}
+function join(){var n=$('name').value.trim();if(!n){$('name').focus();return}store('vnxc-name',n);send({t:'join',name:n,token:token||undefined})}
+$('joinBtn').onclick=join;$('name').onkeydown=function(e){if(e.key==='Enter')join()};
+function connect(){
+ txt('status',joined?T.lost:T.connecting);
+ ws=new WebSocket('ws://'+location.host+'/ws');
+ ws.onopen=function(){txt('status','');if(token&&store('vnxc-name'))send({t:'join',name:store('vnxc-name'),token:token});else render()};
+ ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}
+  if(m.t==='welcome'){token=m.token;store('vnxc-token',token);joined=true}
+  else if(m.t==='refused'){token=null;joined=false;state={phase:'refused',why:m.why};render()}
+  else if(m.t==='state'){state=m;render()}};
+ ws.onclose=function(){ws=null;setTimeout(connect,1500);txt('status',T.lost)};
+}
+function info(title,text,cls){show('info',true);var t=$('infoTitle');t.textContent=title;t.className='big '+(cls||'');txt('infoText',text||'');$('players').innerHTML=''}
+function options(s,clickable){
+ var box=$('opts');box.innerHTML='';show('opts',true);
+ (s.options||[]).forEach(function(o,i){
+  var b=document.createElement('button');b.className='opt';b.disabled=!clickable;
+  var l=document.createElement('span');l.className='l';l.textContent='ABCD'.charAt(i)||String(i+1);
+  var v=document.createElement('span');v.textContent=o;b.appendChild(l);b.appendChild(v);
+  if(s.answered===i)b.classList.add('picked');
+  if(s.phase==='reveal'){if(i===s.right)b.classList.add('right');else if(s.answered===i)b.classList.add('wrong')}
+  b.onclick=function(){if(!clickable)return;send({t:'answer',round:s.round,option:i});if(navigator.vibrate)navigator.vibrate(25);b.classList.add('picked');info(T.got,T.gotText);
+   Array.prototype.forEach.call(box.children,function(c){c.disabled=true})};
+  box.appendChild(b)});
+}
+function render(){
+ show('join',false);show('info',false);show('opts',false);
+ var s=state;
+ if(!s||s.phase==='refused'&&!s.name){
+  if(s&&s.phase==='refused'){info(s.why==='full'?T.full:T.started,T.refusedText);return}
+  show('join',true);return}
+ txt('me',s.name+' · '+s.score);
+ if(s.phase==='lobby'){info(T.wait,T.waitText);var ul=$('players');
+  (s.players||[]).forEach(function(n){var li=document.createElement('li');li.textContent=n;ul.appendChild(li)})}
+ else if(s.phase==='question'){
+  if(s.answered==null){info(T.look,'')}else{info(T.got,T.gotText)}
+  options(s,s.answered==null)}
+ else if(s.phase==='reveal'){
+  var ok=s.answered===s.right,first=s.first===s.name&&ok;
+  var head=s.answered==null?T.noAnswer:(ok?T.right:T.wrong);
+  var line=(s.points>0?'+'+s.points+' '+T.plus(s.points)+(first?' · '+T.first:''):(s.first?T.firstWas+s.first:''));
+  info(head,line+' · '+T.points+': '+s.score+' · '+s.place+' '+T.place,ok?'ok':'bad');
+  options(s,false);
+  if(lastPhase!=='reveal'&&navigator.vibrate)navigator.vibrate(ok?[30,40,30]:120)}
+ else if(s.phase==='over'){info(T.over,T.points+': '+s.score+' · '+s.place+' '+T.place+(s.winner?' · '+T.winner+s.winner:''),s.place===1?'gold':'')}
+ lastPhase=s.phase;
+}
+render();connect();
+})();
+</script></body></html>''';

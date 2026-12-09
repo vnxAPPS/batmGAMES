@@ -1,0 +1,25 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:qr/qr.dart';
+import 'package:vnx_connect/vnx_connect.dart';
+
+void main() {
+  test('the address fits a small QR code that a camera reads from a TV', () {
+    final code = QrCode(
+      payload: QrPayload.fromString('http://192.168.100.200:8099/'),
+      errorCorrectLevel: QrErrorCorrectLevel.medium,
+    );
+    expect(code.typeNumber, lessThanOrEqualTo(3));
+  });
+
+  testWidgets('QrView paints', (tester) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(child: QrView(data: 'http://192.168.1.5:8090/')),
+      ),
+    );
+    expect(find.byType(QrView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

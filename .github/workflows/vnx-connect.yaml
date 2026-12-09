@@ -1,0 +1,37 @@
+# vnxCONNECT — игра на экране, телефоны — пульты через домашний Wi-Fi
+# (mobile/vnx_connect). Комната и очки, сервер с настоящими WebSocket-
+# телефонами на loopback, страница-пульт, QR-код.
+name: vnx-connect
+
+on:
+  push:
+    paths:
+      - mobile/vnx_connect/**
+      - .github/workflows/vnx-connect.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vnx-connect-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Анализ и тесты
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile/vnx_connect
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.6
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

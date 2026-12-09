@@ -1,0 +1,176 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vnx_connect/vnx_connect.dart';
+
+/// Телефон в тесте: WebSocket и последнее состояние от телевизора.
+class Phone {
+  Phone._(this.ws) {
+    ws.listen((data) {
+      final m = jsonDecode(data as String) as Map<String, dynamic>;
+      messages.add(m);
+      if (m['t'] == 'state') state = m;
+      if (m['t'] == 'welcome') token = m['token'] as String;
+      _updates.add(null);
+    });
+  }
+
+  static Future<Phone> connect(int port) async =>
+      Phone._(await WebSocket.connect('ws://127.0.0.1:$port/ws'));
+
+  final WebSocket ws;
+  final messages = <Map<String, dynamic>>[];
+  final _updates = StreamController<void>.broadcast();
+  Map<String, dynamic> state = {};
+  String? token;
+
+  void send(Map<String, Object?> m) => ws.add(jsonEncode(m));
+
+  /// Ждать, пока сообщение не станет таким, как нужно.
+  Future<void> until(bool Function() ok) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 5));
+    while (!ok()) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TimeoutException('phone state: $state');
+      }
+      await _updates.stream.first.timeout(
+        const Duration(seconds: 5),
+        onTimeout: () {},
+      );
+    }
+  }
+}
+
+void main() {
+  late ConnectHost host;
+  late int port;
+
+  setUp(() async {
+    host = ConnectHost();
+    port = await host.start(port: 0, loopbackOnly: true);
+  });
+
+  tearDown(() => host.stop());
+
+  test('the TV serves the controller page to phones', () async {
+    final client = HttpClient();
+    final req = await client.get('127.0.0.1', port, '/');
+    final res = await req.close();
+    final body = await res.transform(utf8.decoder).join();
+    expect(res.statusCode, 200);
+    expect(res.headers.contentType?.mimeType, 'text/html');
+    expect(body, contains('vnx<b>CONNECT</b>'));
+    expect(body, isNot(contains('http')), reason: 'no outside files');
+    final missing = await (await client.get('127.0.0.1', port, '/x')).close();
+    expect(missing.statusCode, 404);
+    client.close();
+  });
+
+  test(
+    'three phones join, answer, and the TV picks the fastest correct',
+    () async {
+      final phones = [for (var i = 0; i < 3; i++) await Phone.connect(port)];
+      final names = ['Аня', 'Боря', 'Вика'];
+      for (final (i, p) in phones.indexed) {
+        p.send({'t': 'join', 'name': names[i]});
+      }
+      await phones.last.until(
+        () => (phones.last.state['players'] as List?)?.length == 3,
+      );
+      expect(phones.last.state['phase'], 'lobby');
+      expect(host.room.players.map((p) => p.name), names);
+
+      host.room.ask(
+        const PartyQuestion(options: ['Да', 'Нет', 'Не знаю'], answer: 0),
+      );
+      for (final p in phones) {
+        await p.until(() => p.state['phase'] == 'question');
+        expect(p.state['options'], ['Да', 'Нет', 'Не знаю']);
+      }
+      phones[2].send({'t': 'answer', 'round': 1, 'option': 1});
+      await phones[2].until(() => phones[2].state['answered'] == 1);
+      phones[1].send({'t': 'answer', 'round': 1, 'option': 0});
+      await phones[1].until(() => phones[1].state['answered'] == 0);
+      phones[0].send({'t': 'answer', 'round': 1, 'option': 0});
+      await phones[0].until(() => phones[0].state['answered'] == 0);
+      expect(host.room.allAnswered, isTrue);
+
+      host.room.reveal();
+      for (final p in phones) {
+        await p.until(() => p.state['phase'] == 'reveal');
+        expect(p.state['right'], 0);
+        expect(p.state['first'], 'Боря');
+      }
+      expect(phones[1].state['points'], 3);
+      expect(phones[0].state['points'], 2);
+      expect(phones[2].state['points'], 0);
+      expect(phones[1].state['place'], 1);
+
+      host.room.finish();
+      await phones[0].until(() => phones[0].state['phase'] == 'over');
+      expect(phones[0].state['winner'], 'Боря');
+      for (final p in phones) {
+        await p.ws.close();
+      }
+    },
+  );
+
+  test(
+    'a phone that drops comes back with its token and keeps the score',
+    () async {
+      final a = await Phone.connect(port);
+      a.send({'t': 'join', 'name': 'Аня'});
+      await a.until(() => a.token != null && a.state['phase'] == 'lobby');
+      final b = await Phone.connect(port);
+      b.send({'t': 'join', 'name': 'Боря'});
+      await b.until(() => b.state['phase'] == 'lobby');
+      host.room.ask(const PartyQuestion(options: ['x', 'y'], answer: 1));
+      await a.until(() => a.state['phase'] == 'question');
+      a.send({'t': 'answer', 'round': 1, 'option': 1});
+      await a.until(() => a.state['answered'] == 1);
+      host.room.reveal();
+      await a.until(() => a.state['phase'] == 'reveal');
+      await a.ws.close();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(host.room.players.first.connected, isFalse);
+
+      final again = await Phone.connect(port);
+      again.send({'t': 'join', 'name': 'Аня', 'token': a.token});
+      await again.until(() => again.state['phase'] == 'reveal');
+      expect(again.state['score'], 3);
+      expect(host.room.players.first.connected, isTrue);
+
+      // Новый игрок посреди игры не входит.
+      final late = await Phone.connect(port);
+      late.send({'t': 'join', 'name': 'Вика'});
+      await late.until(() => late.messages.any((m) => m['t'] == 'refused'));
+      expect(late.messages.last, {'t': 'refused', 'why': 'started'});
+      for (final p in [b, again, late]) {
+        await p.ws.close();
+      }
+    },
+  );
+
+  test('junk from a phone is ignored', () async {
+    final p = await Phone.connect(port);
+    p.ws.add('not json');
+    p.ws.add(jsonEncode([1, 2, 3]));
+    p.ws.add('x' * 2000);
+    p.send({'t': 'answer', 'round': 1, 'option': 0}); // ещё не в игре
+    p.send({'t': 'join', 'name': 42});
+    await p.until(() => p.state['phase'] == 'lobby');
+    expect(host.room.players.single.name, 'Игрок');
+    await p.ws.close();
+  });
+
+  test('private addresses only go into the QR code', () {
+    expect(ConnectHost.isPrivate('192.168.1.5'), isTrue);
+    expect(ConnectHost.isPrivate('10.0.0.2'), isTrue);
+    expect(ConnectHost.isPrivate('172.20.1.1'), isTrue);
+    expect(ConnectHost.isPrivate('172.32.1.1'), isFalse);
+    expect(ConnectHost.isPrivate('8.8.8.8'), isFalse);
+    expect(ConnectHost.isPrivate('127.0.0.1'), isFalse);
+  });
+}
