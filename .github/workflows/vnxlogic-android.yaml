@@ -144,14 +144,22 @@ jobs:
 
       - name: Сборка
         run: |
-          # Портал плагинов Gradle иногда отвечает «не найдено» на артефакты
-          # Kotlin, нужные самому Flutter. Это сбой портала, не кода: второй
-          # заход обычно проходит. Настоящая ошибка сборки упадёт оба раза.
+          # Портал плагинов Gradle и Maven Central иногда отвечают «не
+          # найдено» или 429 «слишком много запросов» на артефакты Kotlin,
+          # нужные самому Flutter. Это сбой репозитория, не кода: повторяем с
+          # паузами 1 и 3 минуты. Настоящая ошибка сборки упадёт все три раза.
           build() {
             flutter build appbundle --release --build-number=${{ steps.version.outputs.code }} &&
             flutter build apk --release --build-number=${{ steps.version.outputs.code }}
           }
-          build || { echo "::warning::Сборка упала, повтор через 30 с."; sleep 30; build; }
+          for pause in 0 60 180; do
+            if [ "$pause" -gt 0 ]; then
+              echo "::warning::Сборка упала, повтор через $pause с."
+              sleep "$pause"
+            fi
+            build && exit 0
+          done
+          exit 1
 
       - name: Проверки собранного APK
         env:
