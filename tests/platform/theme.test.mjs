@@ -14,8 +14,8 @@ const hosts = JSON.parse(readFileSync(join(DOCS, 'hosts.json'), 'utf8'));
 const css = readFileSync(join(DOCS, '_platform', 'themes.css'), 'utf8');
 
 describe('themes: набор', () => {
-  test('ровно четыре темы с ожидаемыми id', () => {
-    assert.deepEqual(THEMES.map((t) => t.id), ['dark', 'light', 'newyear', 'matrix']);
+  test('шесть тем с ожидаемыми id', () => {
+    assert.deepEqual(THEMES.map((t) => t.id), ['dark', 'light', 'newyear', 'halloween', 'spring', 'matrix']);
   });
 
   test('у каждой темы есть названия на двух языках, цвет шапки и образец', () => {
@@ -46,6 +46,12 @@ describe('themes: набор', () => {
 describe('themes: какая тема активна', () => {
   test('параметр адреса важнее всего', () => {
     assert.equal(resolveTheme({ param: 'matrix', stored: 'light', hostTheme: 'newyear' }), 'matrix');
+  });
+
+  test('включённый праздник важнее выбора игрока и темы домена, но не адреса', () => {
+    assert.equal(resolveTheme({ holiday: 'newyear', stored: 'light', hostTheme: 'matrix' }), 'newyear');
+    assert.equal(resolveTheme({ param: 'dark', holiday: 'newyear', stored: 'light' }), 'dark');
+    assert.equal(resolveTheme({ holiday: 'nope', stored: 'light' }), 'light', 'неизвестный праздник игнорируется');
   });
 
   test('выбор игрока важнее темы домена', () => {

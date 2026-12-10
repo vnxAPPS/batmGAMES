@@ -125,8 +125,8 @@ function fakeEnv() {
   return { doc: { documentElement: root }, win, setTheme, root };
 }
 
-test('EFFECTS: матрица — дождь, новогодняя — снег', () => {
-  assert.deepEqual(Object.keys(EFFECTS).sort(), ['matrix', 'newyear']);
+test('EFFECTS: у каждой темы с эффектом есть запись', () => {
+  assert.deepEqual(Object.keys(EFFECTS).sort(), ['halloween', 'matrix', 'newyear', 'spring']);
 });
 
 test('bindThemeEffects: смена темы останавливает старый эффект и запускает новый', () => {

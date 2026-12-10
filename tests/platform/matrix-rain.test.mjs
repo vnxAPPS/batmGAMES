@@ -268,8 +268,11 @@ describe('matrix-rain: оформление темы', () => {
     );
     assert.equal(z('.matrix-rain'), 0);
     // Страница поднята над эффектом и для «Матрицы», и для новогоднего снега.
-    assert.equal(z('[data-theme="newyear"] .page'), 2);
-    assert.match(css, /\[data-theme="matrix"\] \.page,/);
+    const pageRule = /((?:\[data-theme="[a-z]+"\] \.page,?\s*)+)\{[^}]*z-index:\s*2/.exec(css);
+    assert.ok(pageRule, 'нет общего правила для .page');
+    for (const theme of ['matrix', 'newyear', 'halloween', 'spring']) {
+      assert.ok(pageRule[1].includes(`[data-theme="${theme}"] .page`), `${theme}: страница не поднята`);
+    }
     assert.match(css, /\[data-theme="matrix"\] body::before,\s*\[data-theme="matrix"\] body::after\s*\{[^}]*z-index:\s*1/);
   });
 
