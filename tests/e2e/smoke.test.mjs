@@ -813,3 +813,38 @@ describe('catalogue layout', () => {
     await context.close();
   });
 });
+
+describe('new year snow', () => {
+  test('the vendored engine is served and snow falls only on the newyear theme', async () => {
+    const { page, context, errors } = await openPage('?theme=newyear');
+    await page.waitForSelector('#batm-snow canvas', { timeout: 15000 });
+    const info = await page.evaluate(() => {
+      const c = document.querySelector('#batm-snow canvas');
+      const s = getComputedStyle(c);
+      const page = getComputedStyle(document.querySelector('.page'));
+      return { z: s.zIndex, pointer: s.pointerEvents, pageZ: page.zIndex, count: window.tsParticles.domItem(0).particles.count };
+    });
+    assert.equal(info.z, '0');
+    assert.equal(info.pointer, 'none');
+    assert.equal(info.pageZ, '2');
+    assert.ok(info.count >= 36, `only ${info.count} flakes`);
+
+    // Тема сменилась — снег уходит, и обратно.
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+    await page.waitForFunction(() => !document.querySelector('#batm-snow canvas'));
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'newyear'; });
+    await page.waitForSelector('#batm-snow canvas');
+    assert.equal(await page.locator('#batm-snow canvas').count(), 1);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('no snow on other themes', async () => {
+    for (const theme of ['dark', 'light', 'matrix']) {
+      const { page, context } = await openPage(`?theme=${theme}`);
+      await page.waitForSelector('#grid-live .card');
+      assert.equal(await page.locator('#batm-snow canvas').count(), 0, `${theme}: unexpected snow`);
+      await context.close();
+    }
+  });
+});

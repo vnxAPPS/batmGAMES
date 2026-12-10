@@ -528,7 +528,7 @@
     THEMES, initTheme, applyTheme, themeMeta, loadHosts, hostOrder, orderGames,
   } from './_platform/theme.js';
   import { drawCharacter } from './_platform/character.js';
-  import { bindRainToTheme } from './_platform/matrix-rain.js';
+  import { bindThemeEffects } from './_platform/theme-effects.js';
 
   const UI = {
     tagline:       { ru: 'Игровая платформа в Telegram', en: 'Games right in Telegram' },
@@ -793,7 +793,7 @@
     ]);
     // Тема: ?theme= → выбор игрока → тема домена → схема Telegram → тёмная.
     const theme = initTheme({ hosts }) || 'dark';
-    bindRainToTheme(); // дождь идёт, пока выбрана «Матрица», в том числе после смены шестерёнкой
+    bindThemeEffects(); // дождь на «Матрице», снег на «Новогодней»; следит за сменой темы
     renderCatalog(data, hosts);
     batm.init({
       headerColor: themeMeta(theme).header, backgroundColor: themeMeta(theme).header,

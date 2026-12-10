@@ -267,7 +267,9 @@ describe('matrix-rain: оформление темы', () => {
       new RegExp(`${selector.replace(/[.[\]"=\-:]/g, '\\$&')}\\s*\\{[^}]*z-index:\\s*(\\d+)`).exec(css)?.[1],
     );
     assert.equal(z('.matrix-rain'), 0);
-    assert.equal(z('[data-theme="matrix"] .page'), 2);
+    // Страница поднята над эффектом и для «Матрицы», и для новогоднего снега.
+    assert.equal(z('[data-theme="newyear"] .page'), 2);
+    assert.match(css, /\[data-theme="matrix"\] \.page,/);
     assert.match(css, /\[data-theme="matrix"\] body::before,\s*\[data-theme="matrix"\] body::after\s*\{[^}]*z-index:\s*1/);
   });
 
