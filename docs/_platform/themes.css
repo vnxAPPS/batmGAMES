@@ -107,7 +107,8 @@
     radial-gradient(45% 40% at 0% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%),
     radial-gradient(40% 35% at 100% 12%, color-mix(in srgb, #008f11 14%, transparent), transparent 70%);
 }
-[data-theme="matrix"] .page {
+[data-theme="matrix"] .page,
+[data-theme="newyear"] .page {
   position: relative;
   z-index: 2;
 }
