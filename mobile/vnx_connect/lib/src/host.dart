@@ -1,13 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'controller_page.dart';
+import 'lan_check.dart';
 import 'room.dart';
 
 /// Сервер vnxCONNECT на телевизоре. Отдаёт телефонам страницу-пульт и
 /// держит с ними WebSocket. Работает только пока открыт экран игры, слушает
-/// домашнюю сеть и никуда не подключается сам.
+/// домашнюю сеть и никуда не подключается сам — кроме самопроверки по
+/// собственному адресу ([lanCheck]).
 class ConnectHost {
   ConnectHost({PartyRoom? room}) : room = room ?? PartyRoom();
 
@@ -16,6 +19,23 @@ class ConnectHost {
   final Map<WebSocket, PartyPlayer?> _sockets = {};
   StreamSubscription<void>? _sub;
 
+  /// Метка этого запуска: по ней самопроверка узнаёт свой сервер, а не
+  /// другую программу приставки на том же порту.
+  final String _nonce = List.generate(
+    12,
+    (_) => Random.secure().nextInt(16).toRadixString(16),
+  ).join();
+
+  /// Обращения телефонов к экрану (страница и WebSocket). Если телефон
+  /// пишет «не удаётся открыть», а счётчик стоит, — запрос до экрана не
+  /// дошёл: VPN или прокси на телефоне, другая сеть, изоляция клиентов.
+  int requests = 0;
+  final _activity = StreamController<void>.broadcast();
+  Stream<void> get activity => _activity.stream;
+
+  /// Порты, которые пробуем по очереди; 0 — любой свободный.
+  static const ports = [8090, 8091, 8092, 8093, 8094, 8095, 0];
+
   /// Самое длинное сообщение с телефона, которое мы читаем.
   static const maxMessage = 512;
 
@@ -23,12 +43,18 @@ class ConnectHost {
   bool get running => _server != null;
 
   /// Запустить сервер. Порт 0 — любой свободный (для тестов); иначе
-  /// пробуем [port] и девять следующих.
-  Future<int> start({int port = 8090, bool loopbackOnly = false}) async {
+  /// пробуем [port] и девять следующих ([single] — только его).
+  Future<int> start({
+    int port = 8090,
+    bool loopbackOnly = false,
+    bool single = false,
+  }) async {
     final address = loopbackOnly
         ? InternetAddress.loopbackIPv4
         : InternetAddress.anyIPv4;
-    final tries = port == 0 ? [0] : [for (var p = port; p < port + 10; p++) p];
+    final tries = port == 0 || single
+        ? [port]
+        : [for (var p = port; p < port + 10; p++) p];
     SocketException? error;
     for (final p in tries) {
       try {
@@ -40,9 +66,43 @@ class ConnectHost {
     }
     final server = _server;
     if (server == null) throw error!;
-    _sub = room.changes.listen((_) => _broadcast());
+    _sub ??= room.changes.listen((_) => _broadcast());
     server.listen(_handle, onError: (_) {});
     return server.port;
+  }
+
+  /// Запустить так, чтобы телефоны точно попали в vnxCONNECT по [ip]: на
+  /// каждом порту сервер проверяет себя по этому адресу. Если порт уже
+  /// слушает другая программа приставки, берём следующий. `null` — по
+  /// этому адресу до себя не достучаться.
+  Future<int?> startOn(
+    String ip, {
+    List<int> ports = ports,
+    bool loopbackOnly = false,
+  }) async {
+    for (final p in ports) {
+      try {
+        await start(port: p, loopbackOnly: loopbackOnly, single: true);
+      } on SocketException {
+        continue;
+      }
+      final reply = await lanCheck(ip, port);
+      if (reply != null && reply.contains('vnxc-ok $_nonce')) return port;
+      await _closeServer();
+      // Совсем не достучались — дело не в порту, другие пробовать незачем.
+      if (reply == null) return null;
+    }
+    return null;
+  }
+
+  /// Самопроверка: подключиться к своему же адресу в домашней сети и
+  /// убедиться, что отвечает vnxCONNECT этого запуска.
+  Future<bool> reachable(String ip) async =>
+      (await lanCheck(ip, port))?.contains('vnxc-ok $_nonce') ?? false;
+
+  Future<void> _closeServer() async {
+    await _server?.close(force: true);
+    _server = null;
   }
 
   Future<void> stop() async {
@@ -79,17 +139,19 @@ class ConnectHost {
     ];
   }
 
-  static bool isPrivate(String ip) {
-    final p = ip.split('.').map(int.tryParse).toList();
-    if (p.length != 4 || p.contains(null)) return false;
-    final a = p[0]!, b = p[1]!;
-    return a == 10 ||
-        (a == 192 && b == 168) ||
-        (a == 172 && b >= 16 && b <= 31);
-  }
+  static bool isPrivate(String ip) => isPrivateIPv4(ip);
 
   Future<void> _handle(HttpRequest req) async {
     try {
+      if (req.uri.path == '/vnxc-check') {
+        req.response
+          ..headers.contentType = ContentType.text
+          ..write('vnxc-ok $_nonce');
+        await req.response.close();
+        return;
+      }
+      requests += 1;
+      if (!_activity.isClosed) _activity.add(null);
       if (req.uri.path == '/ws' && WebSocketTransformer.isUpgradeRequest(req)) {
         final ws = await WebSocketTransformer.upgrade(req);
         _sockets[ws] = null;

@@ -164,20 +164,101 @@ class L10n {
     'Ev ağı yok. Bu cihazı Wi-Fi’a bağla — telefonlarla aynı ağa.',
   );
   String get retry => _s('Повторить', 'Retry', 'Tekrar dene');
+  String get connectHowTo =>
+      _s('Как подключиться', 'How to join', 'Nasıl katılınır');
   String get connectStep1 => _s(
-    '1. Телефоны — в том же Wi-Fi, что и этот экран',
-    '1. Phones on the same Wi-Fi as this screen',
-    '1. Telefonlar bu ekranla aynı Wi-Fi’da olsun',
+    '1. Телефоны — в той же Wi-Fi-сети, что и этот экран. VPN на телефонах выключите.',
+    '1. Phones on the same Wi-Fi as this screen. Turn off VPN on the phones.',
+    '1. Telefonlar bu ekranla aynı Wi-Fi ağında olsun. Telefonlarda VPN’i kapat.',
   );
   String get connectStep2 => _s(
-    '2. Наведите камеру телефона на код или откройте адрес',
-    '2. Point the phone camera at the code or open the address',
-    '2. Telefon kamerasını koda tut ya da adresi aç',
+    '2. Наведите обычную камеру телефона на QR-код и нажмите на ссылку — или наберите адрес в браузере. Приложение на телефон ставить не нужно.',
+    '2. Point the regular phone camera at the QR code and tap the link, or type the address in a browser. No app needed on the phone.',
+    '2. Telefonun normal kamerasını QR koda tut ve bağlantıya dokun ya da adresi tarayıcıya yaz. Telefona uygulama kurmak gerekmez.',
   );
   String get connectStep3 => _s(
-    '3. Введите имя — и ждите вопроса на экране. Кто быстрее ответит верно?',
-    '3. Enter a name and wait for the question. Who answers right first?',
-    '3. Adını yaz ve ekrandaki soruyu bekle. Doğru cevabı ilk kim verecek?',
+    '3. На телефоне введите имя и нажмите «Играть» — игрок появится здесь.',
+    '3. On the phone, enter a name and tap “Play”: the player shows up here.',
+    '3. Telefonda adını yaz ve “Oyna”ya dokun: oyuncu burada görünür.',
+  );
+  String get connectStep4 => _s(
+    '4. Когда все на месте, нажмите «Начать игру».',
+    '4. When everyone is here, press “Start the game”.',
+    '4. Herkes gelince “Oyunu başlat”a bas.',
+  );
+  String get waitingPlayers =>
+      _s('Ждём игроков…', 'Waiting for players…', 'Oyuncular bekleniyor…');
+  String phoneRequests(int n) => _s(
+    'Обращений от телефонов: $n',
+    'Requests from phones: $n',
+    'Telefonlardan gelen istek: $n',
+  );
+  String get noRequestsHint => _s(
+    'Телефон пишет, что сайт недоступен, а это число не растёт? Значит, запрос до экрана не дошёл: выключите VPN на телефоне, проверьте, что телефон в этой же сети (не гостевой), попробуйте другой браузер.',
+    'The phone says the site can’t be reached and this number doesn’t grow? Then the request never got to this screen: turn off VPN on the phone, check that it is on this same network (not a guest one), try another browser.',
+    'Telefon siteye ulaşılamadığını söylüyor ve bu sayı artmıyor mu? O zaman istek bu ekrana ulaşmadı: telefonda VPN’i kapat, telefonun aynı ağda (misafir ağında değil) olduğunu kontrol et, başka bir tarayıcı dene.',
+  );
+  String get connectUnverified => _s(
+    'Экран не смог проверить свой адрес в сети — телефоны могут не подключиться.',
+    'This screen couldn’t check its own network address: phones may fail to connect.',
+    'Bu ekran ağdaki kendi adresini doğrulayamadı: telefonlar bağlanamayabilir.',
+  );
+
+  // vnxCONNECT на телефоне: присоединиться к игре на телевизоре.
+  String get joinTitle =>
+      _s('Играть с телефона', 'Play from your phone', 'Telefondan oyna');
+  String get joinIntro => _s(
+    'Вопросы показывает телевизор или планшет: откройте там vnxLOGIC → ⚙ Настройки → vnxCONNECT. На экране появится QR-код.',
+    'The questions are shown on a TV or tablet: open vnxLOGIC there → ⚙ Settings → vnxCONNECT. A QR code appears on the screen.',
+    'Sorular televizyonda ya da tablette görünür: orada vnxLOGIC → ⚙ Ayarlar → vnxCONNECT’i aç. Ekranda bir QR kod belirir.',
+  );
+  String get openCamera =>
+      _s('Открыть камеру', 'Open the camera', 'Kamerayı aç');
+  String get scanHint => _s(
+    'Отсканируйте QR-код с экрана и нажмите на появившуюся ссылку — пульт откроется в браузере.',
+    'Scan the QR code on the screen and tap the link that appears: the controller opens in the browser.',
+    'Ekrandaki QR kodu tara ve çıkan bağlantıya dokun: kumanda tarayıcıda açılır.',
+  );
+  String get noCamera => _s(
+    'Камера не открылась. Откройте её сами или введите адрес ниже.',
+    'The camera didn’t open. Open it yourself or type the address below.',
+    'Kamera açılmadı. Kendin aç ya da adresi aşağıya yaz.',
+  );
+  String get typeAddress => _s(
+    'Или введите адрес с экрана',
+    'Or type the address from the screen',
+    'Ya da ekrandaki adresi yaz',
+  );
+  String get joinConnect => _s('Подключиться', 'Connect', 'Bağlan');
+  String get joinChecking => _s(
+    'Проверяем связь с экраном…',
+    'Checking the connection to the screen…',
+    'Ekranla bağlantı kontrol ediliyor…',
+  );
+  String get joinBadAddress => _s(
+    'Адрес выглядит так: 192.168.31.213:8090 — как на экране.',
+    'The address looks like 192.168.31.213:8090, as on the screen.',
+    'Adres ekrandaki gibi görünür: 192.168.31.213:8090.',
+  );
+  String joinUnreachable(String address) => _s(
+    'Телефон не достучался до экрана $address. Чаще всего мешает VPN на телефоне — выключите его. Ещё проверьте: телефон в той же Wi-Fi-сети (не гостевой), на экране открыт vnxCONNECT, адрес совпадает.',
+    'The phone couldn’t reach the screen at $address. Most often a VPN on the phone is in the way: turn it off. Also check that the phone is on the same Wi-Fi (not a guest one), vnxCONNECT is open on the screen and the address matches.',
+    'Telefon $address adresindeki ekrana ulaşamadı. Çoğu zaman telefondaki VPN engel olur: kapat. Ayrıca telefonun aynı Wi-Fi ağında (misafir ağında değil) olduğunu, ekranda vnxCONNECT’in açık olduğunu ve adresin aynı olduğunu kontrol et.',
+  );
+  String get joinOpening => _s(
+    'Связь есть — открываем пульт в браузере.',
+    'Connected: opening the controller in the browser.',
+    'Bağlantı var: kumanda tarayıcıda açılıyor.',
+  );
+  String joinNoBrowser(String url) => _s(
+    'Браузер не открылся. Откройте его сами и наберите $url',
+    'The browser didn’t open. Open it yourself and type $url',
+    'Tarayıcı açılmadı. Kendin aç ve $url yaz',
+  );
+  String get hostHere => _s(
+    'Вопросы на этом экране: показать QR-код',
+    'Questions on this screen: show the QR code',
+    'Sorular bu ekranda: QR kodu göster',
   );
   String playersOf(int n, int max) =>
       _s('Игроки: $n из $max', 'Players: $n of $max', 'Oyuncular: $n / $max');
@@ -187,11 +268,6 @@ class L10n {
     'Henüz kimse yok. Telefonları bağla.',
   );
   String get startGame => _s('Начать игру', 'Start the game', 'Oyunu başlat');
-  String get needPlayers => _s(
-    'Сначала подключите хотя бы один телефон',
-    'Connect at least one phone first',
-    'Önce en az bir telefon bağla',
-  );
 
   /// Имя игрока, который не ввёл своё (vnxCONNECT).
   String playerN(int n) => _s('Игрок $n', 'Player $n', 'Oyuncu $n');

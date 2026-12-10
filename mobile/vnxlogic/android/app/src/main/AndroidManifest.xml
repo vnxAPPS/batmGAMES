@@ -5,7 +5,8 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <!-- vnxCONNECT: экран игры принимает телефоны из домашней Wi-Fi-сети.
          Без этого разрешения Android не даёт открыть сервер даже внутри
-         домашней сети. Само приложение никуда не подключается. -->
+         домашней сети. В интернет приложение не ходит: телефон лишь проверяет
+         экран игры по адресу в домашней сети. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="vnxLOGIC"

@@ -49,15 +49,23 @@ jobs:
       - run: flutter analyze
       # Обещание «приложение само в интернет не ходит»: в коде игры и
       # vnxCONNECT нет исходящих подключений, только сервер для телефонов.
+      # Единственное исключение — lanCheck (vnx_connect/lib/src/lan_check.dart):
+      # проверка экрана в домашней сети, которая пускает только на частные
+      # адреса и 127.0.0.1.
       - name: Без исходящих подключений
         run: |
-          hits=$(grep -rnE "HttpClient\(|Socket\.connect|WebSocket\.connect|RawSocket\.connect|http\.(get|post)\(|Uri\.https?\(" lib ../vnx_connect/lib || true)
+          check=../vnx_connect/lib/src/lan_check.dart
+          pattern="HttpClient\(|Socket\.connect|WebSocket\.connect|RawSocket\.connect|http\.(get|post)\(|Uri\.https?\("
+          hits=$(grep -rnE "$pattern" lib ../vnx_connect/lib | grep -v "^$check:" || true)
           if [ -n "$hits" ]; then
             echo "::error::Исходящее подключение в коде приложения:"
             echo "$hits"
             exit 1
           fi
-          echo "✓ исходящих подключений нет"
+          [ "$(grep -cE "$pattern" "$check")" = 1 ] || { echo "::error::В lan_check.dart должно быть ровно одно подключение"; exit 1; }
+          grep -q "if (!_allowed(ip)) return null;" "$check" || { echo "::error::lanCheck без проверки адреса"; exit 1; }
+          grep -q "ip == '127.0.0.1' || isPrivateIPv4(ip)" "$check" || { echo "::error::lanCheck пускает не только в домашнюю сеть"; exit 1; }
+          echo "✓ исходящих подключений нет, кроме проверки экрана в домашней сети"
       # Тесты проверяют весь банк вопросов исполнением правил, проход теста
       # и раскладку каждого вопроса на трёх экранах и двух языках.
       - run: flutter test
@@ -157,9 +165,9 @@ jobs:
           echo "✓ имя пакета $pkg"
 
           # Разрешения — только из списка. INTERNET нужен vnxCONNECT, чтобы
-          # экран игры принимал телефоны из домашней Wi-Fi-сети; сама игра
-          # никуда не подключается (это проверяет шаг «Без исходящих
-          # подключений» в тестах). Новое разрешение — повод обновить анкету
+          # экран игры принимал телефоны из домашней Wi-Fi-сети; в интернет
+          # игра не ходит (это проверяет шаг «Без исходящих подключений» в
+          # тестах). Новое разрешение — повод обновить анкету
           # безопасности данных и политику конфиденциальности.
           perms=$("$aapt2" dump permissions "$apk" | sed -nE "s/.*name='([^']+)'.*/\1/p" | sort)
           extra=$(printf '%s\n' "$perms" | grep -vxE "android\.permission\.INTERNET|$APP_ID\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" || true)

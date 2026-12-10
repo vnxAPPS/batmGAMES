@@ -6,5 +6,6 @@
 library;
 
 export 'src/host.dart';
+export 'src/lan_check.dart';
 export 'src/qr_view.dart';
 export 'src/room.dart';

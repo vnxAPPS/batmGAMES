@@ -22,4 +22,13 @@ void main() {
     expect(find.byType(QrView), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  test('the address goes uppercase for a smaller, bolder code', () {
+    const url = 'http://192.168.31.213:8090/';
+    expect(qrAddress(url), 'HTTP://192.168.31.213:8090/');
+    expect(QrView(data: qrAddress(url)).modules, 25);
+    expect(QrView(data: url).modules, 29, reason: 'lowercase needs byte mode');
+    // Что не помещается в режим «буквы-цифры», оставляем как есть.
+    expect(qrAddress('http://tv.local/?a=b'), 'http://tv.local/?a=b');
+  });
 }

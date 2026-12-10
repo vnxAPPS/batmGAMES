@@ -197,7 +197,8 @@ sleep 2
 # игру, телефоны отвечают, телевизор показывает итог раунда.
 if tap_ui 'Настройки|Settings' && wait_for 'vnxCONNECT'; then
   tap_ui 'vnxCONNECT'
-  if wait_for 'Начать игру|Start the game'; then
+  # Пока телефонов нет, кнопка пишет «Ждём игроков…».
+  if wait_for 'Ждём игроков|Waiting for players'; then
     summary "- vnxCONNECT: QR-код и адрес для телефонов на экране"
     shot connect-lobby
     adb forward tcp:8090 tcp:8090 > /dev/null

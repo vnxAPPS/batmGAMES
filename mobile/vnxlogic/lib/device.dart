@@ -10,12 +10,25 @@ class Device {
   static bool isTv = false;
 
   static Future<void> init() async {
+    isTv = await _call<bool>('isTv') ?? false;
+  }
+
+  /// Открыть системную камеру: она сама читает QR-код с экрана телевизора.
+  /// `false` — камеру открыть не удалось (или это не Android).
+  static Future<bool> openCamera() async =>
+      await _call<bool>('openCamera') ?? false;
+
+  /// Открыть адрес в браузере телефона.
+  static Future<bool> openUrl(String url) async =>
+      await _call<bool>('openUrl', {'url': url}) ?? false;
+
+  static Future<T?> _call<T>(String method, [Object? args]) async {
     try {
-      isTv = await _channel.invokeMethod<bool>('isTv') ?? false;
+      return await _channel.invokeMethod<T>(method, args);
     } on MissingPluginException {
-      isTv = false;
+      return null;
     } on PlatformException {
-      isTv = false;
+      return null;
     }
   }
 }

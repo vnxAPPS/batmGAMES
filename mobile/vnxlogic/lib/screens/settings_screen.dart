@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../connect/connect.dart';
+import '../device.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -32,8 +33,12 @@ class SettingsScreen extends StatelessWidget {
                 color: Palette.accentLight,
                 size: 30,
               ),
+              // На телевизоре — игра с QR-кодом, на телефоне — вход в неё.
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => buildPartyScreen()),
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      Device.isTv ? buildPartyScreen() : buildJoinScreen(),
+                ),
               ),
             )
           else

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:vnx_connect/vnx_connect.dart';
@@ -22,10 +23,28 @@ class PartyController {
   final ConnectHost host;
   PartyRoom get room => host.room;
 
+  /// Экран проверил себя по адресу из QR-кода: телефоны попадут именно
+  /// в эту игру.
+  bool verified = true;
+
+  /// Сколько раз телефоны обращались к экрану.
+  int get requests => host.requests;
+  Stream<void> get activity => host.activity;
+
   /// Адрес для телефонов или `null`, если устройство не в домашней сети.
   Future<String?> start() async {
     final ips = await ConnectHost.lanAddresses();
     if (ips.isEmpty) return null;
+    for (final ip in ips) {
+      final port = await host.startOn(ip);
+      if (port != null) {
+        verified = true;
+        return 'http://$ip:$port/';
+      }
+    }
+    // Самопроверка не прошла ни по одному адресу. Всё равно запускаем —
+    // и честно предупреждаем на экране.
+    verified = false;
     final port = await host.start();
     return 'http://${ips.first}:$port/';
   }
@@ -50,9 +69,10 @@ class PartyScreen extends StatefulWidget {
 class _PartyScreenState extends State<PartyScreen> {
   late final PartyController _c = widget.controller ?? PartyController();
   StreamSubscription<void>? _sub;
+  StreamSubscription<void>? _activity;
   String? _url;
   bool _starting = true;
-  bool _hint = false;
+  bool _hadPlayers = false;
   late List<Question> _questions = _pick();
   Timer? _timer;
   int _left = partySeconds;
@@ -74,6 +94,9 @@ class _PartyScreenState extends State<PartyScreen> {
   void initState() {
     super.initState();
     _sub = _room.changes.listen((_) => _onRoomChange());
+    _activity = _c.activity.listen((_) {
+      if (mounted) setState(() {});
+    });
     _start();
   }
 
@@ -104,6 +127,7 @@ class _PartyScreenState extends State<PartyScreen> {
   void dispose() {
     _timer?.cancel();
     _sub?.cancel();
+    _activity?.cancel();
     _actionFocus.dispose();
     _c.stop();
     super.dispose();
@@ -118,15 +142,15 @@ class _PartyScreenState extends State<PartyScreen> {
         _room.allAnswered) {
       _reveal();
     }
-    if (_hint && _room.players.isNotEmpty) setState(() => _hint = false);
+    // Первый игрок в лобби — кнопка «Начать игру» оживает, и пульт
+    // телевизора сразу на ней.
+    final has = _room.players.isNotEmpty;
+    if (has && !_hadPlayers && _room.phase == RoomPhase.lobby) _focusAction();
+    _hadPlayers = has;
   }
 
   void _begin() {
-    if (_room.players.isEmpty) {
-      setState(() => _hint = true);
-      return;
-    }
-    _ask();
+    if (_room.players.isNotEmpty) _ask();
   }
 
   void _ask() {
@@ -203,59 +227,96 @@ class _PartyScreenState extends State<PartyScreen> {
   }
 
   Widget _lobby(L10n l, String url) {
-    final qr = Glass(
-      key: const Key('qr'),
-      child: Column(
-        children: [
-          QrView(data: url, size: 200),
-          const SizedBox(height: 12),
-          Text(
-            url,
-            key: const Key('url'),
-            style: font(18, 800, color: Palette.accentLight),
+    final address = url.endsWith('/') ? url.substring(0, url.length - 1) : url;
+    final screen = MediaQuery.sizeOf(context);
+    final qr = LayoutBuilder(
+      builder: (context, c) {
+        // Код — сколько позволяет колонка и высота экрана: на тусклом
+        // проекторе камера читает крупные модули.
+        final side = math.max(
+          160.0,
+          math.min(c.maxWidth - 24, screen.height - 190),
+        );
+        return Glass(
+          key: const Key('qr'),
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            children: [
+              QrView(data: qrAddress(url), size: side),
+              const SizedBox(height: 10),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  address,
+                  key: const Key('url'),
+                  style: font(24, 800),
+                ),
+              ),
+              if (!_c.verified) ...[
+                const SizedBox(height: 6),
+                Text(
+                  l.connectUnverified,
+                  key: const Key('unverified'),
+                  textAlign: TextAlign.center,
+                  style: font(13, 600, color: Palette.amber),
+                ),
+              ],
+            ],
           ),
-          const SizedBox(height: 12),
-          for (final s in [l.connectStep1, l.connectStep2, l.connectStep3])
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(s, style: font(14, 500, color: Palette.textDim)),
-            ),
-        ],
-      ),
+        );
+      },
     );
-    final players = Column(
+    final ready = _room.players.isNotEmpty;
+    final right = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(l.connectHowTo, style: font(17, 800)),
+        const SizedBox(height: 6),
+        for (final step in [
+          l.connectStep1,
+          l.connectStep2,
+          l.connectStep3,
+          l.connectStep4,
+        ])
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(step, style: font(14, 500)),
+          ),
+        const SizedBox(height: 14),
         Text(
           l.playersOf(_room.players.length, _room.maxPlayers),
           style: font(18, 800),
         ),
-        const SizedBox(height: 10),
-        if (_room.players.isEmpty)
-          Text(l.noPlayersYet, style: font(15, 500, color: Palette.textDim))
+        const SizedBox(height: 8),
+        if (ready)
+          _Chips(names: [for (final p in _room.players) (p.name, false)])
         else
-          _Chips(names: [for (final p in _room.players) (p.name, false)]),
-        const SizedBox(height: 18),
+          Text(l.noPlayersYet, style: font(15, 500, color: Palette.textDim)),
+        const SizedBox(height: 14),
+        // Пока никого нет, кнопка не горит: сначала телефоны.
         PrimaryButton(
           key: const Key('start-party'),
-          label: l.startGame,
-          icon: Icons.play_arrow_rounded,
-          autofocus: true,
+          label: ready ? l.startGame : l.waitingPlayers,
+          icon: ready
+              ? Icons.play_arrow_rounded
+              : Icons.hourglass_empty_rounded,
+          autofocus: ready,
           focusNode: _actionFocus,
-          onPressed: _begin,
+          onPressed: ready ? _begin : null,
         ),
-        if (_hint) ...[
-          const SizedBox(height: 8),
-          Text(
-            l.needPlayers,
-            key: const Key('need-players'),
-            textAlign: TextAlign.center,
-            style: font(14, 600, color: Palette.amber),
-          ),
+        const SizedBox(height: 10),
+        Text(
+          l.phoneRequests(_c.requests),
+          key: const Key('requests'),
+          style: font(13, 600, color: Palette.textDim),
+        ),
+        if (!ready) ...[
+          const SizedBox(height: 4),
+          Text(l.noRequestsHint, style: font(12, 500, color: Palette.textDim)),
         ],
       ],
     );
-    return _TwoColumns(left: qr, right: players);
+    return _TwoColumns(left: qr, right: right);
   }
 
   Widget _header(L10n l, {Widget? trailing}) => Row(

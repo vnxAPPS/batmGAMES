@@ -1,8 +1,18 @@
 import 'package:flutter/widgets.dart';
 import 'package:qr/qr.dart';
 
-/// QR-код адреса игры: тёмные модули на белом с тихой зоной в 4 модуля,
-/// чтобы камера телефона уверенно читала его с экрана телевизора.
+/// Адрес для QR-кода: заглавными буквами. Тогда код получается в режиме
+/// «буквы-цифры» и меньше по сетке (25×25 вместо 29×29 для
+/// `http://192.168.31.213:8090/`), а значит, квадратики крупнее и камера
+/// читает его даже с тусклого проектора. Схема и IP-адрес от регистра не
+/// зависят, браузеры открывают такой адрес так же.
+String qrAddress(String url) {
+  final upper = url.toUpperCase();
+  return RegExp(r'^[0-9A-Z $%*+\-./:]*$').hasMatch(upper) ? upper : url;
+}
+
+/// QR-код адреса игры: чисто чёрные модули на чисто белом с тихой зоной в 4
+/// модуля — максимальный контраст для телевизора и проектора.
 class QrView extends StatelessWidget {
   QrView({super.key, required this.data, this.size = 220})
     : _image = QrImage(
@@ -11,6 +21,9 @@ class QrView extends StatelessWidget {
           errorCorrectLevel: QrErrorCorrectLevel.medium,
         ),
       );
+
+  /// Сколько модулей по стороне (без тихой зоны).
+  int get modules => _image.moduleCount;
 
   final String data;
   final double size;
@@ -37,23 +50,24 @@ class _QrPainter extends CustomPainter {
       RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(cell * 2)),
       Paint()..color = const Color(0xFFFFFFFF),
     );
-    final dark = Paint()..color = const Color(0xFF050A1C);
+    // Все тёмные модули одной фигурой и без сглаживания: чёткие края и
+    // никаких светлых щелей между соседними клетками.
+    final path = Path();
     for (var r = 0; r < image.moduleCount; r++) {
       for (var c = 0; c < image.moduleCount; c++) {
         if (image.isDark(r, c)) {
-          // Чуть шире клетки, чтобы между модулями не было щелей.
-          canvas.drawRect(
-            Rect.fromLTWH(
-              (c + 4) * cell,
-              (r + 4) * cell,
-              cell + 0.5,
-              cell + 0.5,
-            ),
-            dark,
+          path.addRect(
+            Rect.fromLTWH((c + 4) * cell, (r + 4) * cell, cell, cell),
           );
         }
       }
     }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFF000000)
+        ..isAntiAlias = false,
+    );
   }
 
   @override

@@ -173,4 +173,75 @@ void main() {
     expect(ConnectHost.isPrivate('8.8.8.8'), isFalse);
     expect(ConnectHost.isPrivate('127.0.0.1'), isFalse);
   });
+
+  test('the screen checks itself and counts requests from phones', () async {
+    expect(await host.reachable('127.0.0.1'), isTrue);
+    expect(await isScreen('127.0.0.1', port), isTrue);
+    expect(host.requests, 0, reason: 'self-checks are not phones');
+    final ticks = <void>[];
+    final sub = host.activity.listen(ticks.add);
+    final client = HttpClient();
+    await (await client.get('127.0.0.1', port, '/')).close();
+    await (await client.get('127.0.0.1', port, '/favicon.ico')).close();
+    client.close();
+    await Future<void>.delayed(Duration.zero);
+    expect(host.requests, 2);
+    expect(ticks.length, 2);
+    await sub.cancel();
+  });
+
+  test('startOn skips a busy port and verifies the one it keeps', () async {
+    final busy = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final other = ConnectHost();
+    final got = await other.startOn(
+      '127.0.0.1',
+      ports: [busy.port, 0],
+      loopbackOnly: true,
+    );
+    expect(got, isNotNull);
+    expect(got, isNot(busy.port));
+    expect(await other.reachable('127.0.0.1'), isTrue);
+    // Чужой экран отвечает, но не «этот запуск».
+    expect(await isScreen('127.0.0.1', port), isTrue);
+    await other.stop();
+    await busy.close();
+  });
+
+  test('startOn gives up when its own address does not answer', () async {
+    final other = ConnectHost();
+    final got = await other.startOn(
+      '192.168.255.254',
+      ports: [0],
+      loopbackOnly: true,
+    );
+    expect(got, isNull);
+    expect(other.running, isFalse);
+  });
+
+  test('the only outgoing check never leaves the home network', () async {
+    expect(await lanCheck('8.8.8.8', 53), isNull);
+    expect(await lanCheck('example.com', 80), isNull);
+    expect(await isScreen('1.1.1.1', 80), isFalse);
+  });
+
+  test('a typed screen address is read the way it shows on the TV', () {
+    expect(parseScreenAddress('192.168.31.213:8090'), (
+      ip: '192.168.31.213',
+      port: 8090,
+    ));
+    expect(parseScreenAddress(' http://192.168.31.213:8091/ '), (
+      ip: '192.168.31.213',
+      port: 8091,
+    ));
+    expect(parseScreenAddress('HTTP://10.0.0.7:8090/'), (
+      ip: '10.0.0.7',
+      port: 8090,
+    ));
+    expect(parseScreenAddress('192.168.1.5'), (ip: '192.168.1.5', port: 8090));
+    expect(parseScreenAddress('8.8.8.8:8090'), isNull);
+    expect(parseScreenAddress('192.168.1.300:8090'), isNull);
+    expect(parseScreenAddress('192.168.1.'), isNull);
+    expect(parseScreenAddress('tv.local:8090'), isNull);
+    expect(parseScreenAddress('192.168.1.5:99999'), isNull);
+  });
 }
