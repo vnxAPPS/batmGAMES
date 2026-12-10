@@ -1,0 +1,45 @@
+// Только для CI (кладётся в ~/.gradle/init.d). Maven Central отвечает 429
+// «слишком много запросов» на общие адреса GitHub, а у Google есть полное
+// зеркало Maven Central. Ставим его первым во все списки репозиториев:
+// плагинов, buildscript и зависимостей — в том числе во встроенной сборке
+// самого Flutter. Чего нет в зеркале (маркеры плагинов), Gradle берёт из
+// следующих репозиториев, как раньше.
+import org.gradle.api.initialization.resolve.RepositoriesMode
+
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def mirrorName = 'MavenCentralGoogleMirror'
+
+def putFirst = { RepositoryHandler repos ->
+    if (repos.findByName(mirrorName) != null) return
+    def mirror = repos.maven {
+        name = mirrorName
+        url = mirrorUrl
+    }
+    repos.remove(mirror)
+    repos.add(0, mirror)
+}
+
+beforeSettings { settings ->
+    putFirst(settings.pluginManagement.repositories)
+    putFirst(settings.dependencyResolutionManagement.repositories)
+}
+
+settingsEvaluated { settings ->
+    // Сборка не задала репозитории плагинов (как встроенная сборка
+    // Flutter): пустой список означал бы портал плагинов Gradle. Раз там
+    // теперь зеркало, портал возвращаем сами — после зеркала.
+    def plugins = settings.pluginManagement.repositories
+    if (plugins.size() == 1) plugins.gradlePluginPortal()
+    // Там же, где репозитории задаёт только settings, их нельзя добавлять
+    // в проекты — хватает settings.
+    def mode = settings.dependencyResolutionManagement.repositoriesMode.get()
+    settings.gradle.ext.vnxMirrorInProjects = mode == RepositoriesMode.PREFER_PROJECT
+}
+
+allprojects { project ->
+    putFirst(project.buildscript.repositories)
+    def ext = project.gradle.ext
+    if (!ext.has('vnxMirrorInProjects') || ext.vnxMirrorInProjects) {
+        putFirst(project.repositories)
+    }
+}

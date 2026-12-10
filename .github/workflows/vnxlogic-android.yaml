@@ -150,6 +150,12 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "versionName $name, versionCode $code"
 
+      # Зависимости Gradle — через зеркало Maven Central от Google: сам
+      # Maven Central отвечает GitHub 429 «слишком много запросов».
+      - name: Зеркало Maven Central для Gradle
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp tool/ci-maven-mirror.gradle ~/.gradle/init.d/
       - name: Сборка
         run: |
           # Портал плагинов Gradle и Maven Central иногда отвечают «не
