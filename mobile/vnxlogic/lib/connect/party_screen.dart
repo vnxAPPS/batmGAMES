@@ -337,32 +337,44 @@ class _PartyScreenState extends State<PartyScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _header(
-          l,
-          trailing: Container(
-            key: const Key('party-clock'),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: _left <= 5
-                  ? Palette.error.withValues(alpha: 0.18)
-                  : Palette.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: _left <= 5 ? Palette.error : Palette.stroke,
+        // Сколько ответили — рядом с часами: на телевизоре длинный вопрос
+        // не сталкивает эту строку за нижний край.
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l.roundOf(_room.round, _questions.length),
+                style: font(16, 800, color: Palette.textDim),
               ),
             ),
-            child: Text('$_left', style: font(18, 800)),
-          ),
+            Flexible(
+              child: Text(
+                l.answeredOf(answered, total),
+                key: const Key('answered'),
+                textAlign: TextAlign.right,
+                style: font(15, 700, color: Palette.textDim),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              key: const Key('party-clock'),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: _left <= 5
+                    ? Palette.error.withValues(alpha: 0.18)
+                    : Palette.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: _left <= 5 ? Palette.error : Palette.stroke,
+                ),
+              ),
+              child: Text('$_left', style: font(18, 800)),
+            ),
+          ],
         ),
         const SizedBox(height: 10),
         QuestionView(question: _q, onSelect: null, lettered: true),
         const SizedBox(height: 14),
-        Text(
-          l.answeredOf(answered, total),
-          key: const Key('answered'),
-          style: font(15, 700, color: Palette.textDim),
-        ),
-        const SizedBox(height: 8),
         _Chips(
           names: [
             for (final p in _room.players)
@@ -373,10 +385,13 @@ class _PartyScreenState extends State<PartyScreen> {
     );
   }
 
+  /// Итог раунда. На телевизоре — в две колонки: слева вопрос с верным
+  /// ответом, справа кто был первым, очки и разбор. Так итог всегда на
+  /// экране, каким бы длинным ни был вопрос.
   Widget _revealView(L10n l) {
     final r = _room.last!;
     final first = r.first;
-    return Column(
+    final question = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _header(l),
@@ -387,7 +402,11 @@ class _PartyScreenState extends State<PartyScreen> {
           reveal: true,
           lettered: true,
         ),
-        const SizedBox(height: 12),
+      ],
+    );
+    final result = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         Glass(
           key: const Key('round-result'),
           highlight: first != null,
@@ -421,6 +440,7 @@ class _PartyScreenState extends State<PartyScreen> {
         ),
       ],
     );
+    return _TwoColumns(left: question, right: result);
   }
 
   Widget _over(L10n l) {

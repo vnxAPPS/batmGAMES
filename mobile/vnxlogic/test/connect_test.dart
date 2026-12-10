@@ -167,6 +167,11 @@ void main() {
       await tester.pump();
       expect(room.phase, RoomPhase.reveal);
       expect(find.textContaining('First correct: Боря'), findsOneWidget);
+      if (size.width > 600) {
+        // На телевизоре итог раунда виден сразу, без прокрутки.
+        final top = tester.getTopLeft(find.byKey(const Key('round-result')));
+        expect(top.dy, lessThan(size.height / 2));
+      }
       expect(find.text(q1.explanation.en), findsOneWidget);
       expect(borya.score, 3);
       expect(tester.takeException(), isNull);
