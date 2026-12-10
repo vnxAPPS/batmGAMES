@@ -219,7 +219,7 @@ describe('catalogue', () => {
     const page = await context.newPage();
     await page.goto(`${origin}${BASE_PATH}`);
     await page.waitForSelector('#grid-live .card');
-    assert.equal(await page.textContent('#label-live'), '🕹 Play now');
+    assert.equal((await page.textContent('#label-live')).trim(), '🕹 Play now');
     const runner = catalog.games.find((g) => g.slug === 'snake');
     assert.equal(await page.textContent('[data-slug="snake"] h2'), runner.title.en);
     await context.close();
@@ -656,6 +656,86 @@ describe('themes', () => {
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'matrix');
     await context.close();
   });
+
+  test('matrix: digital rain falls behind the page, in JetBrains Mono, and stops on other themes', async () => {
+    const { page, context, errors } = await openPage('?theme=matrix');
+    await page.waitForSelector('canvas.matrix-rain');
+    await page.evaluate(() => document.fonts.ready);
+
+    const lit = () => page.evaluate(() => {
+      const c = document.querySelector('canvas.matrix-rain');
+      const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 40) n += 1;
+      return n;
+    });
+    // Дождь набирает силу за несколько кадров, а не рисуется целиком сразу.
+    await page.waitForFunction(() => {
+      const c = document.querySelector('canvas.matrix-rain');
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 40) return true;
+      return false;
+    }, null, { timeout: 5000 });
+    const first = await lit();
+    await page.waitForTimeout(500);
+    assert.notEqual(await lit(), first, 'the rain froze');
+
+    // Холст под страницей и не перехватывает касания.
+    const layers = await page.evaluate(() => ({
+      rain: getComputedStyle(document.querySelector('canvas.matrix-rain')).zIndex,
+      page: getComputedStyle(document.querySelector('.page')).zIndex,
+      pointer: getComputedStyle(document.querySelector('canvas.matrix-rain')).pointerEvents,
+      hidden: document.querySelector('canvas.matrix-rain').getAttribute('aria-hidden'),
+      logoFont: getComputedStyle(document.querySelector('.logo')).fontFamily,
+      monoLoaded: document.fonts.check("700 16px 'JetBrains Mono'"),
+      cursor: getComputedStyle(document.querySelector('.logo .cursor')).display,
+    }));
+    assert.equal(layers.rain, '0');
+    assert.equal(layers.page, '2');
+    assert.equal(layers.pointer, 'none');
+    assert.equal(layers.hidden, 'true');
+    assert.match(layers.logoFont, /JetBrains Mono/);
+    assert.equal(layers.monoLoaded, true);
+    assert.equal(layers.cursor, 'inline');
+
+    // Карточка остаётся нажимаемой поверх дождя.
+    const target = await page.evaluate(() => {
+      const r = document.querySelector('#grid-live .card').getBoundingClientRect();
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return top?.closest('.card') !== null;
+    });
+    assert.equal(target, true, 'the rain covers the cards');
+
+    // Шестерёнка меняет тему — дождь уходит и возвращается.
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+    await page.waitForFunction(() => !document.querySelector('canvas.matrix-rain'));
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.logo .cursor')).display), 'none');
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'matrix'; });
+    await page.waitForSelector('canvas.matrix-rain');
+    assert.equal(await page.locator('canvas.matrix-rain').count(), 1);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('no rain on the other themes, and none with reduced motion', async () => {
+    for (const theme of ['dark', 'light', 'newyear']) {
+      const { page, context } = await openPage(`?theme=${theme}`);
+      await page.waitForSelector('#grid-live .card');
+      assert.equal(await page.locator('canvas.matrix-rain').count(), 0, `${theme}: unexpected rain`);
+      await context.close();
+    }
+
+    const context = await browser.newContext({ ...PHONE, locale: 'ru-RU', reducedMotion: 'reduce' });
+    await context.route('https://telegram.org/**', (route) => route.fulfill({
+      status: 200, contentType: 'text/javascript', body: '/* stubbed in tests */',
+    }));
+    const page = await context.newPage();
+    await page.goto(`${origin}${BASE_PATH}?theme=matrix`, { waitUntil: 'load' });
+    await page.waitForSelector('#grid-live .card');
+    assert.equal(await page.locator('canvas.matrix-rain').count(), 0, 'rain with reduced motion');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'matrix');
+    await context.close();
+  });
 });
 
 // ── The catalogue layout: equal cards, columns by width, chips ──────────
@@ -700,7 +780,7 @@ describe('catalogue layout', () => {
     for (const game of fresh) assert.equal(game.badge, 'NEW', `${game.slug} is not new`);
     assert.equal(await page.evaluate(() => document.getElementById('grid-soon').hidden), true,
       'the coming-soon section should hide under a filter');
-    assert.match(await page.textContent('#live-count'), new RegExp(`^${fresh.length}\b`));
+    assert.match(await page.textContent('#live-count'), new RegExp(`^${fresh.length}\\b`));
 
     await page.click('.chip[data-filter="puzzle"]');
     const puzzles = await page.$$eval('#grid-live .card', (els) => els.map((e) => e.dataset.slug));

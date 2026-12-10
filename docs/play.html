@@ -124,7 +124,7 @@
     import { initTheme, loadHosts } from './_platform/theme.js';
 
     // Тема: ?theme= → выбор игрока → тема домена → схема Telegram → тёмная.
-    const hosts = await loadHosts(new URL('../hosts.json', import.meta.url));
+    const hosts = await loadHosts(new URL('./hosts.json', location.href));
     initTheme({ hosts });
 
     // play.html?game=runner — the slug is checked against games.json.
