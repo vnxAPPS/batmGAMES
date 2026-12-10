@@ -144,24 +144,34 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Align(alignment: Alignment.centerRight, child: about),
                       Expanded(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Center(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: SizedBox(width: 420, child: title),
+                        // В широком окне (Telegram Desktop, монитор) пара
+                        // «название + кнопки» остаётся по центру, а не
+                        // разъезжается к краям.
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 960),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Center(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: SizedBox(width: 420, child: title),
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(width: 32),
+                                SizedBox(
+                                  width: math.min(420, c.maxWidth * 0.42),
+                                  child: Center(
+                                    child: SingleChildScrollView(
+                                      child: actions,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 32),
-                            SizedBox(
-                              width: math.min(420, c.maxWidth * 0.42),
-                              child: Center(
-                                child: SingleChildScrollView(child: actions),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ],

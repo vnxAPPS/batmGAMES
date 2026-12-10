@@ -459,4 +459,25 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'в широком окне кнопки стоят рядом с названием, а не у края',
+    (tester) async {
+      _still(tester);
+      // Окно Telegram Desktop: 1900 × 1000 логических пикселей.
+      tester.view.physicalSize = const Size(1900, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final results = await _results();
+      await tester.pumpWidget(VnxLogicApp(results: results));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      // Пара «название + кнопки» — колонка в 960 px по центру окна:
+      // правый край кнопок не дальше 1900 / 2 + 480.
+      final test = tester.getRect(find.byKey(const Key('take-test')));
+      expect(test.right, lessThanOrEqualTo(1431));
+      expect(test.left, greaterThan(900));
+    },
+  );
 }

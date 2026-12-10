@@ -258,25 +258,32 @@ class _PuzzleScreenState extends State<PuzzleScreen>
                         // Горизонтальный экран (телевизор, планшет):
                         // задача слева, клавиатура справа.
                         if (c.maxWidth > c.maxHeight * 1.2) {
-                          return Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  children: [
-                                    header,
-                                    const SizedBox(height: 14),
-                                    card,
-                                    hint,
-                                    message,
-                                  ],
-                                ),
+                          // Ограничение по ширине — чтобы в широком окне
+                          // задача и клавиатура не разъезжались к краям.
+                          return Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 960),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      children: [
+                                        header,
+                                        const SizedBox(height: 14),
+                                        card,
+                                        hint,
+                                        message,
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 24),
+                                  SizedBox(
+                                    width: math.min(400, c.maxWidth * 0.38),
+                                    child: Center(child: keypad),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 24),
-                              SizedBox(
-                                width: math.min(400, c.maxWidth * 0.38),
-                                child: Center(child: keypad),
-                              ),
-                            ],
+                            ),
                           );
                         }
                         return Column(
