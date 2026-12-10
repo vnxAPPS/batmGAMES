@@ -848,3 +848,121 @@ describe('new year snow', () => {
     }
   });
 });
+
+describe('holiday themes', () => {
+  const visible = (page) => page.evaluate(() => !document.getElementById('holiday-banner').hidden);
+  const theme = (page) => page.evaluate(() => document.documentElement.dataset.theme);
+  const reopen = async (page, path) => {
+    await page.goto(`${origin}${BASE_PATH}${path}`, { waitUntil: 'load' });
+    await page.waitForSelector('#grid-live .card');
+  };
+
+  test('a week before New Year the banner offers it; Yes turns on theme, snow and garland', async () => {
+    const { page, context, errors } = await openPage('?today=2026-12-15');
+    await page.waitForSelector('#grid-live .card');
+    assert.equal(await visible(page), true);
+    assert.match(await page.textContent('#holiday-ask'), /новогоднюю атмосферу/);
+    assert.equal((await page.textContent('#holiday-yes')).trim(), 'Да');
+    assert.equal((await page.textContent('#holiday-no')).trim(), 'Нет, спасибо');
+    assert.notEqual(await theme(page), 'newyear');
+
+    await page.click('#holiday-yes');
+    assert.equal(await theme(page), 'newyear');
+    assert.equal(await visible(page), false);
+    await page.waitForSelector('#batm-snow canvas', { timeout: 15000 });
+    await page.waitForSelector('#batm-garland canvas', { timeout: 15000 });
+    // Выбор игрока не затёрт: праздник включён отдельно.
+    assert.equal(await page.evaluate(() => localStorage.getItem('batm:theme')), null);
+
+    // Следующее открытие во время праздника: тема на месте, плашки нет.
+    await reopen(page, '?today=2026-12-22');
+    assert.equal(await theme(page), 'newyear');
+    assert.equal(await visible(page), false);
+
+    // Праздник закончился — тема вернулась.
+    await reopen(page, '?today=2027-01-11');
+    assert.notEqual(await theme(page), 'newyear');
+    assert.equal(await page.locator('#batm-snow canvas').count(), 0);
+    assert.equal(await page.locator('#batm-garland').count(), 0);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('No, thanks hides the banner and keeps the theme; it stays hidden this year', async () => {
+    const { page, context } = await openPage('?today=2026-10-20');
+    await page.waitForSelector('#grid-live .card');
+    assert.equal(await visible(page), true);
+    assert.match(await page.textContent('#holiday-ask'), /Хэллоуина/);
+    const before = await theme(page);
+    await page.click('#holiday-no');
+    assert.equal(await visible(page), false);
+    assert.equal(await theme(page), before);
+    await reopen(page, '?today=2026-10-28');
+    assert.equal(await visible(page), false);
+    assert.equal(await theme(page), before);
+    // В следующем году предложение вернётся.
+    await reopen(page, '?today=2027-10-20');
+    assert.equal(await visible(page), true);
+    await context.close();
+  });
+
+  test('no banner outside the week before a holiday', async () => {
+    for (const day of ['2026-06-15', '2026-12-12', '2027-01-11']) {
+      const { page, context } = await openPage(`?today=${day}`);
+      await page.waitForSelector('#grid-live .card');
+      assert.equal(await visible(page), false, day);
+      await context.close();
+    }
+  });
+
+  test('a manual theme in the gear beats an accepted holiday', async () => {
+    const { page, context } = await openPage('?today=2026-12-22');
+    await page.waitForSelector('#grid-live .card');
+    await page.click('#holiday-yes');
+    assert.equal(await theme(page), 'newyear');
+    await page.click('#settings-btn');
+    await page.click('.theme-option[data-theme="dark"]');
+    assert.equal(await theme(page), 'dark');
+    await reopen(page, '?today=2026-12-22');
+    assert.equal(await theme(page), 'dark');
+    assert.equal(await visible(page), false, 'отказ запомнен, плашка не возвращается');
+    await context.close();
+  });
+
+  test('all themes can be picked by hand in the gear, holiday ones included', async () => {
+    const { page, context } = await openPage('?today=2026-06-15');
+    await page.waitForSelector('#grid-live .card');
+    await page.click('#settings-btn');
+    const ids = await page.$$eval('.theme-option', (els) => els.map((e) => e.dataset.theme));
+    assert.deepEqual(ids, ['dark', 'light', 'newyear', 'halloween', 'spring', 'matrix']);
+    await context.close();
+  });
+
+  test('Halloween has bats and the spring theme has petals, each only on its own theme', async () => {
+    for (const [name, id] of [['halloween', '#batm-halloween'], ['spring', '#batm-spring']]) {
+      const { page, context, errors } = await openPage(`?theme=${name}`);
+      await page.waitForSelector(`${id} canvas`, { timeout: 15000 });
+      const info = await page.evaluate((sel) => {
+        const c = document.querySelector(`${sel} canvas`);
+        return { z: getComputedStyle(c).zIndex, pe: getComputedStyle(c).pointerEvents };
+      }, id);
+      assert.deepEqual(info, { z: '0', pe: 'none' });
+      for (const other of ['#batm-snow', '#batm-halloween', '#batm-spring'].filter((o) => o !== id)) {
+        assert.equal(await page.locator(`${other} canvas`).count(), 0, `${name}: лишний ${other}`);
+      }
+      assert.equal(await page.locator('#batm-garland').count(), 0);
+      assert.deepEqual(errors, []);
+      await context.close();
+    }
+  });
+
+  test('holidays.json is served and valid', async () => {
+    const { page, context } = await openPage('');
+    const response = await page.request.get(`${origin}${BASE_PATH}holidays.json`);
+    assert.equal(response.status(), 200);
+    const data = await response.json();
+    assert.equal(data.version, 1);
+    assert.deepEqual(data.holidays.map((h) => h.id), ['newyear', 'halloween', 'womens-day']);
+    await context.close();
+  });
+});

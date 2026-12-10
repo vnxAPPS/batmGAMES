@@ -10,10 +10,11 @@
  *     поэтому холст может лежать под страницей и не перехватывать касания.
  *
  * Библиотека грузится только когда нужна тема, и только из нашего же
- * каталога — без сторонних CDN, чтобы работало и в Telegram.
+ * каталога — без сторонних CDN, чтобы работало и в Telegram (см. particles.js).
  */
 
-export const ENGINE_URL = new URL('./vendor/tsparticles.bundle.min.js', import.meta.url).href;
+import { startParticles } from './particles.js';
+
 export const SNOW_ID = 'batm-snow';
 
 /** Три вида кристаллов: лучи, лучи с веточками, лучи с кольцом в центре. */
@@ -100,65 +101,13 @@ export function snowOptions({ width = 1280, height = 720 } = {}) {
   };
 }
 
-let loading = null;
-
-/** Подключает движок один раз и отдаёт глобальный tsParticles. */
-export function loadEngine({ doc = globalThis.document, win = globalThis.window } = {}) {
-  if (loading) return loading;
-  loading = new Promise((resolve, reject) => {
-    const script = doc.createElement('script');
-    script.src = ENGINE_URL;
-    script.async = true;
-    script.onload = async () => {
-      try {
-        if (!win.tsParticles || typeof win.loadFull !== 'function') throw new Error('snow: engine missing');
-        // Бандл отдаёт движок и загрузчик плагинов отдельно: без loadFull у частиц нет ни цвета, ни формы.
-        await win.loadFull(win.tsParticles);
-        resolve(win.tsParticles);
-      } catch (error) {
-        loading = null;
-        reject(error);
-      }
-    };
-    script.onerror = () => { loading = null; reject(new Error('snow: engine failed to load')); };
-    doc.head.append(script);
-  });
-  return loading;
-}
-
-function reducedMotion(win) {
-  return Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-}
-
 /**
- * Запускает снег. Возвращает { stop }; stop работает и пока движок ещё грузится.
+ * Запускает снег. Возвращает { stop, started }; stop работает и пока движок ещё грузится.
  * При prefers-reduced-motion ничего не запускается.
  */
-export function startSnow({ doc = globalThis.document, win = globalThis.window, engine = loadEngine } = {}) {
-  if (!doc || !win || reducedMotion(win)) return { stop() {}, started: Promise.resolve(false) };
-
-  let cancelled = false;
-  let container = null;
-
-  const started = engine({ doc, win })
-    .then((ts) => ts.load({
-      id: SNOW_ID,
-      options: snowOptions({ width: win.innerWidth, height: win.innerHeight }),
-    }))
-    .then((loaded) => {
-      container = loaded;
-      // stop() мог прийти, пока движок грузился.
-      if (cancelled) { loaded?.destroy?.(); return false; }
-      return true;
-    })
-    .catch((error) => { console.info('snow:', error?.message); return false; });
-
-  return {
-    started,
-    stop() {
-      cancelled = true;
-      container?.destroy?.();
-      container = null;
-    },
-  };
+export function startSnow({ doc = globalThis.document, win = globalThis.window, engine } = {}) {
+  return startParticles({
+    doc, win, engine, id: SNOW_ID,
+    options: snowOptions({ width: win?.innerWidth, height: win?.innerHeight }),
+  });
 }
