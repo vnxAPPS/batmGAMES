@@ -84,6 +84,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          # Зависимости Gradle (Kotlin и плагины Flutter) — из кэша, а не
+          # каждый раз с Maven Central: тот всё чаще отвечает 429 «слишком
+          # много запросов» на общие адреса GitHub.
+          cache: gradle
+          cache-dependency-path: |
+            mobile/vnxlogic/android/*.gradle*
+            mobile/vnxlogic/android/app/*.gradle*
+            mobile/vnxlogic/android/gradle/wrapper/gradle-wrapper.properties
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -147,12 +155,12 @@ jobs:
           # Портал плагинов Gradle и Maven Central иногда отвечают «не
           # найдено» или 429 «слишком много запросов» на артефакты Kotlin,
           # нужные самому Flutter. Это сбой репозитория, не кода: повторяем с
-          # паузами 1 и 3 минуты. Настоящая ошибка сборки упадёт все три раза.
+          # паузами 2 и 7 минут. Настоящая ошибка сборки упадёт все три раза.
           build() {
             flutter build appbundle --release --build-number=${{ steps.version.outputs.code }} &&
             flutter build apk --release --build-number=${{ steps.version.outputs.code }}
           }
-          for pause in 0 60 180; do
+          for pause in 0 120 420; do
             if [ "$pause" -gt 0 ]; then
               echo "::warning::Сборка упала, повтор через $pause с."
               sleep "$pause"
