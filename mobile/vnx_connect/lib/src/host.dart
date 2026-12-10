@@ -33,8 +33,9 @@ class ConnectHost {
   final _activity = StreamController<void>.broadcast();
   Stream<void> get activity => _activity.stream;
 
-  /// Порты, которые пробуем по очереди; 0 — любой свободный.
-  static const ports = [8090, 8091, 8092, 8093, 8094, 8095, 0];
+  /// Порты, которые пробуем по очереди: пять одинаковых цифр — адрес легко
+  /// набрать руками. 0 — любой свободный, если все пять заняты.
+  static const ports = [55555, 44444, 33333, 22222, 11111, 0];
 
   /// Самое длинное сообщение с телефона, которое мы читаем.
   static const maxMessage = 512;
@@ -45,7 +46,7 @@ class ConnectHost {
   /// Запустить сервер. Порт 0 — любой свободный (для тестов); иначе
   /// пробуем [port] и девять следующих ([single] — только его).
   Future<int> start({
-    int port = 8090,
+    int port = 55555,
     bool loopbackOnly = false,
     bool single = false,
   }) async {

@@ -236,9 +236,9 @@ class L10n {
     'Ekranla bağlantı kontrol ediliyor…',
   );
   String get joinBadAddress => _s(
-    'Адрес выглядит так: 192.168.31.213:8090 — как на экране.',
-    'The address looks like 192.168.31.213:8090, as on the screen.',
-    'Adres ekrandaki gibi görünür: 192.168.31.213:8090.',
+    'Адрес выглядит так: 192.168.31.213:55555 — как на экране.',
+    'The address looks like 192.168.31.213:55555, as on the screen.',
+    'Adres ekrandaki gibi görünür: 192.168.31.213:55555.',
   );
   String joinUnreachable(String address) => _s(
     'Телефон не достучался до экрана $address. Чаще всего мешает VPN на телефоне — выключите его. Ещё проверьте: телефон в той же Wi-Fi-сети (не гостевой), на экране открыт vnxCONNECT, адрес совпадает.',

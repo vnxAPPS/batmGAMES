@@ -187,6 +187,12 @@ if ! grep -q "$PKG" "$OUT/ps.txt"; then
   echo "::error::Процесс приложения не жив в конце прогона."
   fail=1
 fi
+# Память на эмуляторе — для ориентира по требованию Google Play (с 15.02.2027
+# anon RSS + swap и память битмапов ниже P90 в Android vitals). Настоящие
+# цифры — в Play Console, когда появятся пользователи.
+mem=$(adb shell dumpsys meminfo "$PKG" 2>/dev/null | grep -E "TOTAL PSS:|TOTAL RSS:" | head -1 | tr -s ' ')
+[ -n "$mem" ] && summary "- память приложения, КБ:$mem"
+
 crashes=$(grep -nE "FATAL EXCEPTION|ANR in $PKG|Fatal signal" "$OUT/logcat.txt" | head -20)
 if [ -n "$crashes" ]; then
   echo "::error::В logcat есть падения."

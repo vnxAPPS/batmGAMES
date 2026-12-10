@@ -1,8 +1,8 @@
 // Два «телефона» для проверки vnxCONNECT на эмуляторе: подключаются к
-// серверу внутри приложения (adb forward tcp:8090 tcp:8090), входят в игру,
+// серверу внутри приложения (adb forward tcp:55555 tcp:55555), входят в игру,
 // отвечают на первый вопрос и ждут итога раунда. Нужен Node 22 (WebSocket).
 // Запуск: node connect-phones.mjs [порт]
-const port = process.argv[2] ?? '8090';
+const port = process.argv[2] ?? '55555';
 const names = ['Аня', 'Боря'];
 
 function phone(name, option, delay) {

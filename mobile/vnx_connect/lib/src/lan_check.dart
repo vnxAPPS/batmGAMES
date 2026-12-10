@@ -12,10 +12,10 @@ bool isPrivateIPv4(String ip) {
 }
 
 /// Порт экрана, если в адресе его нет.
-const defaultScreenPort = 8090;
+const defaultScreenPort = 55555;
 
-/// Адрес экрана vnxCONNECT, как его набрали на телефоне: «192.168.31.213:8090»,
-/// «http://192.168.31.213:8090/» или без порта. `null` — это не адрес
+/// Адрес экрана vnxCONNECT, как его набрали на телефоне: «192.168.31.213:55555»,
+/// «http://192.168.31.213:55555/» или без порта. `null` — это не адрес
 /// в домашней сети.
 ({String ip, int port})? parseScreenAddress(String text) {
   final m = RegExp(

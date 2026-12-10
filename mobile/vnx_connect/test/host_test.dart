@@ -225,23 +225,28 @@ void main() {
   });
 
   test('a typed screen address is read the way it shows on the TV', () {
-    expect(parseScreenAddress('192.168.31.213:8090'), (
+    expect(parseScreenAddress('192.168.31.213:55555'), (
       ip: '192.168.31.213',
-      port: 8090,
+      port: 55555,
     ));
     expect(parseScreenAddress(' http://192.168.31.213:8091/ '), (
       ip: '192.168.31.213',
       port: 8091,
     ));
-    expect(parseScreenAddress('HTTP://10.0.0.7:8090/'), (
+    expect(parseScreenAddress('HTTP://10.0.0.7:55555/'), (
       ip: '10.0.0.7',
-      port: 8090,
+      port: 55555,
     ));
-    expect(parseScreenAddress('192.168.1.5'), (ip: '192.168.1.5', port: 8090));
-    expect(parseScreenAddress('8.8.8.8:8090'), isNull);
-    expect(parseScreenAddress('192.168.1.300:8090'), isNull);
+    expect(parseScreenAddress('192.168.1.5'), (ip: '192.168.1.5', port: 55555));
+    expect(parseScreenAddress('8.8.8.8:55555'), isNull);
+    expect(parseScreenAddress('192.168.1.300:55555'), isNull);
     expect(parseScreenAddress('192.168.1.'), isNull);
-    expect(parseScreenAddress('tv.local:8090'), isNull);
+    expect(parseScreenAddress('tv.local:55555'), isNull);
     expect(parseScreenAddress('192.168.1.5:99999'), isNull);
+  });
+
+  test('ports are easy to type: five equal digits first', () {
+    expect(ConnectHost.ports, [55555, 44444, 33333, 22222, 11111, 0]);
+    expect(defaultScreenPort, 55555);
   });
 }

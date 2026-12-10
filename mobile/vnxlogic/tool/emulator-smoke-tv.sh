@@ -201,14 +201,14 @@ if tap_ui 'Настройки|Settings' && wait_for 'vnxCONNECT'; then
   if wait_for 'Ждём игроков|Waiting for players'; then
     summary "- vnxCONNECT: QR-код и адрес для телефонов на экране"
     shot connect-lobby
-    adb forward tcp:8090 tcp:8090 > /dev/null
-    if curl -s --max-time 5 http://127.0.0.1:8090/ | grep -q 'vnx<b>CONNECT</b>'; then
+    adb forward tcp:55555 tcp:55555 > /dev/null
+    if curl -s --max-time 5 http://127.0.0.1:55555/ | grep -q 'vnx<b>CONNECT</b>'; then
       summary "- телевизор отдаёт телефонам страницу-пульт"
     else
-      echo "::error::Телевизор не отдаёт страницу-пульт на порту 8090."
+      echo "::error::Телевизор не отдаёт страницу-пульт на порту 55555."
       fail=1
     fi
-    node mobile/vnxlogic/tool/connect-phones.mjs 8090 > "$OUT/phones.log" 2>&1 &
+    node mobile/vnxlogic/tool/connect-phones.mjs 55555 > "$OUT/phones.log" 2>&1 &
     phones=$!
     if wait_for 'Боря' && wait_for 'Аня'; then
       summary "- два телефона в лобби"
@@ -253,6 +253,12 @@ if ! grep -q "$PKG" "$OUT/ps.txt"; then
   echo "::error::Процесс приложения не жив в конце прогона."
   fail=1
 fi
+# Память на эмуляторе — для ориентира по требованию Google Play (с 15.02.2027
+# anon RSS + swap и память битмапов ниже P90 в Android vitals). Настоящие
+# цифры — в Play Console, когда появятся пользователи.
+mem=$(adb shell dumpsys meminfo "$PKG" 2>/dev/null | grep -E "TOTAL PSS:|TOTAL RSS:" | head -1 | tr -s ' ')
+[ -n "$mem" ] && summary "- память приложения, КБ:$mem"
+
 crashes=$(grep -nE "FATAL EXCEPTION|ANR in $PKG|Fatal signal" "$OUT/logcat.txt" | head -20)
 if [ -n "$crashes" ]; then
   echo "::error::В logcat есть падения."

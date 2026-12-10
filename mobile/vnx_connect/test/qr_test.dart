@@ -16,7 +16,7 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: Center(child: QrView(data: 'http://192.168.1.5:8090/')),
+        child: Center(child: QrView(data: 'http://192.168.1.5:55555/')),
       ),
     );
     expect(find.byType(QrView), findsOneWidget);
@@ -24,8 +24,8 @@ void main() {
   });
 
   test('the address goes uppercase for a smaller, bolder code', () {
-    const url = 'http://192.168.31.213:8090/';
-    expect(qrAddress(url), 'HTTP://192.168.31.213:8090/');
+    const url = 'http://192.168.31.213:55555/';
+    expect(qrAddress(url), 'HTTP://192.168.31.213:55555/');
     expect(QrView(data: qrAddress(url)).modules, 25);
     expect(QrView(data: url).modules, 29, reason: 'lowercase needs byte mode');
     // Что не помещается в режим «буквы-цифры», оставляем как есть.

@@ -17,7 +17,7 @@ import 'package:vnxlogic/widgets/common.dart';
 
 /// Сервер без сокетов: комната настоящая, адрес — выдуманный.
 class FakeParty extends PartyController {
-  FakeParty({this.url = 'http://192.168.1.5:8090/'});
+  FakeParty({this.url = 'http://192.168.1.5:55555/'});
 
   final String? url;
   bool stopped = false;
@@ -120,9 +120,9 @@ void main() {
       // Лобби: крупный QR-код (адрес заглавными — сетка мельче), адрес
       // словами, шаги; без игроков кнопка не горит.
       final qr = tester.widget<QrView>(find.byType(QrView));
-      expect(qr.data, 'HTTP://192.168.1.5:8090/');
+      expect(qr.data, 'HTTP://192.168.1.5:55555/');
       expect(qr.size, greaterThanOrEqualTo(size.width > 600 ? 330 : 280));
-      expect(find.text('http://192.168.1.5:8090'), findsOneWidget);
+      expect(find.text('http://192.168.1.5:55555'), findsOneWidget);
       expect(find.text('How to join'), findsOneWidget);
       expect(find.textContaining('4. When everyone is here'), findsOneWidget);
       expect(find.byKey(const Key('unverified')), findsNothing);
@@ -291,14 +291,14 @@ void main() {
       final (opened, checked) = await pumpJoin(tester);
       await tester.enterText(
         find.byKey(const Key('address')),
-        '192.168.31.213:8090',
+        '192.168.31.213:55555',
       );
       await tester.ensureVisible(find.byKey(const Key('join-connect')));
       await tester.tap(find.byKey(const Key('join-connect')));
       await tester.pump();
       await tester.pump();
-      expect(checked, [('192.168.31.213', 8090)]);
-      expect(opened, ['http://192.168.31.213:8090/']);
+      expect(checked, [('192.168.31.213', 55555)]);
+      expect(opened, ['http://192.168.31.213:55555/']);
       expect(
         find.text('Connected: opening the controller in the browser.'),
         findsOneWidget,
@@ -325,7 +325,7 @@ void main() {
       final said = tester
           .widget<Text>(find.byKey(const Key('join-status')))
           .data!;
-      expect(said, contains('192.168.31.213:8090'));
+      expect(said, contains('192.168.31.213:55555'));
       expect(said, contains('VPN'));
     });
 

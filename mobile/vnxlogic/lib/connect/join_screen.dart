@@ -173,7 +173,7 @@ class _JoinScreenState extends State<JoinScreen> {
             style: font(20, 700),
             cursorColor: Palette.accentLight,
             decoration: InputDecoration(
-              hintText: '192.168.31.213:8090',
+              hintText: '192.168.31.213:55555',
               hintStyle: font(20, 600, color: Palette.textDim),
               filled: true,
               fillColor: Palette.surface,
