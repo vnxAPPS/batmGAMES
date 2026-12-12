@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <!-- Replaced by flutter build --base-href (batmGAMES: /batmGAMES/vnxbio/play/). -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="vnxBIO — викторина о живой природе: растения, животные, тело человека и микромир.">
+  <meta name="theme-color" content="#03110F">
+  <meta name="color-scheme" content="dark">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="vnxBIO">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <title>vnxBIO</title>
+
+  <!-- Telegram Mini App API; harmless in a plain browser. -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    body { background: linear-gradient(#0C2A27, #03110F); }
+    /* Flutter draws inside the area Telegram leaves free (its header and
+       the phone's notch in fullscreen mode); batm.js sets these variables. */
+    #app {
+      position: fixed;
+      top: var(--batm-safe-top, 0px); bottom: var(--batm-safe-bottom, 0px);
+      left: var(--batm-safe-left, 0px); right: var(--batm-safe-right, 0px);
+    }
+    /* Shown while the engine (about 3.5 MB) loads; Flutter removes nothing,
+       so the splash fades itself out on the first frame. */
+    #splash {
+      position: fixed; inset: 0; display: grid; place-items: center; z-index: 10;
+      background: radial-gradient(120% 80% at 50% 0%, #0C2A27 0%, #03110F 70%);
+      transition: opacity .35s ease;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #splash.gone { opacity: 0; pointer-events: none; }
+    #splash .mark {
+      width: 96px; height: 96px; border-radius: 26px; display: grid; place-items: center;
+      background: rgba(127,224,138,.08); border: 1px solid rgba(127,224,138,.4);
+      color: #7FE08A; font-size: 56px; font-weight: 800; transform: rotate(0deg);
+      box-shadow: 0 0 40px rgba(127,224,138,.28);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    #splash .name { margin-top: 18px; color: #F2F6FF; font-size: 20px; font-weight: 800; letter-spacing: .02em; text-align: center; }
+    #splash .name span { color: #CDF5D2; font-weight: 600; }
+    #splash .bar { margin: 18px auto 0; width: 120px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+    #splash .bar i { display: block; width: 40%; height: 100%; background: #7FE08A; border-radius: 3px; animation: load 1.2s ease-in-out infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 64px rgba(127,224,138,.5); } }
+    @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-reduced-motion: reduce) { #splash .mark, #splash .bar i { animation: none; } }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="splash" aria-label="vnxBIO">
+    <div>
+      <div class="mark">🌿</div>
+      <div class="name"><span>vnx</span>BIO</div>
+      <div class="bar"><i></i></div>
+    </div>
+  </div>
+
+  <script type="module">
+    // batmGAMES SDK first (cloud saves, Telegram back button), then Flutter,
+    // so the game always finds window.batm when it starts. Outside the
+    // platform (flutter run) the import fails and the game runs on its own.
+    try {
+      const { default: batm } = await import('../../_platform/batm.js');
+      batm.init({ headerColor: '#0C2A27', backgroundColor: '#03110F', slugs: ['vnxbio'] });
+    } catch (error) {
+      console.info('vnxBIO: running without batmGAMES', error?.message);
+    }
+    window.addEventListener('flutter-first-frame', () => {
+      document.getElementById('splash')?.classList.add('gone');
+      setTimeout(() => document.getElementById('splash')?.remove(), 400);
+    });
+    const boot = document.createElement('script');
+    boot.src = 'flutter_bootstrap.js';
+    document.body.append(boot);
+  </script>
+</body>
+</html>

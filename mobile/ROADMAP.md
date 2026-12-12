@@ -69,6 +69,12 @@ Windows, Mac) в формате обучающей викторины: урок 
 разрешённые источники (OpenStax CC BY 4.0, Teach Computing OGL v3; без NC и
 SA-наборов) — в `mobile/plans/vnxbio-vnxinfo.md`.
 
+**vnxBIO — третья игра (решение 2026-12-12).** Версия 0.1 на движке vnxLOGIC:
+режимы Флора, Фауна, Человек, Микромир, Вперемешку, «Правда или миф» и
+загадка дня; 92 вопроса на трёх языках; ветка `claude/vnxbio`, пакет
+`com.vnxapps.bio`. Исследование GitHub и Product Hunt, лицензии и следующие
+режимы — в `mobile/plans/vnxbio.md`.
+
 ## vnxCONNECT и монетизация (решения 2026-12-09)
 
 **vnxCONNECT** — свой аналог AirConsole: экран игры (в первую очередь

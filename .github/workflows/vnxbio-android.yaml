@@ -1,0 +1,333 @@
+# vnxBIO — викторина о живой природе (mobile/vnxbio, Flutter, Android).
+#
+# Конвейер: анализ и тесты (проверка каждого вопроса банка на трёх языках,
+# раскладка на трёх экранах) → подписанная сборка AAB/APK с проверками →
+# прогон на эмуляторах телефона и Android TV, который проходит загадку дня и
+# викторину целиком и снимает скриншоты для страницы в Google Play.
+#
+# Ключ загрузки общий для всех мобильных игр репозитория: секреты
+# ANDROID_KEYSTORE, ANDROID_KEY_ALIAS, ANDROID_STORE_PASSWORD,
+# ANDROID_KEY_PASSWORD (как создать — mobile/SIGNING.md).
+name: vnxbio-android
+
+on:
+  push:
+    paths:
+      - mobile/vnxbio/**
+      - mobile/vnx_connect/**
+      - .github/workflows/vnxbio-android.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vnxbio-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.47.6
+  APP_ID: com.vnxapps.bio
+
+defaults:
+  run:
+    working-directory: mobile/vnxbio
+
+jobs:
+  test:
+    name: Анализ и тесты
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      # Обещание «приложение само в интернет не ходит»: в коде игры и
+      # vnxCONNECT нет исходящих подключений, только сервер для телефонов.
+      # Единственное исключение — lanCheck (vnx_connect/lib/src/lan_check.dart):
+      # проверка экрана в домашней сети, которая пускает только на частные
+      # адреса и 127.0.0.1.
+      - name: Без исходящих подключений
+        run: |
+          check=../vnx_connect/lib/src/lan_check.dart
+          pattern="HttpClient\(|Socket\.connect|WebSocket\.connect|RawSocket\.connect|http\.(get|post)\(|Uri\.https?\("
+          hits=$(grep -rnE "$pattern" lib ../vnx_connect/lib | grep -v "^$check:" || true)
+          if [ -n "$hits" ]; then
+            echo "::error::Исходящее подключение в коде приложения:"
+            echo "$hits"
+            exit 1
+          fi
+          [ "$(grep -cE "$pattern" "$check")" = 1 ] || { echo "::error::В lan_check.dart должно быть ровно одно подключение"; exit 1; }
+          grep -q "if (!_allowed(ip)) return null;" "$check" || { echo "::error::lanCheck без проверки адреса"; exit 1; }
+          grep -q "ip == '127.0.0.1' || isPrivateIPv4(ip)" "$check" || { echo "::error::lanCheck пускает не только в домашнюю сеть"; exit 1; }
+          echo "✓ исходящих подключений нет, кроме проверки экрана в домашней сети"
+      # Тесты проверяют весь банк вопросов, режимы, загадку дня, проход
+      # викторины и раскладку каждого вопроса на трёх экранах и трёх языках.
+      - run: flutter test
+
+  build:
+    name: Сборка AAB и APK
+    needs: [test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      artifact: ${{ steps.meta.outputs.artifact }}
+      release: ${{ steps.signing.outputs.release }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          # Зависимости Gradle (Kotlin и плагины Flutter) — из кэша, а не
+          # каждый раз с Maven Central: тот всё чаще отвечает 429 «слишком
+          # много запросов» на общие адреса GitHub.
+          cache: gradle
+          cache-dependency-path: |
+            mobile/vnxbio/android/*.gradle*
+            mobile/vnxbio/android/app/*.gradle*
+            mobile/vnxbio/android/gradle/wrapper/gradle-wrapper.properties
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+
+      - name: Ключ загрузки
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$KEYSTORE_B64" ] || missing="$missing ANDROID_KEYSTORE"
+          [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS"
+          [ -n "$STORE_PASSWORD" ] || missing="$missing ANDROID_STORE_PASSWORD"
+          [ -n "$KEY_PASSWORD" ] || missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::warning::Нет секретов подписи:$missing. Сборка будет с отладочным ключом: играть можно, загрузить в Google Play нельзя. Как создать — mobile/SIGNING.md."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Секреты, вставленные из буфера, часто несут пробелы и переводы строк.
+          alias=$(printf '%s' "$KEY_ALIAS" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+          spw=$(printf '%s' "$STORE_PASSWORD" | tr -d '\r\n')
+          kpw=$(printf '%s' "$KEY_PASSWORD" | tr -d '\r\n')
+          if [ "$kpw" != "$spw" ]; then
+            echo "::error::ANDROID_KEY_PASSWORD не совпадает с ANDROID_STORE_PASSWORD. У ключа из Cloud Shell (PKCS12) они одинаковые: вставь в оба секрета один и тот же пароль."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > android/upload.jks
+          if ! keytool -list -keystore android/upload.jks -storepass "$spw" -alias "$alias" > /dev/null 2>&1; then
+            echo "::error::Ключ не открывается: проверь секреты ANDROID_KEYSTORE, ANDROID_STORE_PASSWORD и ANDROID_KEY_ALIAS."
+            exit 1
+          fi
+          {
+            echo "storeFile=upload.jks"
+            echo "storePassword=$spw"
+            echo "keyAlias=$alias"
+            echo "keyPassword=$kpw"
+          } > android/key.properties
+          echo "release=true" >> "$GITHUB_OUTPUT"
+          echo "✓ ключ загрузки подключён"
+
+      - name: Номер сборки
+        id: version
+        run: |
+          # Google Play требует, чтобы versionCode рос с каждой загрузкой:
+          # минуты с 1 января 2026 растут сами и не повторяются.
+          code=$(( ($(date -u +%s) - $(date -u -d 2026-01-01 +%s)) / 60 ))
+          name=$(sed -nE 's/^version: ([0-9.]+)\+.*/\1/p' pubspec.yaml)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "versionName $name, versionCode $code"
+
+      # Зависимости Gradle — через зеркало Maven Central от Google: сам
+      # Maven Central отвечает GitHub 429 «слишком много запросов».
+      - name: Зеркало Maven Central для Gradle
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp tool/ci-maven-mirror.gradle ~/.gradle/init.d/
+      - name: Сборка
+        run: |
+          # Портал плагинов Gradle и Maven Central иногда отвечают «не
+          # найдено» или 429 «слишком много запросов» на артефакты Kotlin,
+          # нужные самому Flutter. Это сбой репозитория, не кода: повторяем с
+          # паузами 2 и 7 минут. Настоящая ошибка сборки упадёт все три раза.
+          build() {
+            # Версия и сборка видны в «О приложении»: так сразу понятно, что
+            # стоит на устройстве.
+            ids="--dart-define=VNX_VERSION=${{ steps.version.outputs.name }} --dart-define=VNX_BUILD=${{ steps.version.outputs.code }}"
+            flutter build appbundle --release --build-number=${{ steps.version.outputs.code }} $ids &&
+            flutter build apk --release --build-number=${{ steps.version.outputs.code }} $ids
+          }
+          for pause in 0 120 420; do
+            if [ "$pause" -gt 0 ]; then
+              echo "::warning::Сборка упала, повтор через $pause с."
+              sleep "$pause"
+            fi
+            build && exit 0
+          done
+          exit 1
+
+      - name: Проверки собранного APK
+        env:
+          IS_RELEASE: ${{ steps.signing.outputs.release }}
+        run: |
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          aab=build/app/outputs/bundle/release/app-release.aab
+          pkg=$("$aapt2" dump badging "$apk" | sed -nE "s/^package: name='([^']+)'.*/\1/p")
+          [ "$pkg" = "$APP_ID" ] || { echo "::error::Имя пакета $pkg, ожидалось $APP_ID"; exit 1; }
+          echo "✓ имя пакета $pkg"
+
+          # Разрешения — только из списка. INTERNET нужен vnxCONNECT, чтобы
+          # экран игры принимал телефоны из домашней Wi-Fi-сети; в интернет
+          # игра не ходит (это проверяет шаг «Без исходящих подключений» в
+          # тестах). Новое разрешение — повод обновить анкету
+          # безопасности данных и политику конфиденциальности.
+          perms=$("$aapt2" dump permissions "$apk" | sed -nE "s/.*name='([^']+)'.*/\1/p" | sort)
+          extra=$(printf '%s\n' "$perms" | grep -vxE "android\.permission\.INTERNET|$APP_ID\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" || true)
+          if [ -n "$extra" ]; then
+            echo "::error::Новые разрешения в APK: $extra — обновить анкету безопасности данных."
+            exit 1
+          fi
+          echo "✓ разрешения: $(printf '%s ' $perms)"
+
+          cert=$(keytool -printcert -jarfile "$aab" 2>&1 || true)
+          owner=$(printf '%s\n' "$cert" | grep -m1 -E '^(Owner|Владелец):' | sed 's/^\s*//')
+          sha=$(printf '%s\n' "$cert" | grep -m1 'SHA256:' | sed 's/^\s*//')
+          if [ "$IS_RELEASE" = "true" ] && printf '%s' "$owner" | grep -q 'Android Debug'; then
+            echo "::error::Секреты есть, а AAB подписан отладочным ключом."
+            exit 1
+          fi
+          {
+            echo "## vnxBIO"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Пакет | \`$pkg\` |"
+            echo "| Версия | ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }}) |"
+            echo "| Подпись | ${owner:-?} |"
+            echo "| SHA256 | \`${sha#SHA256: }\` |"
+            echo "| Разрешения | ${perms:-нет} |"
+            echo ""
+            if [ "$IS_RELEASE" = "true" ]; then
+              echo "AAB подписан ключом загрузки и готов для Google Play."
+            else
+              echo "**Отладочная подпись**: для Google Play добавь секреты ANDROID_KEYSTORE, ANDROID_KEY_ALIAS, ANDROID_STORE_PASSWORD, ANDROID_KEY_PASSWORD (mobile/SIGNING.md)."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Собрать артефакты
+        id: meta
+        run: |
+          mkdir -p ../../dist-bio
+          cp build/app/outputs/bundle/release/app-release.aab ../../dist-bio/vnxBIO-play.aab
+          cp build/app/outputs/flutter-apk/app-release.apk ../../dist-bio/vnxBIO.apk
+          suffix=""
+          [ "${{ steps.signing.outputs.release }}" = "true" ] || suffix="-DEBUGKEY"
+          echo "artifact=vnxbio-${{ steps.version.outputs.code }}$suffix" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ steps.meta.outputs.artifact }}
+          path: dist-bio/
+          retention-days: 30
+
+  smoke:
+    name: Эмулятор и скриншоты
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: dist-bio
+
+      - name: Включить KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Экран 1080×1920: Google Play принимает скриншоты, у которых длинная
+      # сторона не больше двух коротких.
+      - name: Эмулятор, прохождение теста, скриншоты
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash mobile/vnxbio/tool/emulator-smoke.sh dist-bio/vnxBIO.apk
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: screens-${{ needs.build.outputs.artifact }}
+          path: smoke/
+          retention-days: 30
+
+  smoke-tv:
+    name: Android TV и пульт
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: dist-bio
+
+      - name: Включить KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Node 22 со встроенным WebSocket: «телефоны» для проверки vnxCONNECT.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Flutter собирает только 64-битный x86, а образ Android TV с x86_64
+      # у Google есть только для API 36.
+      - name: Телевизор 1080p, тест пультом, скриншоты
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: android-tv
+          profile: tv_1080p
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash mobile/vnxbio/tool/emulator-smoke-tv.sh dist-bio/vnxBIO.apk
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: screens-tv-${{ needs.build.outputs.artifact }}
+          path: smoke-tv/
+          retention-days: 30

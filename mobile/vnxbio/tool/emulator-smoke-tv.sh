@@ -1,0 +1,305 @@
+#!/usr/bin/env bash
+# Прогон vnxBIO на эмуляторе Android TV только пультом: «ОК», стрелки и
+# «Назад», без касаний экрана. Проверяет, что игра есть в лаунчере
+# телевизора, экран горизонтальный, загадка дня и викторина открываются с
+# пульта и ответ выбирается стрелками и «ОК». По дороге снимает скриншоты 1920×1080 для
+# страницы приложения (раздел Android TV в Google Play).
+#
+# Запуск: bash mobile/vnxbio/tool/emulator-smoke-tv.sh <путь к APK>
+set -u
+
+APK=${1:?нужен путь к APK}
+OUT=smoke-tv
+PKG=com.vnxapps.bio
+ACTIVITY=com.vnxapps.vnxbio.MainActivity
+mkdir -p "$OUT"
+fail=0
+n=0
+
+summary() { printf '%s\n' "$*" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; echo "$*"; }
+
+shot() {
+  n=$((n + 1))
+  adb exec-out screencap -p > "$OUT/tv-$(printf '%02d' "$n")-$1.png" 2>/dev/null
+}
+
+dump() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null
+}
+
+seen() {
+  dump
+  grep -qE "(text|content-desc)=\"[^\"]*($1)" "$OUT/ui.xml"
+}
+
+# Ждать надпись до ~20 секунд.
+wait_for() {
+  for _ in $(seq 1 10); do
+    seen "$1" && return 0
+    sleep 2
+  done
+  return 1
+}
+
+# Нажать касанием элемент, у которого text или content-desc подходит под
+# регулярное выражение (для мест, где путь пультом не проверяем).
+tap_ui() {
+  local xy
+  dump
+  xy=$(python3 - "$OUT/ui.xml" "$1" <<'PY'
+import re, sys
+xml = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+rx = re.compile(sys.argv[2])
+for node in re.findall(r"<node [^>]*>", xml):
+    a = dict(re.findall(r'([\w-]+)="([^"]*)"', node))
+    if any(rx.search(a.get(k, "")) for k in ("text", "content-desc")):
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", a["bounds"]))
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+PY
+)
+  [ -n "$xy" ] || return 1
+  # shellcheck disable=SC2086
+  adb shell input tap $xy
+  sleep 2
+}
+
+# Кнопка пульта: DPAD_UP 19, DOWN 20, LEFT 21, RIGHT 22, CENTER 23, BACK 4,
+# цифры KEYCODE_0..9 — это 7..16.
+key() {
+  adb shell input keyevent "$@"
+  sleep 1
+}
+
+
+summary "## vnxBIO на Android TV"
+summary ""
+if ! adb install -r "$APK" > "$OUT/install.txt" 2>&1; then
+  cat "$OUT/install.txt"
+  echo "::error::APK не установился на телевизор."
+  exit 1
+fi
+summary "- установка: ок"
+
+if adb shell dumpsys package "$PKG" | grep -q 'android.intent.category.LEANBACK_LAUNCHER'; then
+  summary "- значок в лаунчере Android TV: есть"
+else
+  echo "::error::Нет LEANBACK_LAUNCHER: игру не будет видно на телевизоре."
+  fail=1
+fi
+
+adb shell settings put system screen_off_timeout 600000
+adb shell cmd locale set-app-locales "$PKG" --locales ru-RU > /dev/null 2>&1 || true
+adb logcat -c
+adb shell am start -W -a android.intent.action.MAIN \
+  -c android.intent.category.LEANBACK_LAUNCHER -n "$PKG/$ACTIVITY" > "$OUT/start.txt" 2>&1
+if ! wait_for 'Выбери режим|Choose a mode'; then
+  echo "::error::Главный экран не открылся."
+  shot no-home
+  fail=1
+fi
+shot home
+
+size=$(python3 - "$OUT/tv-01-home.png" <<'PY'
+import struct, sys
+with open(sys.argv[1], "rb") as f:
+    head = f.read(24)
+w, h = struct.unpack(">II", head[16:24])
+print(f"{w}x{h}")
+PY
+)
+w=${size%x*}
+h=${size#*x}
+if [ "${w:-0}" -gt "${h:-0}" ]; then
+  summary "- экран горизонтальный: $size"
+else
+  echo "::error::Экран не горизонтальный: $size"
+  fail=1
+fi
+if seen 'Выбери режим'; then summary "- язык интерфейса: русский"; else summary "- язык интерфейса: английский"; fi
+
+# Ответить на открытый вопрос пультом: вниз до вариантов, «ОК». Верно —
+# фокус на «Дальше». Неверно — на «Попробовать ещё раз»; вниз — «Показать
+# ответ», «ОК» — разбор, фокус на «Дальше». $1 — имя для скриншотов.
+answer_by_remote() {
+  key 20 20 20 20 20 20
+  shot "$1-option-focused"
+  key 23
+  sleep 2
+  if wait_for 'Верно!|Correct!|Неверно|Incorrect'; then
+    summary "- $1: ответ пультом — сразу «Верно» или «Неверно»"
+    shot "$1-feedback"
+    if ! seen 'Верно!|Correct!'; then
+      if seen 'Попробовать ещё раз|Try again'; then key 20; fi
+      key 23
+      sleep 1
+      if wait_for 'Верный ответ|Right answer'; then
+        summary "- $1: «Показать ответ» с пульта — ответ и разбор"
+        shot "$1-answer-shown"
+      else
+        echo "::error::$1: ответ не показался с пульта."
+        fail=1
+      fi
+    fi
+    key 23
+  else
+    echo "::error::$1: после ответа с пульта нет «Верно» или «Неверно»."
+    shot "$1-no-feedback"
+    fail=1
+  fi
+}
+
+# Загадка дня выбрана сразу — «ОК».
+key 23
+if wait_for 'Загадка дня №|Riddle of the day #'; then
+  summary "- «ОК» на главном: открылась загадка дня"
+  shot daily
+  answer_by_remote daily
+else
+  echo "::error::Загадка дня не открылась с пульта."
+  shot no-daily
+  fail=1
+fi
+# «Готово» вернул на главный; фокус на загадке, вниз — «Вперемешку».
+if wait_for 'Выбери режим|Choose a mode'; then
+  shot home-daily-done
+  key 20
+  key 23
+fi
+if wait_for 'Вопрос 1 из|Question 1 of'; then
+  summary "- викторина «Вперемешку» открылась с пульта"
+  shot question1
+  answer_by_remote quiz
+else
+  echo "::error::Викторина не открылась с пульта."
+  shot no-quiz
+  fail=1
+fi
+if wait_for 'Вопрос 2 из|Question 2 of'; then
+  summary "- «Дальше» с пульта: второй вопрос"
+  shot question2
+else
+  echo "::error::Ответ с пульта не принят."
+  shot no-answer
+  fail=1
+fi
+
+# «Назад» спрашивает, выйти ли; «Остаться» выбрано, вниз — «Выйти».
+key 4
+if wait_for 'Выйти из викторины|Leave the quiz'; then
+  summary "- «Назад» в викторине спрашивает подтверждение"
+  shot leave
+  key 20
+  key 23
+else
+  echo "::error::Нет вопроса перед выходом из викторины."
+  fail=1
+fi
+wait_for 'Выбери режим|Choose a mode' || true
+sleep 1
+
+# vnxCONNECT: «Настройки» → vnxCONNECT. Два «телефона» подключаются к
+# серверу внутри приложения через проброс порта, «ОК» на пульте начинает
+# игру, телефоны отвечают, телевизор показывает итог раунда.
+if tap_ui 'Настройки|Settings' && wait_for 'vnxCONNECT'; then
+  tap_ui 'vnxCONNECT'
+  # Пока телефонов нет, кнопка пишет «Ждём игроков…».
+  if wait_for 'Ждём игроков|Waiting for players'; then
+    summary "- vnxCONNECT: QR-код и адрес для телефонов на экране"
+    shot connect-lobby
+    adb forward tcp:55555 tcp:55555 > /dev/null
+    if curl -s --max-time 5 http://127.0.0.1:55555/ | grep -q 'vnx<b>CONNECT</b>'; then
+      summary "- телевизор отдаёт телефонам страницу-пульт"
+    else
+      echo "::error::Телевизор не отдаёт страницу-пульт на порту 55555."
+      fail=1
+    fi
+    node mobile/vnxbio/tool/connect-phones.mjs 55555 > "$OUT/phones.log" 2>&1 &
+    phones=$!
+    if wait_for 'Боря' && wait_for 'Аня'; then
+      summary "- два телефона в лобби"
+      shot connect-players
+      key 23
+      if wait_for 'Вопрос 1 из|Question 1 of'; then
+        shot connect-question
+        if wait_for 'Первым верно|First correct|Никто не ответил|Nobody got'; then
+          summary "- «ОК» на пульте начал игру, ответы с телефонов приняты, итог раунда"
+          shot connect-result
+          # Ведущий жмёт «Дальше» на телефоне — пульт не нужен.
+          if wait_for 'Вопрос 2 из|Question 2 of'; then
+            summary "- ведущий перешёл ко второму вопросу со своего телефона"
+            shot connect-question2
+          else
+            echo "::error::«Дальше» с телефона ведущего не сработало."
+            fail=1
+          fi
+        else
+          echo "::error::Итог раунда vnxCONNECT не показан."
+          fail=1
+        fi
+      else
+        echo "::error::Игра vnxCONNECT не началась с пульта."
+        fail=1
+      fi
+    else
+      echo "::error::Телефоны не появились в лобби vnxCONNECT."
+      fail=1
+    fi
+    if wait $phones; then
+      summary "- телефоны получили итог раунда и второй вопрос"
+    else
+      echo "::error::Телефоны vnxCONNECT: $(tail -3 "$OUT/phones.log" | tr '\n' ' ')"
+      fail=1
+    fi
+    key 4
+  else
+    echo "::error::Экран vnxCONNECT не открылся."
+    fail=1
+  fi
+else
+  echo "::error::Нет пункта vnxCONNECT в настройках."
+  fail=1
+fi
+
+# «О приложении» показывает версию и номер сборки: по ним сразу видно, что
+# стоит на устройстве (сборка старого кода из другой ветки с номером
+# побольше встаёт поверх новой как «обновление»).
+key 4
+sleep 2
+if tap_ui 'О приложении|About' && wait_for 'Версия [0-9]|Version [0-9]'; then
+  ver=$(grep -oE '(Версия|Version) [0-9][^"]*' "$OUT/ui.xml" | head -1)
+  summary "- «О приложении»: $ver"
+  shot about
+  key 4
+else
+  echo "::error::В «О приложении» не видно версии сборки."
+  fail=1
+fi
+
+adb shell ps -A -o PID,NAME > "$OUT/ps.txt" 2>&1
+adb logcat -d -v time > "$OUT/logcat.txt" 2>&1
+if ! grep -q "$PKG" "$OUT/ps.txt"; then
+  echo "::error::Процесс приложения не жив в конце прогона."
+  fail=1
+fi
+# Память на эмуляторе — для ориентира по требованию Google Play (с 15.02.2027
+# anon RSS + swap и память битмапов ниже P90 в Android vitals). Настоящие
+# цифры — в Play Console, когда появятся пользователи.
+mem=$(adb shell dumpsys meminfo "$PKG" 2>/dev/null | grep -E "TOTAL PSS:|TOTAL RSS:" | head -1 | tr -s ' ')
+[ -n "$mem" ] && summary "- память приложения, КБ:$mem"
+
+crashes=$(grep -nE "FATAL EXCEPTION|ANR in $PKG|Fatal signal" "$OUT/logcat.txt" | head -20)
+if [ -n "$crashes" ]; then
+  echo "::error::В logcat есть падения."
+  summary ""
+  summary '```'
+  summary "$crashes"
+  summary '```'
+  fail=1
+fi
+
+summary ""
+summary "Скриншоты телевизора (для раздела Android TV в Google Play) — в артефакте screens-tv-…"
+ls "$OUT"/*.png 2>/dev/null | sed 's#.*/#- #' >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+exit $fail

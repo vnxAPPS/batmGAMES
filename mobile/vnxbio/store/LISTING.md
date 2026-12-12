@@ -1,0 +1,138 @@
+# vnxBIO в Google Play: что куда вписать
+
+Готовый текст для Play Console. Ответы анкет основаны на коде: в приложении
+нет рекламы, аналитики и аккаунтов, и оно само никуда не подключается.
+Разрешение INTERNET есть только ради vnxCONNECT — приёма телефонов из
+домашней Wi-Fi-сети (CI проверяет и список разрешений, и что в коде нет
+исходящих подключений, кроме проверки экрана по частному адресу домашней
+сети — она в интернет не пускает).
+
+## Создание приложения
+
+| Поле | Значение |
+|---|---|
+| Название (до 30 символов) | `vnxBIO: biology quiz` (ru: `vnxBIO: викторина по биологии`, tr: `vnxBIO: biyoloji yarışması`) |
+| Язык по умолчанию | **Английский (en-US)**. Переводы страницы: русский (ru-RU) и турецкий (tr-TR). Приложение само на трёх языках |
+| Приложение или игра | **Игра** (категория «Викторины») |
+| Платное или бесплатное | Бесплатное |
+
+## Основная страница
+
+### Русский (ru-RU)
+
+**Краткое описание** (до 80 символов):
+
+> Викторина о растениях, животных и теле человека: ответ и сразу разбор
+
+**Полное описание:**
+
+> vnxBIO — викторина о живой природе, которая учит.
+>
+> Отвечай на вопросы о растениях, животных, теле человека и микромире — и
+> после каждого ответа узнавай, почему так.
+>
+> • Загадка дня: один вопрос на всех, серия дней подряд
+> • Режимы: Флора, Фауна, Человек, Микромир и Вперемешку
+> • «Правда или миф»: правда ли, что страус прячет голову в песок?
+> • Вопросы «кто лишний» и «кто живёт дольше»
+> • Сразу «Верно» или «Неверно»: попробуй ещё раз или посмотри разбор
+> • Рекорд в каждом режиме и звание — от «Новичка» до «Знатока природы»
+> • vnxCONNECT: играйте компанией — вопрос на экране телевизора, ответы с телефонов. Нужен общий Wi-Fi, на телефоны ничего ставить не надо
+> • На русском, английском и турецком
+> • Без рекламы и покупок, работает без интернета, на телефоне и телевизоре
+> • Не собирает никаких данных
+
+### English (en-US)
+
+**Short description:**
+
+> A quiz about plants, animals and the human body, with an answer explained
+
+**Full description:**
+
+> vnxBIO is a quiz about living things that teaches as you play.
+>
+> Answer questions about plants, animals, the human body and the
+> microworld, and after every answer find out why.
+>
+> • Riddle of the day: one question for everyone, keep your streak going
+> • Modes: Plants, Animals, Human body, Microworld and Mixed
+> • Fact or myth: does an ostrich really bury its head in the sand?
+> • “Odd one out” and “which lives longer” questions
+> • Instant “Correct” or “Incorrect”: try again or see the explanation
+> • A best score for every mode and a title from Beginner to Nature expert
+> • vnxCONNECT: play together — the question on the TV, answers from phones. Shared Wi-Fi needed, nothing to install on the phones
+> • In English, Russian and Turkish
+> • No ads or purchases, works offline, on phones and TVs
+> • Collects no data at all
+
+### Türkçe (tr-TR)
+
+**Kısa açıklama:**
+
+> Bitkiler, hayvanlar ve insan vücudu üzerine açıklamalı bilgi yarışması
+
+**Tam açıklama:**
+
+> vnxBIO, oynarken öğreten bir canlılar dünyası bilgi yarışmasıdır.
+>
+> Bitkiler, hayvanlar, insan vücudu ve mikro dünya hakkındaki soruları
+> cevapla; her cevaptan sonra nedenini öğren.
+>
+> • Günün sorusu: herkese aynı soru, üst üste günlerini sürdür
+> • Modlar: Bitkiler, Hayvanlar, İnsan vücudu, Mikro dünya ve Karışık
+> • Doğru mu, yanlış mı: deve kuşu gerçekten başını kuma gömer mi?
+> • “Hangisi gruba uymuyor” ve “hangisi daha uzun yaşar” soruları
+> • Anında “Doğru” ya da “Yanlış”: bir daha dene ya da açıklamaya bak
+> • Her mod için rekor ve “Acemi”den “Doğa uzmanı”na unvan
+> • vnxCONNECT: birlikte oynayın — soru televizyonda, cevaplar telefonlardan. Ortak Wi-Fi gerekir, telefonlara bir şey kurmak gerekmez
+> • Türkçe, İngilizce ve Rusça
+> • Reklam ve satın alma yok, internetsiz çalışır, telefonda ve televizyonda
+> • Hiçbir veri toplamaz
+
+## Содержимое приложения
+
+| Раздел | Ответ |
+|---|---|
+| Политика конфиденциальности | `https://vnxapps.github.io/batmGAMES/vnxbio/privacy.html` (страница появится после слияния ветки `claude/vnxbio` в `main`) |
+| Доступ к приложению | Все функции доступны без особого доступа |
+| Реклама | Нет рекламы |
+| Возрастной рейтинг | Анкета IARC: «Викторина / образование», на все вопросы о насилии, страхе, азартных играх, общении, покупках — «Нет». vnxCONNECT показывает на общем экране имена, которые игроки в той же комнате вводят на своих телефонах; переписки и обмена через интернет нет. **Владельцу проверить** ответ про взаимодействие пользователей при заполнении |
+| Целевая аудитория | 13–15, 16–17, 18+ (как у vnxMATH; детскую аудиторию — позже, отдельным обновлением) |
+| Безопасность данных | Данные не собираются и не передаются. Имена и ответы игроков vnxCONNECT живут только в памяти устройства до конца игры и не покидают его — по правилам Google это не «сбор». **Владельцу подтвердить** при заполнении анкеты |
+
+## Тестирование: по шагам
+
+Сборка для Play — `vnxBIO-play.aab`: прямая ссылка в ветке
+`claude/vnxbio-apk` (рядом с APK) или артефакт запуска `vnxbio-android`.
+Каждая новая сборка CI получает номер больше прошлого, так что загружать
+можно любую более свежую.
+
+1. **Создать приложение:** название `vnxBIO: biology quiz`, язык по умолчанию
+   English (United States), «Игра», «Бесплатное», подтвердить заявления.
+2. **Внутреннее тестирование → Создать выпуск** → загрузить AAB. При первой
+   загрузке согласиться на подписание приложений Google Play. Имя пакета
+   закрепится навсегда: `com.vnxapps.bio`. Тестировщики — свой адрес:
+   ссылка-приглашение работает через минуты и без проверки Google, так игру
+   можно поставить из Play на свой телефон. Версию, поставленную из APK,
+   перед этим удалить: у Play своя подпись.
+3. **Содержимое приложения:** заполнить по таблице выше. Без этого закрытый
+   тест не отправить.
+4. **Основная страница магазина:** тексты en/ru/tr, значок, обложка,
+   скриншоты (артефакты `screens-…` и `screens-tv-…`).
+5. **Закрытое тестирование (Alpha) → Создать выпуск** → тот же AAB
+   («Добавить из библиотеки») → тестировщики: тот же список Gmail, что у
+   vnxMATH → «Отправить на проверку».
+6. Каждый из 12 тестировщиков открывает ссылку-приглашение, нажимает «Стать
+   тестировщиком» и ставит игру. 14 дней подряд никто не отписывается — после
+   этого «Заявка на доступ к рабочей версии».
+7. **Android TV** — когда телефонная версия одобрена: «Расширенные
+   настройки → Форм-факторы → Добавить → Android TV», как у vnxMATH.
+
+## Требования Google Play к качеству (с 15 февраля 2027)
+
+- **DEX:** правило про 25 % оптимизации — для приложений больше 10 МБ DEX.
+  У vnxLOGIC на том же движке 0,86 МБ; размер vnxBIO CI пишет в отчёт сборки. Flutter сам сжимает код R8 в выпуске.
+- **Память** (anon RSS + swap и битмапы ниже P90): смотреть в Android vitals,
+  когда появятся пользователи. Проверки на эмуляторах пишут память в отчёт —
+  для ориентира.
