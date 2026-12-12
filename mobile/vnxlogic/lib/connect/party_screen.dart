@@ -10,6 +10,7 @@ import '../logic/session.dart';
 import '../screens/page.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/confetti.dart';
 import '../widgets/question_view.dart';
 
 /// Сколько вопросов в игре и сколько секунд на ответ.
@@ -81,6 +82,7 @@ class _PartyScreenState extends State<PartyScreen> {
   String? _url;
   bool _starting = true;
   bool _hadPlayers = false;
+  int _cheers = 0;
   late List<Question> _questions = _pick();
   Timer? _timer;
   int _left = partySeconds;
@@ -230,6 +232,7 @@ class _PartyScreenState extends State<PartyScreen> {
     _stopAutoNext();
     if (_room.round >= _questions.length) {
       _room.finish();
+      setState(() => _cheers++);
       _focusAction();
     } else {
       _ask();
@@ -269,10 +272,15 @@ class _PartyScreenState extends State<PartyScreen> {
       (_, _, RoomPhase.reveal) => _revealView(l),
       (_, _, RoomPhase.over) => _over(l),
     };
-    return PageFrame(
-      title: 'vnxCONNECT · vnxLOGIC',
-      maxWidth: 900,
-      child: body,
+    // Итоги игры — праздничный залп на весь экран.
+    return Confetti(
+      trigger: _cheers,
+      count: 130,
+      child: PageFrame(
+        title: 'vnxCONNECT · vnxLOGIC',
+        maxWidth: 900,
+        child: body,
+      ),
     );
   }
 

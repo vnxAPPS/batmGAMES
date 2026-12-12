@@ -6,6 +6,7 @@ import '../logic/questions.dart';
 import '../results_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/confetti.dart';
 import '../widgets/question_play.dart';
 import 'lesson_screen.dart';
 import 'page.dart';
@@ -126,6 +127,7 @@ class _TrainingRunScreenState extends State<TrainingRunScreen> {
       ...byCategory(widget.category).where((q) => q.difficulty == d),
   ];
   int _index = 0;
+  int _cheers = 0;
   bool _started = false;
 
   @override
@@ -152,26 +154,34 @@ class _TrainingRunScreenState extends State<TrainingRunScreen> {
   Widget build(BuildContext context) {
     final l = L10n.of(context);
     final q = _questions[_index];
-    return PageFrame(
-      title:
-          '${l.category(widget.category)} · ${_index + 1}/${_questions.length}',
-      trailing: RoundIconButton(
-        key: const Key('lesson'),
-        icon: Icons.menu_book_rounded,
-        tooltip: l.lesson,
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) =>
-                LessonScreen(category: widget.category, thenPractice: false),
+    // Решил сам — короткий залп конфетти.
+    return Confetti(
+      trigger: _cheers,
+      count: 50,
+      child: PageFrame(
+        title:
+            '${l.category(widget.category)} · ${_index + 1}/${_questions.length}',
+        trailing: RoundIconButton(
+          key: const Key('lesson'),
+          icon: Icons.menu_book_rounded,
+          tooltip: l.lesson,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  LessonScreen(category: widget.category, thenPractice: false),
+            ),
           ),
         ),
-      ),
-      child: QuestionPlay(
-        key: ValueKey(q.id),
-        question: q,
-        nextLabel: _index + 1 >= _questions.length ? l.categoryDone : l.next,
-        onSolved: () => ResultsScope.of(context).markTrained(q.id),
-        onNext: _next,
+        child: QuestionPlay(
+          key: ValueKey(q.id),
+          question: q,
+          nextLabel: _index + 1 >= _questions.length ? l.categoryDone : l.next,
+          onSolved: () {
+            ResultsScope.of(context).markTrained(q.id);
+            setState(() => _cheers++);
+          },
+          onNext: _next,
+        ),
       ),
     );
   }

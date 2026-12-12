@@ -5,6 +5,7 @@ import '../logic/questions.dart';
 import '../logic/session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/confetti.dart';
 import '../widgets/question_view.dart';
 import 'page.dart';
 import 'test_screen.dart';
@@ -25,79 +26,84 @@ class ResultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = L10n.of(context);
     final s = session;
-    return PageFrame(
-      title: l.yourResult,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Glass(
-            highlight: newBest,
-            child: Column(
-              children: [
-                if (timeUp) ...[
-                  Text(l.timeUp, style: font(15, 700, color: Palette.amber)),
-                  const SizedBox(height: 8),
-                ],
-                _ScoreRing(score: s.score),
-                const SizedBox(height: 14),
-                Text(
-                  l.t(levelFor(s.score)),
-                  key: const Key('level'),
-                  style: font(26, 800),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${l.correctOf(s.correctCount, s.questions.length)} · ${l.timeSpent(s.elapsed)}',
-                  style: font(15, 600, color: Palette.textDim),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l.firstTryCounts,
-                  textAlign: TextAlign.center,
-                  style: font(13, 500, color: Palette.textDim),
-                ),
-                if (newBest) ...[
-                  const SizedBox(height: 10),
+    // Новый рекорд или половина и больше — праздничный залп.
+    return Confetti(
+      fireOnStart: newBest || s.score >= 50,
+      count: 110,
+      child: PageFrame(
+        title: l.yourResult,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Glass(
+              highlight: newBest,
+              child: Column(
+                children: [
+                  if (timeUp) ...[
+                    Text(l.timeUp, style: font(15, 700, color: Palette.amber)),
+                    const SizedBox(height: 8),
+                  ],
+                  _ScoreRing(score: s.score),
+                  const SizedBox(height: 14),
                   Text(
-                    '🏆 ${l.newBest}',
-                    style: font(16, 800, color: Palette.amber),
+                    l.t(levelFor(s.score)),
+                    key: const Key('level'),
+                    style: font(26, 800),
                   ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${l.correctOf(s.correctCount, s.questions.length)} · ${l.timeSpent(s.elapsed)}',
+                    style: font(15, 600, color: Palette.textDim),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l.firstTryCounts,
+                    textAlign: TextAlign.center,
+                    style: font(13, 500, color: Palette.textDim),
+                  ),
+                  if (newBest) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      '🏆 ${l.newBest}',
+                      style: font(16, 800, color: Palette.amber),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-          PrimaryButton(
-            key: const Key('again'),
-            label: l.again,
-            icon: Icons.refresh_rounded,
-            autofocus: true,
-            onPressed: () => Navigator.of(context).pushReplacement(
-              MaterialPageRoute<void>(
-                builder: (_) => TestScreen(session: TestSession.random()),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          GhostButton(
-            key: const Key('home'),
-            label: l.home,
-            icon: Icons.home_outlined,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          const SizedBox(height: 28),
-          Text(l.review, style: font(20, 800)),
-          const SizedBox(height: 12),
-          for (var i = 0; i < s.questions.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _ReviewItem(
-                number: i + 1,
-                question: s.questions[i],
-                answer: s.answers[i],
+            const SizedBox(height: 18),
+            PrimaryButton(
+              key: const Key('again'),
+              label: l.again,
+              icon: Icons.refresh_rounded,
+              autofocus: true,
+              onPressed: () => Navigator.of(context).pushReplacement(
+                MaterialPageRoute<void>(
+                  builder: (_) => TestScreen(session: TestSession.random()),
+                ),
               ),
             ),
-        ],
+            const SizedBox(height: 12),
+            GhostButton(
+              key: const Key('home'),
+              label: l.home,
+              icon: Icons.home_outlined,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            const SizedBox(height: 28),
+            Text(l.review, style: font(20, 800)),
+            const SizedBox(height: 12),
+            for (var i = 0; i < s.questions.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _ReviewItem(
+                  number: i + 1,
+                  question: s.questions[i],
+                  answer: s.answers[i],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
