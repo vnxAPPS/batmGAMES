@@ -3,10 +3,10 @@
 Ветка только для скачивания тестовых сборок, кода здесь нет.
 
 **APK для приставки и телефонов (ставить вручную):**
-https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxbio-apk/vnxBIOLOGY.apk
+https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxbiology-apk/vnxBIOLOGY.apk
 
 **AAB для Google Play Console (когда дойдёт до загрузки):**
-https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxbio-apk/vnxBIOLOGY-play.aab
+https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxbiology-apk/vnxBIOLOGY-play.aab
 
 - Версия 0.1.0, сборка 498196 (12 декабря 2026), имя пакета
   `com.vnxapps.biology`, подписано ключом загрузки vnxAPPS.
