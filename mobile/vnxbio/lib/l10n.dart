@@ -112,7 +112,7 @@ class L10n {
     'Bugün olmadı. Yarın yenisi gelecek',
   );
   String streak(int n) =>
-      _s('Дней подряд: $n', 'Day streak: $n', 'Üst üste gün: $n');
+      _s('Дней подряд: $n', 'Day streak: $n', 'Üst üste $n gün');
   String get done => _s('Готово', 'Done', 'Tamam');
 
   String questionOf(int i, int n) =>
