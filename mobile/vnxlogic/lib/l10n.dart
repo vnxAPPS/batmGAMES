@@ -151,6 +151,9 @@ class L10n {
   }
 
   String get settings => _s('Настройки', 'Settings', 'Ayarlar');
+  String get language => _s('Язык', 'Language', 'Dil');
+  String systemLanguage(String name) =>
+      _s('Как в системе — $name', 'System — $name', 'Sistem dili — $name');
   String get connectHint => _s(
     'Игра с друзьями: телефоны — пульты, вопрос на экране',
     'Play with friends: phones are controllers, the question is on screen',
