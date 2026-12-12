@@ -132,6 +132,23 @@ function options(s,clickable){
    Array.prototype.forEach.call(box.children,function(c){c.disabled=true})};
   box.appendChild(b)});
 }
+// Конфетти за верный ответ и победу: две «хлопушки» из нижних углов.
+function confetti(n){
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ var r=window.devicePixelRatio||1,c=document.createElement('canvas'),x=c.getContext('2d');
+ if(!x)return;var W=c.width=innerWidth*r,H=c.height=innerHeight*r;
+ c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9';document.body.appendChild(c);
+ var cols=['#A98BFF','#6E8BFF','#3BE08C','#FFC857','#FF7EB6','#D9CCFF'],P=[];
+ for(var i=0;i<n;i++){var L=i%2===0,a=(58+Math.random()*26)*Math.PI/180,v=(0.95+Math.random()*0.6)*H;
+  P.push({L:L,vx:Math.cos(a)*v*(L?1:-1),vy:-Math.sin(a)*v,s:(5+Math.random()*6)*r,c:cols[i%cols.length],sp:(Math.random()-.5)*14,f:6+Math.random()*10,ph:Math.random()*6.28})}
+ var t0=0,D=2600,k=1.7,g=1.1*H;
+ function frame(now){if(!t0)t0=now;var s=(now-t0)/1000,t=s*1000/D;if(t>=1){c.remove();return}
+  x.clearRect(0,0,W,H);var dec=(1-Math.exp(-k*s))/k;x.globalAlpha=Math.max(0,t<.72?1:(1-t)/.28);
+  P.forEach(function(p){x.save();x.translate((p.L?0:W)+p.vx*dec,H+g/k*s+(p.vy-g/k)*dec);x.rotate(p.sp*s);
+   x.scale(1,Math.max(.15,Math.abs(Math.cos(p.ph+p.f*s))));x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s*.3,p.s,p.s*.6);x.restore()});
+  requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);
+}
 function render(){
  show('join',false);show('info',false);show('opts',false);show('act',false);hint('');
  var s=state;
@@ -153,8 +170,8 @@ function render(){
   options(s,false);
   if(s.host)action(T.next);
   if(deadline){countdown();if(!tick)tick=setInterval(countdown,500)}
-  if(lastPhase!=='reveal'&&navigator.vibrate)navigator.vibrate(ok?[30,40,30]:120)}
- else if(s.phase==='over'){info(T.over,T.points+': '+s.score+' · '+T.place(s.place)+(s.winner?' · '+T.winner+s.winner:''),s.place===1?'gold':'');
+  if(lastPhase!=='reveal'){if(navigator.vibrate)navigator.vibrate(ok?[30,40,30]:120);if(ok)confetti(first?70:40)}}
+ else if(s.phase==='over'){if(lastPhase!=='over'&&s.place===1)confetti(130);info(T.over,T.points+': '+s.score+' · '+T.place(s.place)+(s.winner?' · '+T.winner+s.winner:''),s.place===1?'gold':'');
   if(s.host)action(T.again);else if(s.hostName)hint(T.againHost(s.hostName))}
  lastPhase=s.phase;
 }
