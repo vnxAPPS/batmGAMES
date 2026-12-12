@@ -32,7 +32,7 @@ function phone(name, value, delay) {
           'дальше через', m.nextIn ?? '-');
         if (m.host && !next) {
           next = true;
-          setTimeout(() => ws.send(JSON.stringify({ t: 'next' })), 6000);
+          setTimeout(() => ws.send(JSON.stringify({ t: 'next' })), 10000);
         }
       }
       if (m.phase === 'question' && m.round === 2 && result) {
