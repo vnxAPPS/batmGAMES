@@ -92,7 +92,7 @@ class HomeScreen extends StatelessWidget {
         builder: (_) => TestScreen(session: TestSession.random(m)),
       ),
     );
-    final actions = Column(
+    Widget actions({int columns = 2}) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -126,7 +126,7 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 18),
         Text(l.chooseMode, style: font(15, 700, color: Palette.textDim)),
         const SizedBox(height: 10),
-        _ModeGrid(autofocusFirst: dailyDone, onPlay: play),
+        _ModeGrid(columns: columns, autofocusFirst: dailyDone, onPlay: play),
         const SizedBox(height: 10),
         Text(
           l.quizInfo(quizLength),
@@ -159,13 +159,13 @@ class HomeScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 32),
                             SizedBox(
-                              width: math.min(520, c.maxWidth * 0.5),
+                              width: math.min(600, c.maxWidth * 0.56),
                               child: Center(
                                 child: SingleChildScrollView(
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 10,
                                   ),
-                                  child: actions,
+                                  child: actions(columns: 3),
                                 ),
                               ),
                             ),
@@ -190,7 +190,7 @@ class HomeScreen extends StatelessWidget {
                         SizedBox(
                           height: c.maxHeight * (compact ? 0.025 : 0.04),
                         ),
-                        actions,
+                        actions(),
                       ],
                     ),
                   ),
@@ -206,9 +206,17 @@ class HomeScreen extends StatelessWidget {
 
 /// Режимы плиткой в два столбца.
 class _ModeGrid extends StatelessWidget {
-  const _ModeGrid({required this.onPlay, this.autofocusFirst = false});
+  const _ModeGrid({
+    required this.onPlay,
+    this.columns = 2,
+    this.autofocusFirst = false,
+  });
 
   final ValueChanged<Mode> onPlay;
+
+  /// Два столбца на телефоне, три на широком экране (телевизор): так все
+  /// режимы помещаются без прокрутки.
+  final int columns;
   final bool autofocusFirst;
 
   @override
@@ -216,13 +224,17 @@ class _ModeGrid extends StatelessWidget {
     const modes = Mode.values;
     return Column(
       children: [
-        for (var row = 0; row < modes.length; row += 2) ...[
+        for (var row = 0; row < modes.length; row += columns) ...[
           if (row > 0) const SizedBox(height: 10),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var i = row; i < row + 2 && i < modes.length; i++) ...[
+                for (
+                  var i = row;
+                  i < row + columns && i < modes.length;
+                  i++
+                ) ...[
                   if (i > row) const SizedBox(width: 10),
                   Expanded(
                     child: _ModeTile(

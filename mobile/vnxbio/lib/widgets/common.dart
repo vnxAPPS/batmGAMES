@@ -238,9 +238,12 @@ class _FocusRingState extends State<FocusRing> {
           borderRadius: radius,
           boxShadow: [
             if (show)
+              // Зелёный акцент светлее фиолетового vnxLOGIC: свечение
+              // слабее, иначе оно просвечивает сквозь стеклянную карточку и
+              // глушит подписи.
               BoxShadow(
-                color: Palette.accent.withValues(alpha: 0.55),
-                blurRadius: 22,
+                color: Palette.accent.withValues(alpha: 0.26),
+                blurRadius: 16,
               ),
           ],
         ),
