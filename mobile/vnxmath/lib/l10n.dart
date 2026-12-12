@@ -49,6 +49,16 @@ class L10n {
   String get close => ru ? 'Закрыть' : 'Close';
   String get answerLabel => ru ? 'Ответ' : 'Answer';
 
+  // Карточка решённого уровня.
+  String get noHints => ru ? 'Без подсказок' : 'No hints';
+  String get firstTry => ru ? 'С первой попытки' : 'First try';
+  String get newRecord => ru ? 'Новый рекорд!' : 'New record!';
+  String best(String time) => ru ? 'Лучшее: $time' : 'Best: $time';
+  String clock(int ms) {
+    final s = ms ~/ 1000;
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
   // --- vnxCONNECT: игра компанией, телефоны — пульты ------------------------
 
   String _decimal(double v) {

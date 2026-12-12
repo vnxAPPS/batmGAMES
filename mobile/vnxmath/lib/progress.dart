@@ -5,10 +5,37 @@ import 'package:shared_preferences/shared_preferences.dart';
 class Progress extends ChangeNotifier {
   Progress(this._prefs, this.total)
     : _solved = _read(_prefs, _solvedKey),
-      _hinted = _read(_prefs, _hintedKey);
+      _hinted = _read(_prefs, _hintedKey),
+      _times = _readTimes(_prefs);
 
   static const _solvedKey = 'solved';
   static const _hintedKey = 'hinted';
+  static const _timesKey = 'times';
+
+  /// Лучшее время каждого уровня, мс («уровень:мс»).
+  final Map<int, int> _times;
+
+  static Map<int, int> _readTimes(SharedPreferences p) => {
+    for (final s in p.getStringList(_timesKey) ?? const <String>[])
+      if (s.split(':') case [final a, final b]
+          when int.tryParse(a) != null && int.tryParse(b) != null)
+        int.parse(a): int.parse(b),
+  };
+
+  /// Лучшее время решения уровня или `null`, если его ещё не засекали.
+  int? bestMs(int level) => _times[level];
+
+  /// Записать время решения. `true` — побит прежний рекорд уровня (первое
+  /// решение рекордом не считается: сравнивать не с чем).
+  Future<bool> recordTime(int level, int ms) async {
+    final old = _times[level];
+    if (old != null && old <= ms) return false;
+    _times[level] = ms;
+    await _prefs.setStringList(_timesKey, [
+      for (final e in _times.entries) '${e.key}:${e.value}',
+    ]);
+    return old != null;
+  }
 
   final SharedPreferences _prefs;
   final int total;
@@ -78,8 +105,10 @@ class Progress extends ChangeNotifier {
   Future<void> reset() async {
     _solved.clear();
     _hinted.clear();
+    _times.clear();
     notifyListeners();
     await _prefs.remove(_solvedKey);
     await _prefs.remove(_hintedKey);
+    await _prefs.remove(_timesKey);
   }
 }

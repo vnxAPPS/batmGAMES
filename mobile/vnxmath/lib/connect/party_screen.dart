@@ -10,6 +10,7 @@ import '../puzzles/model.dart';
 import '../screens/page.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/confetti.dart';
 import '../widgets/puzzle_views.dart';
 
 /// Сколько загадок в игре и сколько секунд на ответ (число надо найти и
@@ -82,6 +83,7 @@ class _PartyScreenState extends State<PartyScreen> {
   String? _url;
   bool _starting = true;
   bool _hadPlayers = false;
+  int _cheers = 0;
   late List<Puzzle> _questions = _pick();
   Timer? _timer;
   int _left = partySeconds;
@@ -229,6 +231,7 @@ class _PartyScreenState extends State<PartyScreen> {
     _stopAutoNext();
     if (_room.round >= _questions.length) {
       _room.finish();
+      setState(() => _cheers++);
       _focusAction();
     } else {
       _ask();
@@ -268,7 +271,16 @@ class _PartyScreenState extends State<PartyScreen> {
       (_, _, RoomPhase.reveal) => _revealView(l),
       (_, _, RoomPhase.over) => _over(l),
     };
-    return PageFrame(title: 'vnxCONNECT · vnxMATH', maxWidth: 900, child: body);
+    // Итоги игры — праздничный залп на весь экран.
+    return Confetti(
+      trigger: _cheers,
+      count: 130,
+      child: PageFrame(
+        title: 'vnxCONNECT · vnxMATH',
+        maxWidth: 900,
+        child: body,
+      ),
+    );
   }
 
   Widget _lobby(L10n l, String url) {
