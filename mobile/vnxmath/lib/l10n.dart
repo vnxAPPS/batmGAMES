@@ -67,6 +67,9 @@ class L10n {
   }
 
   String get settings => ru ? 'Настройки' : 'Settings';
+  String get language => ru ? 'Язык' : 'Language';
+  String systemLanguage(String name) =>
+      ru ? 'Как в системе — $name' : 'System — $name';
   String get connectHint => ru
       ? 'Игра с друзьями: загадка на экране, ответы с телефонов'
       : 'Play with friends: the riddle is on screen, answers from phones';
