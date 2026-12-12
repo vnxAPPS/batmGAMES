@@ -279,4 +279,21 @@ void main() {
     await a.ws.close();
     await b.ws.close();
   });
+
+  test('a number question reaches phones without options', () async {
+    final a = await Phone.connect(port);
+    a.send({'t': 'join', 'name': 'Аня'});
+    await a.until(() => a.state['phase'] == 'lobby');
+    host.room.ask(const PartyQuestion.number(17));
+    await a.until(() => a.state['phase'] == 'question');
+    expect(a.state['numeric'], isTrue);
+    expect(a.state['options'], isEmpty);
+    a.send({'t': 'answer', 'round': 1, 'option': 17});
+    await a.until(() => a.state['answered'] == 17);
+    host.room.reveal();
+    await a.until(() => a.state['phase'] == 'reveal');
+    expect(a.state['right'], 17);
+    expect(a.state['points'], 3);
+    await a.ws.close();
+  });
 }

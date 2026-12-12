@@ -1,7 +1,7 @@
 name: vnxmath
 description: "vnxMATH: математические загадки. Без рекламы, без сети, без сбора данных."
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.13.5
@@ -12,6 +12,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   shared_preferences: ^2.5.6
+  vnx_connect:
+    path: ../vnx_connect
 
 dev_dependencies:
   flutter_test:

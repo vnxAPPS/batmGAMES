@@ -261,6 +261,8 @@ class ConnectHost {
       'nextIn': ?room.nextIn,
       'round': room.round,
       if (q != null && room.phase != RoomPhase.lobby) 'options': q.options,
+      if (q != null && q.numeric && room.phase != RoomPhase.lobby)
+        'numeric': true,
       'answered': a?.option,
       if (room.phase == RoomPhase.reveal && last != null) ...{
         'right': last.right,

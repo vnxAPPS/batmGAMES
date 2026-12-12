@@ -160,4 +160,30 @@ void main() {
     room.ask(const PartyQuestion(options: ['x', 'y'], answer: 1));
     expect(room.nextIn, isNull);
   });
+
+  test(
+    'a number question takes any number and checks it against the answer',
+    () {
+      final clock = FakeClock();
+      final room = PartyRoom(clock: clock);
+      final a = room.join('A')!;
+      final b = room.join('B')!;
+      final c = room.join('C')!;
+      room.ask(const PartyQuestion.number(42));
+      clock.ms = 900;
+      expect(room.answer(a, round: 1, option: 41), isTrue);
+      clock.ms = 1500;
+      expect(room.answer(b, round: 1, option: 42), isTrue);
+      expect(
+        room.answer(c, round: 1, option: 99999999),
+        isFalse,
+        reason: 'too big',
+      );
+      final r = room.reveal();
+      expect(r.right, 42);
+      expect(r.first, b);
+      expect(b.score, 3);
+      expect(a.score, 0);
+    },
+  );
 }

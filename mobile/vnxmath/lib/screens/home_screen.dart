@@ -6,9 +6,11 @@ import '../l10n.dart';
 import '../progress_scope.dart';
 import '../puzzles/levels.dart';
 import '../theme.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/common.dart';
 import 'levels_screen.dart';
 import 'puzzle_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -16,7 +18,7 @@ class HomeScreen extends StatelessWidget {
   void _play(BuildContext context) {
     final progress = ProgressScope.of(context);
     if (progress.allSolved) {
-      showDialog<void>(context: context, builder: (_) => const AllDoneDialog());
+      showAppDialog<void>(context, (_) => const AllDoneDialog());
       return;
     }
     Navigator.of(context).push(
@@ -31,13 +33,26 @@ class HomeScreen extends StatelessWidget {
     final l = L10n.of(context);
     final progress = ProgressScope.of(context);
     final solved = progress.solvedCount;
-    final about = RoundIconButton(
-      icon: Icons.info_outline_rounded,
-      tooltip: l.about,
-      onPressed: () => showDialog<void>(
-        context: context,
-        builder: (_) => const _AboutDialog(),
-      ),
+    // Справа вверху: настройки (там vnxCONNECT) и «О приложении».
+    final about = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RoundIconButton(
+          key: const Key('settings'),
+          icon: Icons.settings_rounded,
+          tooltip: l.settings,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+          ),
+        ),
+        const SizedBox(width: 10),
+        RoundIconButton(
+          icon: Icons.info_outline_rounded,
+          tooltip: l.about,
+          onPressed: () =>
+              showAppDialog<void>(context, (_) => const _AboutDialog()),
+        ),
+      ],
     );
     final title = Column(
       mainAxisSize: MainAxisSize.min,
@@ -199,61 +214,51 @@ class _AboutDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context);
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      child: Glass(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.about, style: font(22, 800)),
-            const SizedBox(height: 10),
-            Text(l.aboutText, style: font(15, 500, color: Palette.textDim)),
-            const SizedBox(height: 20),
-            GhostButton(
-              label: l.resetProgress,
-              icon: Icons.restart_alt_rounded,
-              onPressed: () async {
-                final ok = await showDialog<bool>(
-                  context: context,
-                  builder: (ctx) => AlertDialog(
-                    backgroundColor: Palette.bgTop,
-                    title: Text(l.resetProgress, style: font(20, 800)),
-                    content: Text(
-                      l.resetConfirm,
-                      style: font(15, 500, color: Palette.textDim),
-                    ),
-                    actions: [
-                      TextButton(
-                        autofocus: true,
-                        onPressed: () => Navigator.of(ctx).pop(false),
-                        child: Text(l.cancel),
-                      ),
-                      TextButton(
-                        onPressed: () => Navigator.of(ctx).pop(true),
-                        child: Text(
-                          l.reset,
-                          style: const TextStyle(color: Palette.error),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-                if (ok == true && context.mounted) {
-                  await ProgressScope.of(context).reset();
-                }
-              },
-            ),
-            const SizedBox(height: 10),
-            MintButton(
-              label: l.close,
-              height: 54,
-              autofocus: true,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
+    return AppDialog(
+      title: l.about,
+      text: l.aboutText,
+      actions: [
+        MintButton(
+          label: l.close,
+          height: 52,
+          autofocus: true,
+          onPressed: () => Navigator.of(context).pop(),
         ),
-      ),
+        GhostButton(
+          label: l.resetProgress,
+          icon: Icons.restart_alt_rounded,
+          onPressed: () async {
+            final ok = await showDialog<bool>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                backgroundColor: Palette.bgTop,
+                title: Text(l.resetProgress, style: font(20, 800)),
+                content: Text(
+                  l.resetConfirm,
+                  style: font(15, 500, color: Palette.textDim),
+                ),
+                actions: [
+                  TextButton(
+                    autofocus: true,
+                    onPressed: () => Navigator.of(ctx).pop(false),
+                    child: Text(l.cancel),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                    child: Text(
+                      l.reset,
+                      style: const TextStyle(color: Palette.error),
+                    ),
+                  ),
+                ],
+              ),
+            );
+            if (ok == true && context.mounted) {
+              await ProgressScope.of(context).reset();
+            }
+          },
+        ),
+      ],
     );
   }
 }

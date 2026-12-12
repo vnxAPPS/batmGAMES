@@ -36,6 +36,7 @@ ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
 li{background:#ffffff12;border:1px solid var(--stroke);border-radius:14px;padding:6px 12px;font-size:15px}
 .status{color:var(--dim);font-size:14px;text-align:center;margin-top:auto}
 .hint{color:var(--dim);font-size:15px;text-align:center;margin:0}
+#numIn{font-size:34px;font-weight:800;text-align:center;letter-spacing:2px}
 .star{color:var(--amber)}
 [hidden]{display:none!important}
 </style></head>
@@ -48,6 +49,10 @@ li{background:#ffffff12;border:1px solid var(--stroke);border-radius:14px;paddin
 </section>
 <section id="info" class="card" hidden><div class="big" id="infoTitle"></div><p id="infoText"></p><ul id="players"></ul></section>
 <section id="opts" class="opts" hidden></section>
+<section id="num" class="card" hidden>
+  <input id="numIn" inputmode="numeric" pattern="-?[0-9]*" maxlength="8" autocomplete="off" enterkeyhint="send">
+  <button class="go" id="numBtn"></button>
+</section>
 <p class="hint" id="hint" hidden></p>
 <button class="go" id="act" hidden></button>
 <div class="status" id="status"></div>
@@ -57,6 +62,7 @@ li{background:#ffffff12;border:1px solid var(--stroke);border-radius:14px;paddin
 var lang=(navigator.language||'').toLowerCase().slice(0,2);
 var TEXTS={
 ru:{
+ numTask:'Какое число вместо «?»',numPh:'Число',send:'Ответить',rightIs:'Ответ: ',yours:'Твой ответ: ',
  joinTitle:'Игра на телевизоре',joinText:'Введи имя — оно появится на экране. Можно и без имени.',name:'Твоё имя',play:'Играть',
  wait:'Ты в игре!',waitText:'Ждём начала на телевизоре. Уже в игре:',
  look:'Смотри на экран и жми ответ!',got:'Ответ принят',gotText:'Смотри на экран — кто окажется быстрее?',
@@ -69,6 +75,7 @@ ru:{
  nextIn:function(n){return 'Дальше — через '+n+' с'},againHost:function(n){return 'Новую игру начнёт ведущий ★ '+n}
 },
 tr:{
+ numTask:'“?” yerine hangi sayı?',numPh:'Sayı',send:'Cevapla',rightIs:'Cevap: ',yours:'Senin cevabın: ',
  joinTitle:'Televizyonda oyun',joinText:'Adını yaz — ekranda görünecek. İstersen boş bırakabilirsin.',name:'Adın',play:'Oyna',
  wait:'Oyundasın!',waitText:'Televizyonda başlamasını bekliyoruz. Oyuncular:',
  look:'Ekrana bak ve cevabı seç!',got:'Cevabın alındı',gotText:'Ekrana bak — kim daha hızlıydı?',
@@ -81,6 +88,7 @@ tr:{
  nextIn:function(n){return n+' sn sonra devam'},againHost:function(n){return 'Yeni oyunu yönetici ★ '+n+' başlatacak'}
 },
 en:{
+ numTask:'Which number replaces “?”',numPh:'Number',send:'Answer',rightIs:'Answer: ',yours:'Your answer: ',
  joinTitle:'Game on the TV',joinText:'Enter your name — it will show on the screen. You can skip it.',name:'Your name',play:'Play',
  wait:'You are in!',waitText:'Waiting for the TV to start. Players:',
  look:'Look at the screen and tap the answer!',got:'Answer sent',gotText:'Watch the screen — who was faster?',
@@ -97,6 +105,7 @@ document.documentElement.lang=TEXTS[lang]?lang:'en';
 function $(id){return document.getElementById(id)}
 function txt(id,s){$(id).textContent=s}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+txt('numBtn',T.send);$('numIn').placeholder=T.numPh;
 txt('joinTitle',T.joinTitle);txt('joinText',T.joinText);$('name').placeholder=T.name;txt('joinBtn',T.play);
 $('name').value=store('vnxc-name')||'';
 var ws=null,token=store('vnxc-token'),joined=false,state=null,lastPhase='',deadline=0,tick=null;
@@ -132,8 +141,13 @@ function options(s,clickable){
    Array.prototype.forEach.call(box.children,function(c){c.disabled=true})};
   box.appendChild(b)});
 }
+function sendNumber(){var s=state,v=$('numIn').value.trim();
+ if(!s||s.phase!=='question'||s.answered!=null||!/^-?[0-9]{1,7}$/.test(v))return;
+ send({t:'answer',round:s.round,option:parseInt(v,10)});if(navigator.vibrate)navigator.vibrate(25);
+ $('numBtn').disabled=true;info(T.got,T.yours+v)}
+$('numBtn').onclick=sendNumber;$('numIn').onkeydown=function(e){if(e.key==='Enter')sendNumber()};
 function render(){
- show('join',false);show('info',false);show('opts',false);show('act',false);hint('');
+ show('join',false);show('info',false);show('opts',false);show('num',false);show('act',false);hint('');
  var s=state;
  if(!s||s.phase==='refused'&&!s.name){
   if(s&&s.phase==='refused'){info(s.why==='full'?T.full:T.started,T.refusedText);return}
@@ -142,6 +156,10 @@ function render(){
  if(s.phase==='lobby'){if(s.host){info(T.host,T.hostText,'star');action(T.start)}else{info(T.wait,T.waitText);if(s.hostName)hint(T.hostIs(s.hostName))}
   var ul=$('players');
   (s.players||[]).forEach(function(n){var li=document.createElement('li');li.textContent=(n===s.hostName?'★ ':'')+n;ul.appendChild(li)})}
+ else if(s.phase==='question'&&s.numeric){
+  if(s.answered==null){info(T.numTask,'');show('num',true);$('numBtn').disabled=false;
+   if(lastPhase!=='question'){$('numIn').value='';$('numIn').focus()}}
+  else{info(T.got,T.yours+s.answered)}}
  else if(s.phase==='question'){
   if(s.answered==null){info(T.look,'')}else{info(T.got,T.gotText)}
   options(s,s.answered==null)}
@@ -150,7 +168,8 @@ function render(){
   var head=s.answered==null?T.noAnswer:(ok?T.right:T.wrong);
   var line=(s.points>0?'+'+s.points+' '+T.plus(s.points)+(first?' · '+T.first:''):(s.first?T.firstWas+s.first:''));
   info(head,line+' · '+T.points+': '+s.score+' · '+T.place(s.place),ok?'ok':'bad');
-  options(s,false);
+  if(s.numeric){$('infoText').textContent=T.rightIs+s.right+(s.answered!=null&&!ok?' · '+T.yours+s.answered:'')+' · '+$('infoText').textContent}
+  else options(s,false);
   if(s.host)action(T.next);
   if(deadline){countdown();if(!tick)tick=setInterval(countdown,500)}
   if(lastPhase!=='reveal'&&navigator.vibrate)navigator.vibrate(ok?[30,40,30]:120)}

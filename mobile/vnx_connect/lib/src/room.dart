@@ -19,11 +19,25 @@ class PartyPlayer {
 
 /// Вопрос раунда, каким его видит комната: только варианты и верный ответ.
 /// Текст вопроса показывает телевизор, на телефоны он не уходит.
+///
+/// Числовой вопрос ([numeric]) — без вариантов: телефон вводит число, а
+/// [answer] — само верное число (как «?» в vnxMATH).
 class PartyQuestion {
-  const PartyQuestion({required this.options, required this.answer});
+  const PartyQuestion({
+    required this.options,
+    required this.answer,
+    this.numeric = false,
+  });
+
+  /// Числовой вопрос: ответ — число, введённое на телефоне.
+  const PartyQuestion.number(this.answer) : options = const [], numeric = true;
 
   final List<String> options;
   final int answer;
+  final bool numeric;
+
+  /// Самое большое по модулю число, которое принимаем в ответ.
+  static const maxNumber = 9999999;
 }
 
 /// Ответ игрока: какой вариант и через сколько миллисекунд после показа.
@@ -199,7 +213,11 @@ class PartyRoom {
     final q = question;
     if (phase != RoomPhase.question || q == null) return false;
     if (round != this.round || answers.containsKey(p.id)) return false;
-    if (option < 0 || option >= q.options.length) return false;
+    if (q.numeric
+        ? option.abs() > PartyQuestion.maxNumber
+        : option < 0 || option >= q.options.length) {
+      return false;
+    }
     answers[p.id] = PartyAnswer(option, _clock.elapsedMilliseconds);
     _changed();
     return true;

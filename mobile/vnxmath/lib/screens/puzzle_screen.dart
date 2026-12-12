@@ -9,6 +9,7 @@ import '../l10n.dart';
 import '../progress_scope.dart';
 import '../puzzles/levels.dart';
 import '../theme.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/common.dart';
 import '../widgets/puzzle_views.dart';
 
@@ -130,7 +131,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
     final nextLevel = widget.level + 1;
     if (nextLevel >= levels.length) {
       Navigator.of(context).pop();
-      showDialog<void>(context: context, builder: (_) => const AllDoneDialog());
+      showAppDialog<void>(context, (_) => const AllDoneDialog());
       return;
     }
     Navigator.of(context).pushReplacement(
@@ -584,35 +585,22 @@ class AllDoneDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context);
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      child: Glass(
-        highlight: true,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.emoji_events_rounded,
-              size: 56,
-              color: Palette.amber,
-            ),
-            const SizedBox(height: 12),
-            Text(l.allDone, style: font(24, 800), textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            Text(
-              l.allDoneText,
-              style: font(15, 500, color: Palette.textDim),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            MintButton(
-              label: l.home,
-              autofocus: true,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
+    return AppDialog(
+      top: const Icon(
+        Icons.emoji_events_rounded,
+        size: 56,
+        color: Palette.amber,
       ),
+      title: l.allDone,
+      text: l.allDoneText,
+      actions: [
+        MintButton(
+          label: l.home,
+          height: 52,
+          autofocus: true,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
     );
   }
 }
