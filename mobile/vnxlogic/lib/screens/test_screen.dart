@@ -7,6 +7,7 @@ import '../l10n.dart';
 import '../logic/session.dart';
 import '../results_scope.dart';
 import '../theme.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/common.dart';
 import '../widgets/question_play.dart';
 import 'page.dart';
@@ -90,37 +91,25 @@ class _TestScreenState extends State<TestScreen> {
 
   Future<void> _confirmLeave() async {
     final l = L10n.of(context);
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: Glass(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l.leaveTest, style: font(20, 800)),
-              const SizedBox(height: 10),
-              Text(
-                l.leaveTestText,
-                textAlign: TextAlign.center,
-                style: font(15, 500, color: Palette.textDim),
-              ),
-              const SizedBox(height: 18),
-              PrimaryButton(
-                key: const Key('stay'),
-                label: l.stay,
-                autofocus: true,
-                onPressed: () => Navigator.of(ctx).pop(false),
-              ),
-              const SizedBox(height: 10),
-              GhostButton(
-                key: const Key('leave'),
-                label: l.leave,
-                onPressed: () => Navigator.of(ctx).pop(true),
-              ),
-            ],
+    final leave = await showAppDialog<bool>(
+      context,
+      (ctx) => AppDialog(
+        title: l.leaveTest,
+        text: l.leaveTestText,
+        actions: [
+          PrimaryButton(
+            key: const Key('stay'),
+            label: l.stay,
+            height: 52,
+            autofocus: true,
+            onPressed: () => Navigator.of(ctx).pop(false),
           ),
-        ),
+          GhostButton(
+            key: const Key('leave'),
+            label: l.leave,
+            onPressed: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
       ),
     );
     if (leave == true && mounted) {

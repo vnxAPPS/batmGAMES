@@ -186,7 +186,7 @@ void main() {
       }
       await tester.pump();
       expect(find.text('Nobody got it right'), findsOneWidget);
-      expect(find.text('Results'), findsOneWidget);
+      expect(find.text('Results · 15'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // Итоги и новая игра с теми же игроками.
@@ -207,6 +207,74 @@ void main() {
       expect(party.stopped, isTrue);
     });
   }
+
+  testWidgets('the host phone runs the game; a round result moves on by '
+      'itself', (tester) async {
+    _still(tester);
+    _size(tester, const Size(960, 540));
+    final q1 = bank.firstWhere((q) => q.options.length >= 3);
+    final q2 = bank.lastWhere((q) => q.options.length >= 2);
+    final party = FakeParty();
+    final room = party.room;
+    await tester.pumpWidget(
+      await _app(PartyScreen(controller: party, questions: [q1, q2])),
+    );
+    await tester.pump();
+    await tester.pump();
+    final anya = room.join('Аня')!;
+    final borya = room.join('Боря')!;
+    await tester.pump();
+    await tester.pump();
+
+    // Ведущий — кто подключился первым; у него звёздочка.
+    expect(room.host, anya);
+    expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+    expect(find.byKey(const Key('host-starts')), findsOneWidget);
+
+    // Начать может только ведущий.
+    expect(room.requestNext(borya), isFalse);
+    expect(room.requestNext(anya), isTrue);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Question 1 of 2'), findsOneWidget);
+    expect(room.requestNext(anya), isFalse, reason: 'no skipping a question');
+
+    room.answer(anya, round: 1, option: q1.answer);
+    room.answer(borya, round: 1, option: q1.answer);
+    await tester.pump();
+    await tester.pump();
+    expect(room.phase, RoomPhase.reveal);
+    expect(room.nextIn, 15);
+    expect(find.text('Next · 15'), findsOneWidget);
+    expect(find.byKey(const Key('host-next')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Никто ничего не нажал — через 15 секунд следующий вопрос.
+    await tester.pump(const Duration(seconds: 14));
+    expect(room.phase, RoomPhase.reveal);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('Question 2 of 2'), findsOneWidget);
+    expect(room.nextIn, isNull);
+
+    // Время вышло → итог → ведущий: итоги → ведущий: новая игра.
+    for (var i = 0; i < partySeconds; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pump();
+    expect(room.phase, RoomPhase.reveal);
+    expect(room.requestNext(anya), isTrue);
+    await tester.pump();
+    await tester.pump();
+    expect(room.phase, RoomPhase.over);
+    expect(find.text('Winner: Аня'), findsOneWidget);
+    expect(room.requestNext(anya), isTrue);
+    await tester.pump();
+    await tester.pump();
+    expect(room.phase, RoomPhase.lobby);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('the lobby reads in Russian', (tester) async {
     _still(tester);

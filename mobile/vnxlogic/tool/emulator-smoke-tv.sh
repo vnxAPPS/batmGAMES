@@ -219,6 +219,14 @@ if tap_ui 'Настройки|Settings' && wait_for 'vnxCONNECT'; then
         if wait_for 'Первым верно|First correct|Никто не ответил|Nobody got'; then
           summary "- «ОК» на пульте начал игру, ответы с телефонов приняты, итог раунда"
           shot connect-result
+          # Ведущий жмёт «Дальше» на телефоне — пульт не нужен.
+          if wait_for 'Вопрос 2 из|Question 2 of'; then
+            summary "- ведущий перешёл ко второму вопросу со своего телефона"
+            shot connect-question2
+          else
+            echo "::error::«Дальше» с телефона ведущего не сработало."
+            fail=1
+          fi
         else
           echo "::error::Итог раунда vnxCONNECT не показан."
           fail=1
@@ -232,7 +240,7 @@ if tap_ui 'Настройки|Settings' && wait_for 'vnxCONNECT'; then
       fail=1
     fi
     if wait $phones; then
-      summary "- телефоны получили итог раунда"
+      summary "- телефоны получили итог раунда и второй вопрос"
     else
       echo "::error::Телефоны vnxCONNECT: $(tail -3 "$OUT/phones.log" | tr '\n' ' ')"
       fail=1

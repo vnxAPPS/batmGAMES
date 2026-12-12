@@ -216,6 +216,8 @@ class ConnectHost {
         _sockets[ws] = p;
         _send(ws, {'t': 'welcome', 'token': p.token, 'name': p.name});
         _send(ws, _stateFor(p));
+      case 'next' when me != null:
+        room.requestNext(me);
       case 'answer' when me != null:
         final round = decoded['round'];
         final option = decoded['option'];
@@ -254,6 +256,9 @@ class ConnectHost {
       'score': p.score,
       'place': room.placeOf(p),
       'players': [for (final o in room.players) o.name],
+      'host': room.host == p,
+      'hostName': room.host?.name,
+      'nextIn': ?room.nextIn,
       'round': room.round,
       if (q != null && room.phase != RoomPhase.lobby) 'options': q.options,
       'answered': a?.option,

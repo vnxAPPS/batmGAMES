@@ -35,6 +35,8 @@ button{font:inherit;border:0;cursor:pointer}
 ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
 li{background:#ffffff12;border:1px solid var(--stroke);border-radius:14px;padding:6px 12px;font-size:15px}
 .status{color:var(--dim);font-size:14px;text-align:center;margin-top:auto}
+.hint{color:var(--dim);font-size:15px;text-align:center;margin:0}
+.star{color:var(--amber)}
 [hidden]{display:none!important}
 </style></head>
 <body><main>
@@ -46,6 +48,8 @@ li{background:#ffffff12;border:1px solid var(--stroke);border-radius:14px;paddin
 </section>
 <section id="info" class="card" hidden><div class="big" id="infoTitle"></div><p id="infoText"></p><ul id="players"></ul></section>
 <section id="opts" class="opts" hidden></section>
+<p class="hint" id="hint" hidden></p>
+<button class="go" id="act" hidden></button>
 <div class="status" id="status"></div>
 </main>
 <script>
@@ -59,7 +63,10 @@ ru:{
  right:'Верно!',wrong:'Неверно',first:'Ты первый!',plus:function(n){return n===1?'очко':(n<5?'очка':'очков')},points:'Очки',place:function(n){return n+' место'},
  noAnswer:'Без ответа',firstWas:'Первым верно ответил(а): ',over:'Игра окончена',winner:'Победитель: ',
  full:'Комната полна',started:'Игра уже идёт',refusedText:'Подожди следующую игру на телевизоре.',
- connecting:'Подключаемся к телевизору…',lost:'Связь с телевизором потеряна, переподключаемся…'
+ connecting:'Подключаемся к телевизору…',lost:'Связь с телевизором потеряна, переподключаемся…',
+ host:'Ты ведущий ★',hostText:'Начни игру, когда все подключатся. Уже в игре:',start:'Начать игру',
+ hostIs:function(n){return 'Игру начнёт ведущий ★ '+n},next:'Дальше',again:'Сыграть ещё',
+ nextIn:function(n){return 'Дальше — через '+n+' с'},againHost:function(n){return 'Новую игру начнёт ведущий ★ '+n}
 },
 tr:{
  joinTitle:'Televizyonda oyun',joinText:'Adını yaz — ekranda görünecek. İstersen boş bırakabilirsin.',name:'Adın',play:'Oyna',
@@ -68,7 +75,10 @@ tr:{
  right:'Doğru!',wrong:'Yanlış',first:'İlk sen bildin!',plus:function(n){return 'puan'},points:'Puan',place:function(n){return n+'. sıra'},
  noAnswer:'Cevap yok',firstWas:'İlk doğru cevap: ',over:'Oyun bitti',winner:'Kazanan: ',
  full:'Oda dolu',started:'Oyun zaten başladı',refusedText:'Televizyondaki bir sonraki oyunu bekle.',
- connecting:'Televizyona bağlanılıyor…',lost:'Televizyonla bağlantı koptu, yeniden bağlanılıyor…'
+ connecting:'Televizyona bağlanılıyor…',lost:'Televizyonla bağlantı koptu, yeniden bağlanılıyor…',
+ host:'Oyunu sen yönetiyorsun ★',hostText:'Herkes bağlanınca oyunu başlat. Oyuncular:',start:'Oyunu başlat',
+ hostIs:function(n){return 'Oyunu yönetici ★ '+n+' başlatacak'},next:'Devam',again:'Bir daha oyna',
+ nextIn:function(n){return n+' sn sonra devam'},againHost:function(n){return 'Yeni oyunu yönetici ★ '+n+' başlatacak'}
 },
 en:{
  joinTitle:'Game on the TV',joinText:'Enter your name — it will show on the screen. You can skip it.',name:'Your name',play:'Play',
@@ -77,7 +87,10 @@ en:{
  right:'Correct!',wrong:'Incorrect',first:'You were first!',plus:function(n){return n===1?'pt':'pts'},points:'Points',place:function(n){return 'place '+n},
  noAnswer:'No answer',firstWas:'First correct: ',over:'Game over',winner:'Winner: ',
  full:'The room is full',started:'A game is already on',refusedText:'Wait for the next game on the TV.',
- connecting:'Connecting to the TV…',lost:'Lost the TV, reconnecting…'
+ connecting:'Connecting to the TV…',lost:'Lost the TV, reconnecting…',
+ host:'You are the host ★',hostText:'Start the game when everyone has joined. Players:',start:'Start the game',
+ hostIs:function(n){return 'The host ★ '+n+' will start the game'},next:'Next',again:'Play again',
+ nextIn:function(n){return 'Next in '+n+' s'},againHost:function(n){return 'The host ★ '+n+' can start a new game'}
 }};
 var T=TEXTS[lang]||TEXTS.en;
 document.documentElement.lang=TEXTS[lang]?lang:'en';
@@ -86,7 +99,12 @@ function txt(id,s){$(id).textContent=s}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 txt('joinTitle',T.joinTitle);txt('joinText',T.joinText);$('name').placeholder=T.name;txt('joinBtn',T.play);
 $('name').value=store('vnxc-name')||'';
-var ws=null,token=store('vnxc-token'),joined=false,state=null,lastPhase='';
+var ws=null,token=store('vnxc-token'),joined=false,state=null,lastPhase='',deadline=0,tick=null;
+$('act').onclick=function(){send({t:'next'});if(navigator.vibrate)navigator.vibrate(25);$('act').disabled=true};
+function hint(s){var h=$('hint');h.hidden=!s;h.textContent=s||''}
+function action(label){var a=$('act');a.hidden=false;a.disabled=false;a.textContent=label}
+function countdown(){if(!state||state.phase!=='reveal'||!deadline){clearInterval(tick);tick=null;return}
+ var n=Math.max(0,Math.ceil((deadline-Date.now())/1000));hint(T.nextIn(n))}
 function show(id,on){$(id).hidden=!on}
 function send(m){if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))}
 function join(){var n=$('name').value.trim();store('vnxc-name',n);send({t:'join',name:n,token:token||undefined})}
@@ -98,7 +116,7 @@ function connect(){
  ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.t==='welcome'){token=m.token;store('vnxc-token',token);joined=true}
   else if(m.t==='refused'){token=null;joined=false;state={phase:'refused',why:m.why};render()}
-  else if(m.t==='state'){state=m;render()}};
+  else if(m.t==='state'){state=m;deadline=m.nextIn!=null?Date.now()+m.nextIn*1000:0;render()}};
  ws.onclose=function(){ws=null;setTimeout(connect,1500);txt('status',T.lost)};
 }
 function info(title,text,cls){show('info',true);var t=$('infoTitle');t.textContent=title;t.className='big '+(cls||'');txt('infoText',text||'');$('players').innerHTML=''}
@@ -115,14 +133,15 @@ function options(s,clickable){
   box.appendChild(b)});
 }
 function render(){
- show('join',false);show('info',false);show('opts',false);
+ show('join',false);show('info',false);show('opts',false);show('act',false);hint('');
  var s=state;
  if(!s||s.phase==='refused'&&!s.name){
   if(s&&s.phase==='refused'){info(s.why==='full'?T.full:T.started,T.refusedText);return}
   show('join',true);return}
- txt('me',s.name+' · '+s.score);
- if(s.phase==='lobby'){info(T.wait,T.waitText);var ul=$('players');
-  (s.players||[]).forEach(function(n){var li=document.createElement('li');li.textContent=n;ul.appendChild(li)})}
+ txt('me',(s.host?'★ ':'')+s.name+' · '+s.score);
+ if(s.phase==='lobby'){if(s.host){info(T.host,T.hostText,'star');action(T.start)}else{info(T.wait,T.waitText);if(s.hostName)hint(T.hostIs(s.hostName))}
+  var ul=$('players');
+  (s.players||[]).forEach(function(n){var li=document.createElement('li');li.textContent=(n===s.hostName?'★ ':'')+n;ul.appendChild(li)})}
  else if(s.phase==='question'){
   if(s.answered==null){info(T.look,'')}else{info(T.got,T.gotText)}
   options(s,s.answered==null)}
@@ -132,8 +151,11 @@ function render(){
   var line=(s.points>0?'+'+s.points+' '+T.plus(s.points)+(first?' · '+T.first:''):(s.first?T.firstWas+s.first:''));
   info(head,line+' · '+T.points+': '+s.score+' · '+T.place(s.place),ok?'ok':'bad');
   options(s,false);
+  if(s.host)action(T.next);
+  if(deadline){countdown();if(!tick)tick=setInterval(countdown,500)}
   if(lastPhase!=='reveal'&&navigator.vibrate)navigator.vibrate(ok?[30,40,30]:120)}
- else if(s.phase==='over'){info(T.over,T.points+': '+s.score+' · '+T.place(s.place)+(s.winner?' · '+T.winner+s.winner:''),s.place===1?'gold':'')}
+ else if(s.phase==='over'){info(T.over,T.points+': '+s.score+' · '+T.place(s.place)+(s.winner?' · '+T.winner+s.winner:''),s.place===1?'gold':'');
+  if(s.host)action(T.again);else if(s.hostName)hint(T.againHost(s.hostName))}
  lastPhase=s.phase;
 }
 render();connect();

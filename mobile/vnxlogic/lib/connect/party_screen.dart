@@ -16,6 +16,11 @@ import '../widgets/question_view.dart';
 const partyRounds = 10;
 const partySeconds = 20;
 
+/// Через сколько итог раунда сам сменится следующим вопросом: хватает,
+/// чтобы прочитать разбор. Ведущий может перейти раньше со своего телефона,
+/// а можно и «ОК» на пульте.
+const partyAutoNext = Duration(seconds: 15);
+
 /// Связка экрана с сервером. В тестах подменяется: без сокетов.
 class PartyController {
   PartyController({ConnectHost? host}) : host = host ?? ConnectHost();
@@ -70,6 +75,9 @@ class _PartyScreenState extends State<PartyScreen> {
   late final PartyController _c = widget.controller ?? PartyController();
   StreamSubscription<void>? _sub;
   StreamSubscription<void>? _activity;
+  StreamSubscription<PartyPlayer>? _phoneNext;
+  Timer? _autoNext;
+  Timer? _autoTick;
   String? _url;
   bool _starting = true;
   bool _hadPlayers = false;
@@ -94,6 +102,8 @@ class _PartyScreenState extends State<PartyScreen> {
   void initState() {
     super.initState();
     _sub = _room.changes.listen((_) => _onRoomChange());
+    // Ведущий ведёт игру с телефона: пульт брать не нужно.
+    _phoneNext = _room.nextRequests.listen((_) => _onPhoneNext());
     _activity = _c.activity.listen((_) {
       if (mounted) setState(() {});
     });
@@ -126,8 +136,10 @@ class _PartyScreenState extends State<PartyScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _stopAutoNext();
     _sub?.cancel();
     _activity?.cancel();
+    _phoneNext?.cancel();
     _actionFocus.dispose();
     _c.stop();
     super.dispose();
@@ -153,7 +165,42 @@ class _PartyScreenState extends State<PartyScreen> {
     if (_room.players.isNotEmpty) _ask();
   }
 
+  void _onPhoneNext() {
+    if (!mounted) return;
+    switch (_room.phase) {
+      case RoomPhase.lobby:
+        _begin();
+      case RoomPhase.reveal:
+        _next();
+      case RoomPhase.over:
+        _again();
+      case RoomPhase.question:
+        break;
+    }
+  }
+
+  /// Итог раунда сам сменится дальше через [partyAutoNext]; на кнопке
+  /// «Дальше» и на телефонах — отсчёт.
+  void _startAutoNext() {
+    _stopAutoNext();
+    _room.countdown(partyAutoNext);
+    _autoNext = Timer(partyAutoNext, () {
+      if (mounted && _room.phase == RoomPhase.reveal) _next();
+    });
+    _autoTick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _stopAutoNext() {
+    _autoNext?.cancel();
+    _autoTick?.cancel();
+    _autoNext = null;
+    _autoTick = null;
+  }
+
   void _ask() {
+    _stopAutoNext();
     final l = L10n.of(context);
     final q = _questions[_room.round];
     _room.ask(
@@ -175,10 +222,12 @@ class _PartyScreenState extends State<PartyScreen> {
     if (_room.phase != RoomPhase.question) return;
     _timer?.cancel();
     _room.reveal();
+    _startAutoNext();
     _focusAction();
   }
 
   void _next() {
+    _stopAutoNext();
     if (_room.round >= _questions.length) {
       _room.finish();
       _focusAction();
@@ -188,6 +237,7 @@ class _PartyScreenState extends State<PartyScreen> {
   }
 
   void _again() {
+    _stopAutoNext();
     _room.restart();
     setState(() => _questions = _pick());
     _focusAction();
@@ -289,10 +339,21 @@ class _PartyScreenState extends State<PartyScreen> {
         ),
         const SizedBox(height: 8),
         if (ready)
-          _Chips(names: [for (final p in _room.players) (p.name, false)])
+          _Chips(
+            names: [for (final p in _room.players) (p.name, false)],
+            host: _room.host?.name,
+          )
         else
           Text(l.noPlayersYet, style: font(15, 500, color: Palette.textDim)),
         const SizedBox(height: 14),
+        if (_room.host case final host?) ...[
+          const SizedBox(height: 8),
+          Text(
+            l.hostStarts(host.name),
+            key: const Key('host-starts'),
+            style: font(14, 600, color: Palette.amber),
+          ),
+        ],
         // Пока никого нет, кнопка не горит: сначала телефоны.
         PrimaryButton(
           key: const Key('start-party'),
@@ -376,6 +437,7 @@ class _PartyScreenState extends State<PartyScreen> {
         QuestionView(question: _q, onSelect: null, lettered: true),
         const SizedBox(height: 14),
         _Chips(
+          host: _room.host?.name,
           names: [
             for (final p in _room.players)
               (p.name, _room.answers.containsKey(p.id)),
@@ -433,11 +495,26 @@ class _PartyScreenState extends State<PartyScreen> {
         const SizedBox(height: 16),
         PrimaryButton(
           key: const Key('party-next'),
-          label: _room.round >= _questions.length ? l.finalResults : l.next,
+          label: switch ((
+            _room.round >= _questions.length ? l.finalResults : l.next,
+            _room.nextIn,
+          )) {
+            (final label, final s?) => l.withSeconds(label, s),
+            (final label, null) => label,
+          },
           icon: Icons.arrow_forward_rounded,
           focusNode: _actionFocus,
           onPressed: _next,
         ),
+        if (_room.host case final host?) ...[
+          const SizedBox(height: 8),
+          Text(
+            l.hostNext(host.name),
+            key: const Key('host-next'),
+            textAlign: TextAlign.center,
+            style: font(14, 600, color: Palette.textDim),
+          ),
+        ],
       ],
     );
     return _TwoColumns(left: question, right: result);
@@ -545,9 +622,12 @@ class _Scores extends StatelessWidget {
 
 /// Имена игроков плашками; отметка — уже ответил.
 class _Chips extends StatelessWidget {
-  const _Chips({required this.names});
+  const _Chips({required this.names, this.host});
 
   final List<(String, bool)> names;
+
+  /// Имя ведущего — со звёздочкой.
+  final String? host;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -569,6 +649,10 @@ class _Chips extends StatelessWidget {
             children: [
               if (done) ...[
                 const Icon(Icons.check_rounded, color: Palette.mint, size: 16),
+                const SizedBox(width: 4),
+              ],
+              if (name == host) ...[
+                const Icon(Icons.star_rounded, color: Palette.amber, size: 16),
                 const SizedBox(width: 4),
               ],
               Text(name, style: font(15, 700)),

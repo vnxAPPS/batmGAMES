@@ -249,4 +249,34 @@ void main() {
     expect(ConnectHost.ports, [55555, 44444, 33333, 22222, 11111, 0]);
     expect(defaultScreenPort, 55555);
   });
+
+  test('phones learn who is the host; only the host phone moves on', () async {
+    final a = await Phone.connect(port);
+    a.send({'t': 'join', 'name': 'Аня'});
+    await a.until(() => a.state['phase'] == 'lobby');
+    final b = await Phone.connect(port);
+    b.send({'t': 'join', 'name': 'Боря'});
+    await b.until(() => (b.state['players'] as List?)?.length == 2);
+    expect(b.state['host'], isFalse);
+    expect(b.state['hostName'], 'Аня');
+    await a.until(() => a.state['host'] == true);
+    final asks = <PartyPlayer>[];
+    final sub = host.room.nextRequests.listen(asks.add);
+    b.send({'t': 'next'});
+    a.send({'t': 'next'});
+    final deadline = DateTime.now().add(const Duration(seconds: 5));
+    while (asks.isEmpty && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(asks.map((p) => p.name), ['Аня']);
+    // Отсчёт до следующего вопроса доходит до телефонов.
+    host.room.ask(const PartyQuestion(options: ['x', 'y'], answer: 0));
+    host.room.reveal();
+    host.room.countdown(const Duration(seconds: 15));
+    await b.until(() => b.state['nextIn'] != null);
+    expect(b.state['nextIn'], inInclusiveRange(14, 15));
+    await sub.cancel();
+    await a.ws.close();
+    await b.ws.close();
+  });
 }

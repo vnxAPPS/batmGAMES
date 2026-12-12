@@ -474,6 +474,11 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Leave the test?'), findsOneWidget);
+      // Окно компактное, а не во весь телевизор.
+      expect(
+        tester.getSize(find.byKey(const Key('app-dialog'))).width,
+        lessThanOrEqualTo(400),
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.select);

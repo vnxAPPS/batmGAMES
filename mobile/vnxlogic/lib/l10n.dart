@@ -190,10 +190,21 @@ class L10n {
     '3. Telefonda adını yaz ve “Oyna”ya dokun: oyuncu burada görünür.',
   );
   String get connectStep4 => _s(
-    '4. Когда все на месте, нажмите «Начать игру».',
-    '4. When everyone is here, press “Start the game”.',
-    '4. Herkes gelince “Oyunu başlat”a bas.',
+    '4. Когда все на месте, ведущий ★ (кто подключился первым) нажимает «Начать игру» на своём телефоне — или «ОК» на пульте.',
+    '4. When everyone is here, the host ★ (whoever joined first) taps “Start the game” on their phone, or press OK on the remote.',
+    '4. Herkes gelince yönetici ★ (ilk bağlanan) telefonundan “Oyunu başlat”a dokunur ya da kumandada OK’e basılır.',
   );
+  String hostStarts(String name) => _s(
+    'Ведущий ★ $name может начать игру со своего телефона',
+    'The host ★ $name can start the game from their phone',
+    'Yönetici ★ $name oyunu telefonundan başlatabilir',
+  );
+  String hostNext(String name) => _s(
+    'Ведущий ★ $name может нажать «Дальше» на телефоне',
+    'The host ★ $name can tap “Next” on their phone',
+    'Yönetici ★ $name telefonundan “Devam”a dokunabilir',
+  );
+  String withSeconds(String label, int s) => '$label · $s';
   String get waitingPlayers =>
       _s('Ждём игроков…', 'Waiting for players…', 'Oyuncular bekleniyor…');
   String phoneRequests(int n) => _s(

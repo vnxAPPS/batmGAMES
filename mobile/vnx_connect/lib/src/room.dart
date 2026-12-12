@@ -71,8 +71,10 @@ class PartyRoom {
     Random? random,
     Stopwatch? clock,
     String Function(int n)? defaultName,
+    DateTime Function()? now,
   }) : _random = random ?? Random.secure(),
        _clock = clock ?? Stopwatch(),
+       _now = now ?? DateTime.now,
        defaultName = defaultName ?? ((n) => 'Player $n');
 
   final int maxPlayers;
@@ -82,7 +84,9 @@ class PartyRoom {
   String Function(int n) defaultName;
   final Random _random;
   final Stopwatch _clock;
+  final DateTime Function() _now;
   final _changes = StreamController<void>.broadcast();
+  final _nextRequests = StreamController<PartyPlayer>.broadcast();
 
   final List<PartyPlayer> players = [];
   RoomPhase phase = RoomPhase.lobby;
@@ -94,8 +98,33 @@ class PartyRoom {
   RoundResult? last;
   int _nextId = 1;
 
+  /// Когда игра сама перейдёт дальше после итога раунда; `null` — сама
+  /// не перейдёт.
+  DateTime? autoNextAt;
+
   /// Любое изменение: игрок пришёл или ушёл, ответ, раунд.
   Stream<void> get changes => _changes.stream;
+
+  /// Ведущий нажал на телефоне «Начать игру», «Дальше» или «Сыграть ещё».
+  /// Что это значит сейчас, решает игра.
+  Stream<PartyPlayer> get nextRequests => _nextRequests.stream;
+
+  /// Ведущий — первый по порядку подключения из тех, кто на связи. С его
+  /// телефона игру можно вести без пульта телевизора.
+  PartyPlayer? get host {
+    for (final p in players) {
+      if (p.connected) return p;
+    }
+    return null;
+  }
+
+  /// Сколько секунд осталось до перехода дальше (с округлением вверх).
+  int? get nextIn {
+    final at = autoNextAt;
+    if (at == null) return null;
+    final ms = at.difference(_now()).inMilliseconds;
+    return ms <= 0 ? 0 : (ms + 999) ~/ 1000;
+  }
 
   void _changed() {
     if (!_changes.isClosed) _changes.add(null);
@@ -138,8 +167,23 @@ class PartyRoom {
     _changed();
   }
 
+  /// Запрос «дальше» с телефона: только от ведущего и только там, где
+  /// «дальше» есть — в лобби, на итоге раунда и на итогах игры.
+  bool requestNext(PartyPlayer p) {
+    if (p != host || phase == RoomPhase.question) return false;
+    if (!_nextRequests.isClosed) _nextRequests.add(p);
+    return true;
+  }
+
+  /// Перейти дальше само через [delay] (телефоны показывают отсчёт).
+  void countdown(Duration delay) {
+    autoNextAt = _now().add(delay);
+    _changed();
+  }
+
   /// Показать вопрос: часы пошли.
   void ask(PartyQuestion q) {
+    autoNextAt = null;
     question = q;
     round += 1;
     answers.clear();
@@ -187,6 +231,7 @@ class PartyRoom {
   }
 
   void finish() {
+    autoNextAt = null;
     phase = RoomPhase.over;
     _changed();
   }
@@ -200,6 +245,7 @@ class PartyRoom {
     round = 0;
     question = null;
     last = null;
+    autoNextAt = null;
     answers.clear();
     phase = RoomPhase.lobby;
     _changed();
@@ -209,7 +255,10 @@ class PartyRoom {
   int placeOf(PartyPlayer p) =>
       1 + players.where((o) => o.score > p.score).length;
 
-  void dispose() => _changes.close();
+  void dispose() {
+    _changes.close();
+    _nextRequests.close();
+  }
 
   String _uniqueName(String raw) {
     var name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');

@@ -113,4 +113,51 @@ void main() {
       expect(PartyRoom().join('')!.name, 'Player 1');
     },
   );
+
+  test('the host is the first player still connected', () {
+    final room = PartyRoom();
+    expect(room.host, isNull);
+    final a = room.join('A')!;
+    final b = room.join('B')!;
+    expect(room.host, a);
+    room.ask(const PartyQuestion(options: ['x', 'y'], answer: 0));
+    room.leave(a);
+    expect(room.host, b, reason: 'A dropped out mid-game');
+    room.join('', token: a.token);
+    expect(room.host, a, reason: 'A is back');
+  });
+
+  test('only the host can move on, and never past an open question', () async {
+    final room = PartyRoom();
+    final a = room.join('A')!;
+    final b = room.join('B')!;
+    final got = <PartyPlayer>[];
+    final sub = room.nextRequests.listen(got.add);
+    expect(room.requestNext(b), isFalse);
+    expect(room.requestNext(a), isTrue);
+    room.ask(const PartyQuestion(options: ['x', 'y'], answer: 0));
+    expect(room.requestNext(a), isFalse);
+    room.reveal();
+    expect(room.requestNext(a), isTrue);
+    await Future<void>.delayed(Duration.zero);
+    expect(got, [a, a]);
+    await sub.cancel();
+  });
+
+  test('the countdown shows whole seconds and clears on the next round', () {
+    var now = DateTime(2026, 12, 12, 20);
+    final room = PartyRoom(now: () => now);
+    room.join('A');
+    room.ask(const PartyQuestion(options: ['x', 'y'], answer: 0));
+    room.reveal();
+    expect(room.nextIn, isNull);
+    room.countdown(const Duration(seconds: 15));
+    expect(room.nextIn, 15);
+    now = now.add(const Duration(milliseconds: 1500));
+    expect(room.nextIn, 14);
+    now = now.add(const Duration(seconds: 20));
+    expect(room.nextIn, 0);
+    room.ask(const PartyQuestion(options: ['x', 'y'], answer: 1));
+    expect(room.nextIn, isNull);
+  });
 }
