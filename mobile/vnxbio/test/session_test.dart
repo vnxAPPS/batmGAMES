@@ -7,6 +7,15 @@ import 'package:vnxbio/logic/session.dart';
 import 'package:vnxbio/results.dart';
 
 void main() {
+  test('FNV-1a matches the reference values', () {
+    // Значения из спецификации FNV (draft-eastlake-fnv), 32 бита.
+    expect(fnv1a(''), 0x811c9dc5);
+    expect(fnv1a('a'), 0xe40c292c);
+    expect(fnv1a('foobar'), 0xbf9cf968);
+    // Как на телефоне в CI (сборка 497821): какао — четвёртый вариант.
+    expect(bank.firstWhere((q) => q.id == 'fl-cacao').answer, 3);
+  });
+
   group('bank', () {
     test('every question is valid in all three languages', () {
       final errors = [for (final q in bank) ...q.verify()];

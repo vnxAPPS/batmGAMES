@@ -132,15 +132,7 @@ abstract final class Daily {
   /// Постоянный порядок: по FNV-1a от id (не зависит от версии Dart и
   /// платформы, в отличие от Random с seed).
   static final List<Question> _order = [...bank]
-    ..sort((a, b) => _fnv('day:${a.id}').compareTo(_fnv('day:${b.id}')));
-
-  static int _fnv(String s) {
-    var h = 0x811c9dc5;
-    for (final c in s.codeUnits) {
-      h = ((h ^ c) * 0x01000193) & 0xffffffff;
-    }
-    return h;
-  }
+    ..sort((a, b) => fnv1a('day:${a.id}').compareTo(fnv1a('day:${b.id}')));
 
   static Question questionFor(int day) =>
       _order[(day < 1 ? 0 : day - 1) % _order.length];

@@ -55,6 +55,19 @@ enum Kind {
   compare,
 }
 
+/// FNV-1a, 32 бита. Свой, а не String.hashCode: тот не обязан совпадать
+/// между платформами. Умножение на простое 0x01000193 разложено на части
+/// так, чтобы промежуточные числа не превышали 2^53: в веб-сборке (JS) иначе
+/// теряется точность и номер выходит другим, чем на Android.
+int fnv1a(String s) {
+  var h = 0x811c9dc5;
+  for (final c in s.codeUnits) {
+    h = (h ^ c) & 0xffffffff;
+    h = (h * 0x193 + (h & 0xff) * 0x1000000) & 0xffffffff;
+  }
+  return h;
+}
+
 class TextOption {
   const TextOption(this.text);
   final Tr text;
@@ -167,15 +180,8 @@ class Question {
 
   List<Tr> get _wrongs => kind == Kind.compare ? [other!] : wrong;
 
-  /// Место верного варианта: FNV-1a от id (String.hashCode в Dart не
-  /// обязан совпадать между платформами).
-  int get _slot {
-    var h = 0x811c9dc5;
-    for (final c in id.codeUnits) {
-      h = ((h ^ c) * 0x01000193) & 0xffffffff;
-    }
-    return h % (_wrongs.length + 1);
-  }
+  /// Место верного варианта: по FNV-1a от id.
+  int get _slot => fnv1a(id) % (_wrongs.length + 1);
 
   List<TextOption> get options {
     if (kind == Kind.fact) return factOptions;
