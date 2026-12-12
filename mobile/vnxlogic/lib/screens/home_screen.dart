@@ -11,6 +11,7 @@ import 'settings_screen.dart';
 import 'test_screen.dart';
 import 'textbook_screen.dart';
 import 'training_screen.dart';
+import '../version.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -243,6 +244,14 @@ class _AboutDialog extends StatelessWidget {
               textAlign: TextAlign.center,
               style: font(15, 500, color: Palette.textDim),
             ),
+            if (appVersion.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(
+                l.versionLine(appVersion, appBuild),
+                key: const Key('version'),
+                style: font(13, 600, color: Palette.textDim),
+              ),
+            ],
             const SizedBox(height: 18),
             GhostButton(
               label: l.close,

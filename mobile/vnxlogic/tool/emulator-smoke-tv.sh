@@ -247,6 +247,21 @@ else
   fail=1
 fi
 
+# «О приложении» показывает версию и номер сборки: по ним сразу видно, что
+# стоит на устройстве (сборка старого кода из другой ветки с номером
+# побольше встаёт поверх новой как «обновление»).
+key 4
+sleep 2
+if tap_ui 'О приложении|About' && wait_for 'Версия [0-9]|Version [0-9]'; then
+  ver=$(grep -oE '(Версия|Version) [0-9][^"]*' "$OUT/ui.xml" | head -1)
+  summary "- «О приложении»: $ver"
+  shot about
+  key 4
+else
+  echo "::error::В «О приложении» не видно версии сборки."
+  fail=1
+fi
+
 adb shell ps -A -o PID,NAME > "$OUT/ps.txt" 2>&1
 adb logcat -d -v time > "$OUT/logcat.txt" 2>&1
 if ! grep -q "$PKG" "$OUT/ps.txt"; then

@@ -163,8 +163,11 @@ jobs:
           # нужные самому Flutter. Это сбой репозитория, не кода: повторяем с
           # паузами 2 и 7 минут. Настоящая ошибка сборки упадёт все три раза.
           build() {
-            flutter build appbundle --release --build-number=${{ steps.version.outputs.code }} &&
-            flutter build apk --release --build-number=${{ steps.version.outputs.code }}
+            # Версия и сборка видны в «О приложении»: так сразу понятно, что
+            # стоит на устройстве.
+            ids="--dart-define=VNX_VERSION=${{ steps.version.outputs.name }} --dart-define=VNX_BUILD=${{ steps.version.outputs.code }}"
+            flutter build appbundle --release --build-number=${{ steps.version.outputs.code }} $ids &&
+            flutter build apk --release --build-number=${{ steps.version.outputs.code }} $ids
           }
           for pause in 0 120 420; do
             if [ "$pause" -gt 0 ]; then

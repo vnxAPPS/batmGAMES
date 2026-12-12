@@ -100,6 +100,14 @@ class L10n {
   String get categoryDone =>
       _s('Тема пройдена!', 'Topic complete!', 'Konu tamamlandı!');
   String get about => _s('О приложении', 'About', 'Uygulama hakkında');
+
+  /// «Версия 0.7.2 · сборка 495900» — что именно установлено.
+  String versionLine(String version, String build) {
+    final v = _s('Версия $version', 'Version $version', 'Sürüm $version');
+    if (build.isEmpty) return v;
+    return '$v · ${_s('сборка', 'build', 'derleme')} $build';
+  }
+
   String get aboutText => _s(
     'vnxLOGIC — тест на логику и тренировка рассуждений. '
         'Это не тест IQ: результат показывает, как ты справился с этими задачами. '
