@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'device.dart';
 import 'host/host.dart';
+import 'language.dart';
 import 'results.dart';
 import 'results_scope.dart';
 import 'screens/home_screen.dart';
@@ -32,13 +33,27 @@ Future<void> main() async {
   final results = Results(prefs);
   // В batmGAMES подтягиваем результаты из облака Telegram; в приложении — ничего.
   await Host.instance.attach(results);
-  runApp(VnxLogicApp(results: results, tv: Device.isTv));
+  runApp(
+    VnxLogicApp(
+      results: results,
+      language: AppLanguage(prefs),
+      tv: Device.isTv,
+    ),
+  );
 }
 
 class VnxLogicApp extends StatelessWidget {
-  const VnxLogicApp({super.key, required this.results, this.tv = false});
+  const VnxLogicApp({
+    super.key,
+    required this.results,
+    this.language,
+    this.tv = false,
+  });
 
   final Results results;
+
+  /// Язык из ⚙ «Настроек»; `null` — всегда язык системы.
+  final AppLanguage? language;
 
   /// Запуск на телевизоре: отступы от краёв кадра.
   final bool tv;
@@ -54,37 +69,44 @@ class VnxLogicApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final language = this.language;
+    final app = ListenableBuilder(
+      listenable: language ?? ValueNotifier(null),
+      builder: (context, _) => _app(language?.locale),
+    );
     return ResultsScope(
       results: results,
-      child: MaterialApp(
-        title: 'vnxLOGIC',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        supportedLocales: const [Locale('en'), Locale('ru'), Locale('tr')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        shortcuts: shortcuts,
-        navigatorObservers: [Host.instance.navigatorObserver],
-        // Телевизор может обрезать края кадра: Google советует держать
-        // кнопки и текст в 5% от краёв. Фон при этом идёт до самого края —
-        // отступ добавляется к безопасной зоне, которую учитывают экраны.
-        builder: tv
-            ? (context, child) {
-                final mq = MediaQuery.of(context);
-                return MediaQuery(
-                  data: mq.copyWith(
-                    padding:
-                        mq.padding +
-                        const EdgeInsets.symmetric(
-                          horizontal: 48,
-                          vertical: 27,
-                        ),
-                  ),
-                  child: child!,
-                );
-              }
-            : null,
-        home: const HomeScreen(),
-      ),
+      child: language == null
+          ? app
+          : LanguageScope(language: language, child: app),
     );
   }
+
+  Widget _app(Locale? locale) => MaterialApp(
+    title: 'vnxLOGIC',
+    locale: locale,
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(),
+    supportedLocales: const [Locale('en'), Locale('ru'), Locale('tr')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    shortcuts: shortcuts,
+    navigatorObservers: [Host.instance.navigatorObserver],
+    // Телевизор может обрезать края кадра: Google советует держать
+    // кнопки и текст в 5% от краёв. Фон при этом идёт до самого края —
+    // отступ добавляется к безопасной зоне, которую учитывают экраны.
+    builder: tv
+        ? (context, child) {
+            final mq = MediaQuery.of(context);
+            return MediaQuery(
+              data: mq.copyWith(
+                padding:
+                    mq.padding +
+                    const EdgeInsets.symmetric(horizontal: 48, vertical: 27),
+              ),
+              child: child!,
+            );
+          }
+        : null,
+    home: const HomeScreen(),
+  );
 }

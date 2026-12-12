@@ -35,6 +35,7 @@ button{font:inherit;border:0;cursor:pointer}
 ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
 li{background:#ffffff12;border:1px solid var(--stroke);border-radius:14px;padding:6px 12px;font-size:15px}
 .status{color:var(--dim);font-size:14px;text-align:center;margin-top:auto}
+.langs{display:flex;justify-content:center;gap:18px;font-size:14px}.langs a{color:var(--dim);text-decoration:none;padding:6px}.langs a.on{color:var(--text);font-weight:800}
 .hint{color:var(--dim);font-size:15px;text-align:center;margin:0}
 .star{color:var(--amber)}
 [hidden]{display:none!important}
@@ -51,6 +52,7 @@ li{background:#ffffff12;border:1px solid var(--stroke);border-radius:14px;paddin
 <p class="hint" id="hint" hidden></p>
 <button class="go" id="act" hidden></button>
 <div class="status" id="status"></div>
+<nav class="langs" id="langs"></nav>
 </main>
 <script>
 (function(){
@@ -92,7 +94,12 @@ en:{
  hostIs:function(n){return 'The host ★ '+n+' will start the game'},next:'Next',again:'Play again',
  nextIn:function(n){return 'Next in '+n+' s'},againHost:function(n){return 'The host ★ '+n+' can start a new game'}
 }};
+// Язык — как у телефона; внизу можно выбрать другой (запоминается).
+var saved=store('vnxc-lang');if(saved&&TEXTS[saved])lang=saved;
 var T=TEXTS[lang]||TEXTS.en;
+['ru','en','tr'].forEach(function(c){var a=document.createElement('a');a.href='#';a.textContent=c.toUpperCase();
+ if(c===(TEXTS[lang]?lang:'en'))a.className='on';
+ a.onclick=function(e){e.preventDefault();store('vnxc-lang',c);location.reload()};document.getElementById('langs').appendChild(a)});
 document.documentElement.lang=TEXTS[lang]?lang:'en';
 function $(id){return document.getElementById(id)}
 function txt(id,s){$(id).textContent=s}
