@@ -9,7 +9,7 @@
          экран игры по адресу в домашней сети. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="vnxBIO"
+        android:label="vnxBIOLOGY"
         android:banner="@drawable/banner"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

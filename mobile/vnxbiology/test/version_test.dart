@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vnxbio/l10n.dart';
-import 'package:vnxbio/logic/core.dart';
+import 'package:vnxbiology/l10n.dart';
+import 'package:vnxbiology/logic/core.dart';
 
 void main() {
   test('«О приложении» names the version and the build in three languages', () {

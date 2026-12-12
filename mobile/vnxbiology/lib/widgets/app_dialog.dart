@@ -56,24 +56,40 @@ class AppDialog extends StatelessWidget {
             BoxShadow(color: Color(0x99000000), blurRadius: 40),
           ],
         ),
+        // Текст прокручивается, кнопки всегда видны: на низком экране
+        // телевизора (с отступами от краёв кадра) длинный текст не вылезет.
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (top != null) ...[
-              Center(child: top),
-              const SizedBox(height: 14),
-            ],
-            Text(title, textAlign: TextAlign.center, style: font(20, 800)),
-            if (text != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                text!,
-                textAlign: TextAlign.center,
-                style: font(15, 500, color: Palette.textDim),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (top != null) ...[
+                      Center(child: top),
+                      const SizedBox(height: 14),
+                    ],
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: font(20, 800),
+                    ),
+                    if (text != null) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        text!,
+                        textAlign: TextAlign.center,
+                        style: font(15, 500, color: Palette.textDim),
+                      ),
+                    ],
+                    if (below != null) ...[const SizedBox(height: 10), below!],
+                  ],
+                ),
               ),
-            ],
-            if (below != null) ...[const SizedBox(height: 10), below!],
+            ),
             const SizedBox(height: 20),
             for (var i = 0; i < actions.length; i++) ...[
               if (i > 0) const SizedBox(height: 10),

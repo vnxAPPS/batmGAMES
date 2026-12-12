@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Прогон vnxBIO на эмуляторе: ставит APK, решает загадку дня, проходит
+# Прогон vnxBIOLOGY на эмуляторе: ставит APK, решает загадку дня, проходит
 # викторину «Вперемешку» из 10 вопросов так, как это сделал бы человек
 # (каждый раз нажимает первый вариант), открывает разбор, затем режим
 # «Правда или миф». По дороге снимает скриншоты — они же годятся для
@@ -8,13 +8,13 @@
 # Падает, если APK не ставится, нужная кнопка не нашлась, викторина не
 # дошла до результата или в logcat есть падение приложения.
 #
-# Запуск: bash mobile/vnxbio/tool/emulator-smoke.sh <путь к APK>
+# Запуск: bash mobile/vnxbiology/tool/emulator-smoke.sh <путь к APK>
 set -u
 
 APK=${1:?нужен путь к APK}
 OUT=smoke
-PKG=com.vnxapps.bio
-ACTIVITY=com.vnxapps.vnxbio.MainActivity
+PKG=com.vnxapps.biology
+ACTIVITY=com.vnxapps.vnxbiology.MainActivity
 mkdir -p "$OUT"
 fail=0
 n=0
@@ -81,7 +81,7 @@ seen() {
   grep -qE "(text|content-desc)=\"[^\"]*($1)" "$OUT/ui.xml"
 }
 
-summary "## vnxBIO на эмуляторе"
+summary "## vnxBIOLOGY на эмуляторе"
 summary ""
 if ! adb install -r "$APK" > "$OUT/install.txt" 2>&1; then
   cat "$OUT/install.txt"

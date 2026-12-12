@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 class Device {
   Device._();
 
-  static const _channel = MethodChannel('vnxbio/device');
+  static const _channel = MethodChannel('vnxbiology/device');
 
   static bool isTv = false;
 

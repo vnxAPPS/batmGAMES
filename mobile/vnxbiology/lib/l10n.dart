@@ -175,15 +175,15 @@ class L10n {
   }
 
   String get aboutText => _s(
-    'vnxBIO — обучающая викторина по биологии: растения, животные, тело '
+    'vnxBIOLOGY — обучающая викторина по биологии: растения, животные, тело '
         'человека и микромир. После каждого ответа — короткий разбор. '
         'Без рекламы, без регистрации, работает без интернета. '
         'Приложение не собирает никаких данных.',
-    'vnxBIO is a learning quiz about biology: plants, animals, the human '
+    'vnxBIOLOGY is a learning quiz about biology: plants, animals, the human '
         'body and the microworld. Every answer comes with a short explanation. '
         'No ads, no sign-up, works offline. '
         'The app collects no data at all.',
-    'vnxBIO, biyoloji üzerine öğretici bir bilgi yarışmasıdır: bitkiler, '
+    'vnxBIOLOGY, biyoloji üzerine öğretici bir bilgi yarışmasıdır: bitkiler, '
         'hayvanlar, insan vücudu ve mikro dünya. Her cevaptan sonra kısa bir '
         'açıklama gelir. Reklam yok, kayıt yok, internetsiz çalışır. '
         'Uygulama hiçbir veri toplamaz.',
@@ -203,10 +203,25 @@ class L10n {
     'Play with friends: phones are controllers, the question is on screen',
     'Arkadaşlarla oyna: telefonlar kumanda, soru ekranda',
   );
-  String get connectWebOnly => _s(
-    'vnxCONNECT работает в приложении на телевизоре, планшете или телефоне.',
-    'vnxCONNECT works in the app on a TV, tablet or phone.',
-    'vnxCONNECT televizyon, tablet ya da telefondaki uygulamada çalışır.',
+  String get connectJoinHint => _s(
+    'Присоединиться к игре на телевизоре: этот телефон — пульт',
+    'Join a game on the TV: this phone is the controller',
+    'Televizyondaki oyuna katıl: bu telefon kumanda olur',
+  );
+  String get webJoinCamera => _s(
+    'Проще всего: откройте обычную камеру телефона — iPhone или Android — и наведите на QR-код с экрана. Приложение ставить не нужно.',
+    'Easiest: open the regular camera on your phone, iPhone or Android, and point it at the QR code on the screen. No app needed.',
+    'En kolayı: telefonun (iPhone ya da Android) normal kamerasını aç ve ekrandaki QR koda tut. Uygulama kurmak gerekmez.',
+  );
+  String get webJoinWifi => _s(
+    'Телефон и телевизор должны быть в одной Wi-Fi-сети, VPN на телефоне выключен.',
+    'The phone and the TV must be on the same Wi-Fi, with VPN off on the phone.',
+    'Telefon ve televizyon aynı Wi-Fi ağında olmalı, telefondaki VPN kapalı olmalı.',
+  );
+  String get webJoinOpening => _s(
+    'Открываем пульт в новой вкладке браузера.',
+    'Opening the controller in a new browser tab.',
+    'Kumanda tarayıcıda yeni sekmede açılıyor.',
   );
   String get connectStarting => _s(
     'Запускаем игру в домашней сети…',
@@ -227,9 +242,9 @@ class L10n {
     '1. Telefonlar bu ekranla aynı Wi-Fi ağında olsun. Telefonlarda VPN’i kapat.',
   );
   String get connectStep2 => _s(
-    '2. Наведите обычную камеру телефона на QR-код и нажмите на ссылку — или наберите адрес в браузере. Приложение на телефон ставить не нужно.',
-    '2. Point the regular phone camera at the QR code and tap the link, or type the address in a browser. No app needed on the phone.',
-    '2. Telefonun normal kamerasını QR koda tut ve bağlantıya dokun ya da adresi tarayıcıya yaz. Telefona uygulama kurmak gerekmez.',
+    '2. Наведите обычную камеру телефона — iPhone или Android — на QR-код и нажмите на ссылку, или наберите адрес в браузере. Приложение на телефон ставить не нужно.',
+    '2. Point the regular camera of any phone, iPhone or Android, at the QR code and tap the link, or type the address in a browser. No app needed on the phone.',
+    '2. Herhangi bir telefonun (iPhone ya da Android) normal kamerasını QR koda tut ve bağlantıya dokun ya da adresi tarayıcıya yaz. Telefona uygulama kurmak gerekmez.',
   );
   String get connectStep3 => _s(
     '3. На телефоне введите имя и нажмите «Играть» — игрок появится здесь.',
@@ -274,9 +289,9 @@ class L10n {
   String get joinTitle =>
       _s('Играть с телефона', 'Play from your phone', 'Telefondan oyna');
   String get joinIntro => _s(
-    'Вопросы показывает телевизор или планшет: откройте там vnxBIO → ⚙ Настройки → vnxCONNECT. На экране появится QR-код.',
-    'The questions are shown on a TV or tablet: open vnxBIO there → ⚙ Settings → vnxCONNECT. A QR code appears on the screen.',
-    'Sorular televizyonda ya da tablette görünür: orada vnxBIO → ⚙ Ayarlar → vnxCONNECT’i aç. Ekranda bir QR kod belirir.',
+    'Вопросы показывает телевизор или планшет: откройте там vnxBIOLOGY → ⚙ Настройки → vnxCONNECT. На экране появится QR-код.',
+    'The questions are shown on a TV or tablet: open vnxBIOLOGY there → ⚙ Settings → vnxCONNECT. A QR code appears on the screen.',
+    'Sorular televizyonda ya da tablette görünür: orada vnxBIOLOGY → ⚙ Ayarlar → vnxCONNECT’i aç. Ekranda bir QR kod belirir.',
   );
   String get openCamera =>
       _s('Открыть камеру', 'Open the camera', 'Kamerayı aç');

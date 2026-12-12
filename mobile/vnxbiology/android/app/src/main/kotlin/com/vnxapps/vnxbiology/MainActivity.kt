@@ -1,4 +1,4 @@
-package com.vnxapps.vnxbio
+package com.vnxapps.vnxbiology
 
 import android.app.UiModeManager
 import android.content.ActivityNotFoundException
@@ -15,7 +15,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vnxbio/device")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vnxbiology/device")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "isTv" -> result.success(isTv())

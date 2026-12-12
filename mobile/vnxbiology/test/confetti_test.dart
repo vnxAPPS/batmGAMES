@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vnxbio/logic/session.dart';
-import 'package:vnxbio/screens/result_screen.dart';
-import 'package:vnxbio/theme.dart';
-import 'package:vnxbio/widgets/confetti.dart';
+import 'package:vnxbiology/logic/session.dart';
+import 'package:vnxbiology/screens/result_screen.dart';
+import 'package:vnxbiology/theme.dart';
+import 'package:vnxbiology/widgets/confetti.dart';
 
 Widget _app(Widget home) => MaterialApp(
   theme: buildTheme(),

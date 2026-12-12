@@ -17,6 +17,7 @@ extension type _Batm._(JSObject _) implements JSObject {
   external _Records get records;
   external _Back get back;
   external void haptic(String type);
+  external void openLink(String url);
 }
 
 extension type _Store._(JSObject _) implements JSObject {
@@ -34,6 +35,9 @@ extension type _Back._(JSObject _) implements JSObject {
   external JSFunction show(JSFunction handler);
 }
 
+@JS('open')
+external JSAny? _windowOpen(String url, String target, String features);
+
 @JS('location')
 external _Location get _location;
 
@@ -49,10 +53,10 @@ class Host implements GameHost {
 
   static final GameHost instance = Host._();
 
-  static const slug = 'vnxbio';
+  static const slug = 'vnxbiology';
   static const progressKey = 'results';
 
-  /// Каталог batmGAMES относительно сборки (docs/vnxbio/play/).
+  /// Каталог batmGAMES относительно сборки (docs/vnxbiology/play/).
   static const catalog = '../../';
 
   @override
@@ -140,5 +144,20 @@ class Host implements GameHost {
       Haptic.correct => 'success',
       Haptic.wrong => 'error',
     });
+  }
+
+  @override
+  Future<bool> openLink(String url) async {
+    try {
+      final batm = _batm;
+      if (batm != null) {
+        batm.openLink(url);
+      } else {
+        _windowOpen(url, '_blank', 'noopener');
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }

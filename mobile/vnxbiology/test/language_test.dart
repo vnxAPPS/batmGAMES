@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vnxbio/language.dart';
-import 'package:vnxbio/main.dart';
-import 'package:vnxbio/results.dart';
+import 'package:vnxbiology/language.dart';
+import 'package:vnxbiology/main.dart';
+import 'package:vnxbiology/results.dart';
 
 void _still(WidgetTester tester) {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -33,7 +33,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final language = AppLanguage(prefs);
     await tester.pumpWidget(
-      VnxBioApp(results: Results(prefs), language: language),
+      VnxBiologyApp(results: Results(prefs), language: language),
     );
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsNothing);

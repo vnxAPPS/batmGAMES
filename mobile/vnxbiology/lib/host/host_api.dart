@@ -28,4 +28,8 @@ abstract class GameHost {
   Future<void> attach(Results results);
 
   void haptic(Haptic kind);
+
+  /// Открыть ссылку вне игры: в Telegram — во внешнем браузере, в браузере —
+  /// в новой вкладке. `false` — открыть нечем (в приложении не нужно).
+  Future<bool> openLink(String url);
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds vnxBIO for the web and publishes it to batmGAMES:
-#   docs/vnxbio/play/  →  https://vnxapps.github.io/batmGAMES/vnxbio/play/
+# Builds vnxBIOLOGY for the web and publishes it to batmGAMES:
+#   docs/vnxbiology/play/  →  https://vnxapps.github.io/batmGAMES/vnxbiology/play/
 #
 # Only what the game loads is published: one CanvasKit build (canvaskit.js
 # + canvaskit.wasm, see web/flutter_bootstrap.js), no debug symbols, no
@@ -12,8 +12,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(git rev-parse --show-toplevel)"
-DEST="$ROOT/docs/vnxbio/play"
-BASE="/batmGAMES/vnxbio/play/"
+DEST="$ROOT/docs/vnxbiology/play"
+BASE="/batmGAMES/vnxbiology/play/"
 
 if [[ "${1:-}" != "--no-build" ]]; then
   version=$(sed -nE 's/^version: ([0-9.]+)\+.*/\1/p' pubspec.yaml)

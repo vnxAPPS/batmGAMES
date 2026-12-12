@@ -1,5 +1,5 @@
-name: vnxbio
-description: "vnxBIO: викторина о живой природе. Без рекламы, без сети, без сбора данных."
+name: vnxbiology
+description: "vnxBIOLOGY: викторина о живой природе. Без рекламы, без сети, без сбора данных."
 publish_to: 'none'
 version: 0.1.0+1
 

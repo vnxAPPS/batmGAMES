@@ -1,9 +1,9 @@
-"""Рисует значки vnxBIO и картинки для Google Play.
+"""Рисует значки vnxBIOLOGY и картинки для Google Play.
 
 Знак — листок с прожилкой в кольце (как LogoMark в приложении), от зелени
 листа к бирюзе, на глубоком лесном фоне.
 
-Запуск из mobile/vnxbio:  python tool/make_icons.py
+Запуск из mobile/vnxbiology:  python tool/make_icons.py
 Нужен Pillow. Шрифт берётся из assets/fonts/Manrope.ttf.
 """
 from pathlib import Path
@@ -195,7 +195,7 @@ def store():
     x = 390
     d.text((x, 200), "vnx", font=font(96, 500), fill=DIM, anchor="ls")
     vnx_w = d.textlength("vnx", font=font(96, 500))
-    d.text((x + vnx_w, 200), "BIO", font=font(96, 800), fill=VIOLET, anchor="ls")
+    d.text((x + vnx_w, 200), "BIOLOGY", font=font(96, 800), fill=VIOLET, anchor="ls")
     d.text((x, 270), "Викторина о живой природе", font=font(40, 700), fill=TEXT, anchor="ls")
     d.text((x, 325), "флора · фауна · человек · микромир", font=font(26, 600), fill=DIM, anchor="ls")
     fg.convert("RGB").save(STORE / "feature-1024x500.png")
@@ -213,7 +213,7 @@ def tv():
         gap = round(h * 0.12)
 
         def text_w(size):
-            return d.textlength("vnx", font=font(size, 500)) + d.textlength("BIO", font=font(size, 800))
+            return d.textlength("vnx", font=font(size, 500)) + d.textlength("BIOLOGY", font=font(size, 800))
 
         # Шрифт подбираем так, чтобы знак и надпись заняли 80% ширины.
         size = round(h * 0.3)
@@ -226,7 +226,7 @@ def tv():
         ty = h // 2
         d.text((tx, ty), "vnx", font=font(size, 500), fill=DIM, anchor="lm")
         vnx_w = d.textlength("vnx", font=font(size, 500))
-        d.text((tx + vnx_w, ty), "BIO", font=font(size, 800), fill=VIOLET, anchor="lm")
+        d.text((tx + vnx_w, ty), "BIOLOGY", font=font(size, 800), fill=VIOLET, anchor="lm")
         return img.convert("RGB")
 
     out = RES / "drawable-xhdpi"

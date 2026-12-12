@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vnxbio/logic/questions.dart';
-import 'package:vnxbio/logic/session.dart';
-import 'package:vnxbio/results.dart';
+import 'package:vnxbiology/logic/questions.dart';
+import 'package:vnxbiology/logic/session.dart';
+import 'package:vnxbiology/results.dart';
 
 void main() {
   test('FNV-1a matches the reference values', () {

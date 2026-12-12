@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Прогон vnxBIO на эмуляторе Android TV только пультом: «ОК», стрелки и
+# Прогон vnxBIOLOGY на эмуляторе Android TV только пультом: «ОК», стрелки и
 # «Назад», без касаний экрана. Проверяет, что игра есть в лаунчере
 # телевизора, экран горизонтальный, загадка дня и викторина открываются с
 # пульта и ответ выбирается стрелками и «ОК». По дороге снимает скриншоты 1920×1080 для
 # страницы приложения (раздел Android TV в Google Play).
 #
-# Запуск: bash mobile/vnxbio/tool/emulator-smoke-tv.sh <путь к APK>
+# Запуск: bash mobile/vnxbiology/tool/emulator-smoke-tv.sh <путь к APK>
 set -u
 
 APK=${1:?нужен путь к APK}
 OUT=smoke-tv
-PKG=com.vnxapps.bio
-ACTIVITY=com.vnxapps.vnxbio.MainActivity
+PKG=com.vnxapps.biology
+ACTIVITY=com.vnxapps.vnxbiology.MainActivity
 mkdir -p "$OUT"
 fail=0
 n=0
@@ -73,7 +73,7 @@ key() {
 }
 
 
-summary "## vnxBIO на Android TV"
+summary "## vnxBIOLOGY на Android TV"
 summary ""
 if ! adb install -r "$APK" > "$OUT/install.txt" 2>&1; then
   cat "$OUT/install.txt"
@@ -215,7 +215,7 @@ if tap_ui 'Настройки|Settings' && wait_for 'vnxCONNECT'; then
       echo "::error::Телевизор не отдаёт страницу-пульт на порту 55555."
       fail=1
     fi
-    node mobile/vnxbio/tool/connect-phones.mjs 55555 > "$OUT/phones.log" 2>&1 &
+    node mobile/vnxbiology/tool/connect-phones.mjs 55555 > "$OUT/phones.log" 2>&1 &
     phones=$!
     if wait_for 'Боря' && wait_for 'Аня'; then
       summary "- два телефона в лобби"

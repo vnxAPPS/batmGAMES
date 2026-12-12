@@ -17,7 +17,7 @@ val keyProperties = Properties().apply {
 val hasReleaseKey = keyProperties.getProperty("storeFile") != null
 
 android {
-    namespace = "com.vnxapps.vnxbio"
+    namespace = "com.vnxapps.vnxbiology"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -28,7 +28,7 @@ android {
 
     defaultConfig {
         // Имя пакета в Google Play. После первой загрузки менять нельзя.
-        applicationId = "com.vnxapps.bio"
+        applicationId = "com.vnxapps.biology"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

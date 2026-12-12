@@ -61,19 +61,22 @@ vnxMATH переводится на турецкий после 13.12.
 аккаунтом. Образец — `lib/language.dart` в vnxLOGIC 0.7.5. Пульт
 vnxCONNECT на телефоне — по языку телефона, внизу ссылки RU · EN · TR.
 
-## Следующие игры: vnxBIO и vnxINFO (план 2026-12-12)
+## Следующие игры: vnxBIOLOGY и vnxINFORMATICS (план 2026-12-12)
 
 Биология и информатика для начинающих (пути «Основы», Android, iPhone,
 Windows, Mac) в формате обучающей викторины: урок → тренировка с разбором
 → тест → vnxCONNECT, плюс «загадка дня». Структура, примеры вопросов и
 разрешённые источники (OpenStax CC BY 4.0, Teach Computing OGL v3; без NC и
-SA-наборов) — в `mobile/plans/vnxbio-vnxinfo.md`.
+SA-наборов) — в `mobile/plans/vnxbiology-vnxinformatics.md`.
 
-**vnxBIO — третья игра (решение 2026-12-12).** Версия 0.1 на движке vnxLOGIC:
+**vnxBIOLOGY — третья игра (решение 2026-12-12).** Версия 0.1 на движке vnxLOGIC:
 режимы Флора, Фауна, Человек, Микромир, Вперемешку, «Правда или миф» и
-загадка дня; 92 вопроса на трёх языках; ветка `claude/vnxbio`, пакет
-`com.vnxapps.bio`. Исследование GitHub и Product Hunt, лицензии и следующие
-режимы — в `mobile/plans/vnxbio.md`.
+загадка дня; 92 вопроса на трёх языках; ветка `claude/vnxbiology`, пакет
+`com.vnxapps.biology`. Исследование GitHub и Product Hunt, лицензии и следующие
+режимы — в `mobile/plans/vnxbiology.md`. Названия игр (решение 2026-12-12):
+**vnxBIOLOGY** и **vnxINFORMATICS**. Игроки с iPhone входят в игру на
+телевизоре камерой (QR → пульт в Safari) или из веб-версии на batmGAMES:
+⚙ → vnxCONNECT → адрес с экрана.
 
 ## vnxCONNECT и монетизация (решения 2026-12-09)
 

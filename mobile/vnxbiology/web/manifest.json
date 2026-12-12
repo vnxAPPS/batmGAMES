@@ -1,6 +1,6 @@
 {
-  "name": "vnxBIO",
-  "short_name": "vnxBIO",
+  "name": "vnxBIOLOGY",
+  "short_name": "vnxBIOLOGY",
   "description": "Викторина о живой природе: растения, животные, тело человека и микромир.",
   "start_url": ".",
   "display": "standalone",

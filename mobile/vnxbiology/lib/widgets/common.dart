@@ -455,7 +455,7 @@ class RoundIconButton extends StatelessWidget {
   }
 }
 
-/// Знак vnxBIO: ромб ◇ — контур, внутри закрашенный ромб и точка.
+/// Знак vnxBIOLOGY: ромб ◇ — контур, внутри закрашенный ромб и точка.
 class LogoMark extends StatelessWidget {
   const LogoMark({super.key, this.size = 88});
 
@@ -468,7 +468,7 @@ class LogoMark extends StatelessWidget {
   );
 }
 
-/// Знак vnxBIO: листок с прожилкой в кольце.
+/// Знак vnxBIOLOGY: листок с прожилкой в кольце.
 class _MarkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {

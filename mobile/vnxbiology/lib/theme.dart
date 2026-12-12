@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Палитра vnxBIO: глубокий лесной фон, акцент — от зелени листа к
+/// Палитра vnxBIOLOGY: глубокий лесной фон, акцент — от зелени листа к
 /// бирюзе воды, знак — листок.
 abstract final class Palette {
   static const bgTop = Color(0xFF0C2A27);

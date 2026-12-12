@@ -1,4 +1,4 @@
-# vnxBIO — викторина о живой природе (mobile/vnxbio, Flutter, Android).
+# vnxBIOLOGY — викторина о живой природе (mobile/vnxbiology, Flutter, Android).
 #
 # Конвейер: анализ и тесты (проверка каждого вопроса банка на трёх языках,
 # раскладка на трёх экранах) → подписанная сборка AAB/APK с проверками →
@@ -8,30 +8,30 @@
 # Ключ загрузки общий для всех мобильных игр репозитория: секреты
 # ANDROID_KEYSTORE, ANDROID_KEY_ALIAS, ANDROID_STORE_PASSWORD,
 # ANDROID_KEY_PASSWORD (как создать — mobile/SIGNING.md).
-name: vnxbio-android
+name: vnxbiology-android
 
 on:
   push:
     paths:
-      - mobile/vnxbio/**
+      - mobile/vnxbiology/**
       - mobile/vnx_connect/**
-      - .github/workflows/vnxbio-android.yaml
+      - .github/workflows/vnxbiology-android.yaml
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: vnxbio-${{ github.ref }}
+  group: vnxbiology-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   FLUTTER_VERSION: 3.47.6
-  APP_ID: com.vnxapps.bio
+  APP_ID: com.vnxapps.biology
 
 defaults:
   run:
-    working-directory: mobile/vnxbio
+    working-directory: mobile/vnxbiology
 
 jobs:
   test:
@@ -89,9 +89,9 @@ jobs:
           # много запросов» на общие адреса GitHub.
           cache: gradle
           cache-dependency-path: |
-            mobile/vnxbio/android/*.gradle*
-            mobile/vnxbio/android/app/*.gradle*
-            mobile/vnxbio/android/gradle/wrapper/gradle-wrapper.properties
+            mobile/vnxbiology/android/*.gradle*
+            mobile/vnxbiology/android/app/*.gradle*
+            mobile/vnxbiology/android/gradle/wrapper/gradle-wrapper.properties
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -210,7 +210,7 @@ jobs:
             exit 1
           fi
           {
-            echo "## vnxBIO"
+            echo "## vnxBIOLOGY"
             echo ""
             echo "| | |"
             echo "|---|---|"
@@ -230,17 +230,17 @@ jobs:
       - name: Собрать артефакты
         id: meta
         run: |
-          mkdir -p ../../dist-bio
-          cp build/app/outputs/bundle/release/app-release.aab ../../dist-bio/vnxBIO-play.aab
-          cp build/app/outputs/flutter-apk/app-release.apk ../../dist-bio/vnxBIO.apk
+          mkdir -p ../../dist-biology
+          cp build/app/outputs/bundle/release/app-release.aab ../../dist-biology/vnxBIOLOGY-play.aab
+          cp build/app/outputs/flutter-apk/app-release.apk ../../dist-biology/vnxBIOLOGY.apk
           suffix=""
           [ "${{ steps.signing.outputs.release }}" = "true" ] || suffix="-DEBUGKEY"
-          echo "artifact=vnxbio-${{ steps.version.outputs.code }}$suffix" >> "$GITHUB_OUTPUT"
+          echo "artifact=vnxbiology-${{ steps.version.outputs.code }}$suffix" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v6
         with:
           name: ${{ steps.meta.outputs.artifact }}
-          path: dist-bio/
+          path: dist-biology/
           retention-days: 30
 
   smoke:
@@ -256,7 +256,7 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           name: ${{ needs.build.outputs.artifact }}
-          path: dist-bio
+          path: dist-biology
 
       - name: Включить KVM
         run: |
@@ -276,7 +276,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash mobile/vnxbio/tool/emulator-smoke.sh dist-bio/vnxBIO.apk
+          script: bash mobile/vnxbiology/tool/emulator-smoke.sh dist-biology/vnxBIOLOGY.apk
 
       - uses: actions/upload-artifact@v6
         if: always()
@@ -298,7 +298,7 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           name: ${{ needs.build.outputs.artifact }}
-          path: dist-bio
+          path: dist-biology
 
       - name: Включить KVM
         run: |
@@ -323,7 +323,7 @@ jobs:
           profile: tv_1080p
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash mobile/vnxbio/tool/emulator-smoke-tv.sh dist-bio/vnxBIO.apk
+          script: bash mobile/vnxbiology/tool/emulator-smoke-tv.sh dist-biology/vnxBIOLOGY.apk
 
       - uses: actions/upload-artifact@v6
         if: always()

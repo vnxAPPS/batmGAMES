@@ -39,6 +39,24 @@
       "studio": "vnxAPPS"
     },
     {
+      "slug": "vnxbiology",
+      "type": "app",
+      "status": "live",
+      "url": "vnxbiology/play/",
+      "icon": "vnxbiology/logo.png",
+      "title": { "ru": "vnxBIOLOGY", "en": "vnxBIOLOGY" },
+      "description": {
+        "ru": "Викторина о живой природе: растения, животные, тело человека, микромир. Загадка дня.",
+        "en": "A quiz about living things: plants, animals, the human body, the microworld. Riddle of the day."
+      },
+      "emoji": "🌿",
+      "color": "#7FE08A",
+      "category": "education",
+      "badge": "new",
+      "wide": true,
+      "studio": "vnxAPPS"
+    },
+    {
       "slug": "runner",
       "type": "module",
       "status": "live",

@@ -67,7 +67,7 @@ class HomeScreen extends StatelessWidget {
                 child: ShaderMask(
                   shaderCallback: (r) => Palette.accentGradient.createShader(r),
                   child: Text(
-                    'BIO',
+                    'BIOLOGY',
                     style: font(compact ? 40 : 46, 800, color: Colors.white),
                   ),
                 ),
@@ -335,7 +335,7 @@ class _AboutDialog extends StatelessWidget {
     final l = L10n.of(context);
     return AppDialog(
       top: const LogoMark(size: 56),
-      title: 'vnxBIO',
+      title: 'vnxBIOLOGY',
       text: l.aboutText,
       below: appVersion.isEmpty
           ? null

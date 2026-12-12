@@ -42,11 +42,21 @@ class SettingsScreen extends StatelessWidget {
               ),
             )
           else
-            Glass(
-              child: Text(
-                l.connectWebOnly,
-                key: const Key('vnxconnect-unavailable'),
-                style: font(15, 500, color: Palette.textDim),
+            // Веб-версия (batmGAMES, в том числе на iPhone): этот телефон —
+            // пульт игры, которую ведёт телевизор с приложением.
+            LinkCard(
+              key: const Key('vnxconnect-join'),
+              title: 'vnxCONNECT',
+              subtitle: l.connectJoinHint,
+              autofocus: true,
+              highlight: true,
+              leading: const Icon(
+                Icons.smartphone_rounded,
+                color: Palette.accentLight,
+                size: 30,
+              ),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => buildJoinScreen()),
               ),
             ),
           if (LanguageScope.maybeOf(context) case final language?) ...[

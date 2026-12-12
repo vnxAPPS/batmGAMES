@@ -1,4 +1,4 @@
-// Вопросы vnxBIO: модель и банк.
+// Вопросы vnxBIOLOGY: модель и банк.
 
 export 'bank.dart';
 export 'core.dart';

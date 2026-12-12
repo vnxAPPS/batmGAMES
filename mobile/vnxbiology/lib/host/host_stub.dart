@@ -30,4 +30,7 @@ class Host implements GameHost {
         HapticFeedback.heavyImpact();
     }
   }
+
+  @override
+  Future<bool> openLink(String url) async => false;
 }

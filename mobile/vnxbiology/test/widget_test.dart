@@ -3,16 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vnxbio/device.dart';
-import 'package:vnxbio/logic/questions.dart';
-import 'package:vnxbio/logic/session.dart';
-import 'package:vnxbio/main.dart';
-import 'package:vnxbio/results.dart';
-import 'package:vnxbio/results_scope.dart';
-import 'package:vnxbio/screens/home_screen.dart';
-import 'package:vnxbio/screens/test_screen.dart';
-import 'package:vnxbio/theme.dart';
-import 'package:vnxbio/widgets/question_view.dart';
+import 'package:vnxbiology/device.dart';
+import 'package:vnxbiology/logic/questions.dart';
+import 'package:vnxbiology/logic/session.dart';
+import 'package:vnxbiology/main.dart';
+import 'package:vnxbiology/results.dart';
+import 'package:vnxbiology/results_scope.dart';
+import 'package:vnxbiology/screens/home_screen.dart';
+import 'package:vnxbiology/screens/test_screen.dart';
+import 'package:vnxbiology/theme.dart';
+import 'package:vnxbiology/widgets/question_view.dart';
 
 Future<Results> _results([Map<String, Object> initial = const {}]) async {
   SharedPreferences.setMockInitialValues(initial);
@@ -99,7 +99,7 @@ void main() {
   ) async {
     _still(tester);
     final results = await _results();
-    await tester.pumpWidget(VnxBioApp(results: results));
+    await tester.pumpWidget(VnxBiologyApp(results: results));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('mode-flora')));
     await tester.tap(find.byKey(const Key('mode-flora')));
@@ -126,7 +126,7 @@ void main() {
   ) async {
     _still(tester);
     final results = await _results({'best-mixed': 64});
-    await tester.pumpWidget(VnxBioApp(results: results));
+    await tester.pumpWidget(VnxBiologyApp(results: results));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('mode-mixed')));
     await tester.tap(find.byKey(const Key('mode-mixed')));
@@ -143,7 +143,7 @@ void main() {
   ) async {
     _still(tester);
     final results = await _results();
-    await tester.pumpWidget(VnxBioApp(results: results));
+    await tester.pumpWidget(VnxBiologyApp(results: results));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('mode-myths')));
     await tester.tap(find.byKey(const Key('mode-myths')));
@@ -158,7 +158,7 @@ void main() {
   testWidgets('leaving the quiz asks first and saves nothing', (tester) async {
     _still(tester);
     final results = await _results();
-    await tester.pumpWidget(VnxBioApp(results: results));
+    await tester.pumpWidget(VnxBiologyApp(results: results));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('mode-human')));
     await tester.tap(find.byKey(const Key('mode-human')));
@@ -273,7 +273,7 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     final results = await _results();
-    await tester.pumpWidget(VnxBioApp(results: results, tv: true));
+    await tester.pumpWidget(VnxBiologyApp(results: results, tv: true));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     // Фокус на загадке дня: «ОК» открывает её.
@@ -308,7 +308,7 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     final results = await _results();
-    await tester.pumpWidget(VnxBioApp(results: results, tv: true));
+    await tester.pumpWidget(VnxBiologyApp(results: results, tv: true));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('about')));
     await tester.pumpAndSettle();

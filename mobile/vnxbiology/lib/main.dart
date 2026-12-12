@@ -34,12 +34,16 @@ Future<void> main() async {
   // В batmGAMES подтягиваем результаты из облака Telegram; в приложении — ничего.
   await Host.instance.attach(results);
   runApp(
-    VnxBioApp(results: results, language: AppLanguage(prefs), tv: Device.isTv),
+    VnxBiologyApp(
+      results: results,
+      language: AppLanguage(prefs),
+      tv: Device.isTv,
+    ),
   );
 }
 
-class VnxBioApp extends StatelessWidget {
-  const VnxBioApp({
+class VnxBiologyApp extends StatelessWidget {
+  const VnxBiologyApp({
     super.key,
     required this.results,
     this.language,
@@ -79,7 +83,7 @@ class VnxBioApp extends StatelessWidget {
   }
 
   Widget _app(Locale? locale) => MaterialApp(
-    title: 'vnxBIO',
+    title: 'vnxBIOLOGY',
     locale: locale,
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),

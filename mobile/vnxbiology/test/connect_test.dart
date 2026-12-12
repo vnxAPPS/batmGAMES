@@ -5,15 +5,15 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vnx_connect/vnx_connect.dart';
-import 'package:vnxbio/connect/connect.dart';
-import 'package:vnxbio/connect/join_screen.dart';
-import 'package:vnxbio/connect/party_screen.dart';
-import 'package:vnxbio/logic/bank.dart';
-import 'package:vnxbio/results.dart';
-import 'package:vnxbio/results_scope.dart';
-import 'package:vnxbio/screens/home_screen.dart';
-import 'package:vnxbio/theme.dart';
-import 'package:vnxbio/widgets/common.dart';
+import 'package:vnxbiology/connect/connect.dart';
+import 'package:vnxbiology/connect/join_screen.dart';
+import 'package:vnxbiology/connect/party_screen.dart';
+import 'package:vnxbiology/logic/bank.dart';
+import 'package:vnxbiology/results.dart';
+import 'package:vnxbiology/results_scope.dart';
+import 'package:vnxbiology/screens/home_screen.dart';
+import 'package:vnxbiology/theme.dart';
+import 'package:vnxbiology/widgets/common.dart';
 
 /// Сервер без сокетов: комната настоящая, адрес — выдуманный.
 class FakeParty extends PartyController {
