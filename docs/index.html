@@ -454,7 +454,7 @@
   <header class="header">
     <div class="brand">
       <div class="logo">
-        <span class="batm">batm</span><span class="games">GAMES</span>
+        <span class="batm">batm</span><span class="games">GAMES<span class="cursor" aria-hidden="true">_</span></span>
         <svg class="joystick" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="4.6" r="2.6"></circle>
@@ -528,6 +528,7 @@
     THEMES, initTheme, applyTheme, themeMeta, loadHosts, hostOrder, orderGames,
   } from './_platform/theme.js';
   import { drawCharacter } from './_platform/character.js';
+  import { bindRainToTheme } from './_platform/matrix-rain.js';
 
   const UI = {
     tagline:       { ru: 'Игровая платформа в Telegram', en: 'Games right in Telegram' },
@@ -792,6 +793,7 @@
     ]);
     // Тема: ?theme= → выбор игрока → тема домена → схема Telegram → тёмная.
     const theme = initTheme({ hosts }) || 'dark';
+    bindRainToTheme(); // дождь идёт, пока выбрана «Матрица», в том числе после смены шестерёнкой
     renderCatalog(data, hosts);
     batm.init({
       headerColor: themeMeta(theme).header, backgroundColor: themeMeta(theme).header,
