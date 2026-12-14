@@ -12,10 +12,11 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/confetti.dart';
 import '../widgets/question_view.dart';
+import 'rejoin.dart';
 
 /// Сколько вопросов в игре и сколько секунд на ответ.
 const partyRounds = 10;
-const partySeconds = 20;
+const partySeconds = 30;
 
 /// Через сколько итог раунда сам сменится следующим вопросом: хватает,
 /// чтобы прочитать разбор. Ведущий может перейти раньше со своего телефона,
@@ -276,6 +277,10 @@ class _PartyScreenState extends State<PartyScreen> {
       child: PageFrame(
         title: 'vnxCONNECT · vnxBIOLOGY',
         maxWidth: 900,
+        // Всю игру в углу — адрес и QR: кто случайно вышел, вернётся.
+        trailing: _url != null && _room.phase != RoomPhase.lobby
+            ? RejoinButton(url: _url!)
+            : null,
         child: body,
       ),
     );

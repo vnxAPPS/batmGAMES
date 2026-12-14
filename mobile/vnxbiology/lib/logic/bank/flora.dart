@@ -381,7 +381,7 @@ const flora = <Question>[
     right: Tr("Из семян какао", "Cacao seeds", "Kakao çekirdeklerinden"),
     wrong: [
       Tr("Из зёрен кофе", "Coffee beans", "Kahve çekirdeklerinden"),
-      Tr("Из стручков ванили", "Vanilla pods", "Vanilya çubuklarından"),
+      Tr("Из плодов ванили", "Vanilla fruits", "Vanilya meyvelerinden"),
       Tr("Из кокосовых орехов", "Coconuts", "Hindistan cevizinden"),
     ],
     why: Tr(
@@ -441,6 +441,22 @@ const flora = <Question>[
       "Тонкие колючки почти не испаряют воду и защищают от животных. А фотосинтез у кактуса идёт в толстом зелёном стебле, который запасает воду.",
       "Thin spines lose almost no water and keep animals away. Photosynthesis takes place in the thick green stem, which also stores water.",
       "İnce dikenler neredeyse hiç su kaybettirmez ve hayvanları uzak tutar. Fotosentez ise su da depolayan kalın, yeşil gövdede gerçekleşir.",
+    ),
+  ),
+  Question.fact(
+    id: "fl-vanilla",
+    category: Category.flora,
+    difficulty: 3,
+    statement: Tr(
+      "Плод ванили — коробочка, а не стручок.",
+      "Botanically, a vanilla “pod” is a capsule.",
+      "Botanik açıdan vanilya “çubuğu” bir kapsül meyvedir.",
+    ),
+    truth: true,
+    why: Tr(
+      "Ваниль — орхидея, и её плод — коробочка: созревая, она растрескивается. «Стручком» его называют по привычке, а у ботаников стручок — плод капусты и редьки, у гороха и фасоли — боб.",
+      "Vanilla is an orchid, and its fruit is a capsule that splits open when ripe. Cooks call it a pod or a bean out of habit, but botanically it is neither.",
+      "Vanilya bir orkidedir ve meyvesi, olgunlaşınca çatlayıp açılan bir kapsüldür. Mutfakta ona alışkanlıkla “çubuk” denir, ama botanik açıdan baklagil meyvesi değildir.",
     ),
   ),
 ];

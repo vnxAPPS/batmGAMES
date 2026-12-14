@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../host/host.dart';
 import '../l10n.dart';
@@ -44,10 +45,36 @@ class WebJoinScreen extends StatefulWidget {
 
 enum _Status { idle, bad, opening, failed }
 
+/// Адрес последней игры, в которую входили из этого браузера.
+const webLastScreenKey = 'connect-last';
+
 class _WebJoinScreenState extends State<WebJoinScreen> {
   final _address = TextEditingController(text: '192.168.');
   _Status _status = _Status.idle;
   String _url = '';
+
+  /// Прошлая игра: вышли случайно — одна кнопка.
+  String? _last;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLast();
+  }
+
+  Future<void> _loadLast() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final last = prefs.getString(webLastScreenKey);
+      if (!mounted || last == null || parseWebScreenAddress(last) == null) {
+        return;
+      }
+      setState(() {
+        _last = last;
+        _address.text = last;
+      });
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
@@ -64,6 +91,13 @@ class _WebJoinScreenState extends State<WebJoinScreen> {
     _url = 'http://${a.ip}:${a.port}/';
     final open = widget.openLink ?? Host.instance.openLink;
     final ok = await open(_url);
+    if (ok) {
+      _last = '${a.ip}:${a.port}';
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(webLastScreenKey, _last!);
+      } catch (_) {}
+    }
     if (!mounted) return;
     setState(() => _status = ok ? _Status.opening : _Status.failed);
   }
@@ -108,6 +142,25 @@ class _WebJoinScreenState extends State<WebJoinScreen> {
               ],
             ),
           ),
+          if (_last case final last?) ...[
+            const SizedBox(height: 18),
+            LinkCard(
+              key: const Key('web-join-last'),
+              title: l.joinLast,
+              subtitle: l.lastAddress(last),
+              highlight: true,
+              autofocus: true,
+              leading: const Icon(
+                Icons.history_rounded,
+                color: Palette.accentLight,
+                size: 30,
+              ),
+              onTap: () {
+                _address.text = last;
+                _connect();
+              },
+            ),
+          ],
           const SizedBox(height: 18),
           Text(l.typeAddress, style: font(15, 700, color: Palette.textDim)),
           const SizedBox(height: 8),

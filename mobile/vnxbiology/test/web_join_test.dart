@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vnxbiology/connect/web_join_screen.dart';
 import 'package:vnxbiology/theme.dart';
 
@@ -49,6 +50,7 @@ void main() {
     tester,
   ) async {
     _still(tester);
+    SharedPreferences.setMockInitialValues({});
     final opened = <String>[];
     await tester.pumpWidget(
       _app(
@@ -80,6 +82,32 @@ void main() {
       tester.widget<Text>(find.byKey(const Key('web-join-status'))).data,
       contains('Opening the controller'),
     );
+  });
+
+  testWidgets('the browser remembers the last game: back in one tap', (
+    tester,
+  ) async {
+    _still(tester);
+    SharedPreferences.setMockInitialValues({
+      'connect-last': '192.168.31.213:55555',
+    });
+    final opened = <String>[];
+    await tester.pumpWidget(
+      _app(
+        WebJoinScreen(
+          openLink: (url) async {
+            opened.add(url);
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Back to the last game'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('web-join-last')));
+    await tester.pump();
+    expect(opened, ['http://192.168.31.213:55555/']);
   });
 
   for (final locale in const [Locale('ru'), Locale('tr')]) {
