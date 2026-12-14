@@ -1,4 +1,7 @@
 data/
+# Ресурсы игры sysadmin лежат в папках data/ — это не серверные данные
+!games/sysadmin/public/data/
+!docs/sysadmin/play/data/
 *.db
 *.sqlite
 *.sqlite3

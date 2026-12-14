@@ -1,0 +1,82 @@
+# «Симулятор сисадмина» для batmGAMES — веб-сборка Vite (games/sysadmin → docs/sysadmin/play).
+#
+# Сборка с базой ./ (пути относительные, работают под /batmGAMES/sysadmin/play/) →
+# публикация в docs/ → тесты сайта с новой сборкой (в том числе браузерный прогон) →
+# коммит сборки обратно в ветку.
+#
+# В main сборка попадает только через PR: сюда CI не пишет.
+name: sysadmin-web
+
+on:
+  push:
+    paths:
+      - games/sysadmin/**
+      - .github/workflows/sysadmin-web.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sysadmin-web-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: 1.57.0
+
+jobs:
+  web:
+    name: Сборка, публикация, прогон
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: games/sysadmin/package-lock.json
+
+      - name: Build
+        working-directory: games/sysadmin
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Publish to docs/sysadmin/play
+        run: |
+          rm -rf docs/sysadmin/play
+          mkdir -p docs/sysadmin/play
+          cp -r games/sysadmin/dist/. docs/sysadmin/play/
+
+      - name: Site tests with the new build
+        run: |
+          npm install --no-save --no-package-lock playwright@${PLAYWRIGHT_VERSION}
+          npx playwright install --with-deps chromium
+          node --test --test-reporter=spec tests/platform/*.test.mjs
+          node --test --test-reporter=spec tests/e2e/smoke.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sysadmin-web
+          path: |
+            docs/sysadmin/play/
+            tests/e2e/out/
+          retention-days: 14
+
+      - name: Commit the build to this branch
+        if: github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop'
+        run: |
+          git add -A docs/sysadmin/play
+          if git diff --cached --quiet; then
+            echo "docs/sysadmin/play is up to date"
+            exit 0
+          fi
+          git -c user.name=vnx-ci -c user.email=ci@vnxapps.dev \
+            commit -m "sysadmin web: publish build of ${GITHUB_SHA::7}"
+          # Другая веб-сборка могла успеть закоммитить в ту же ветку.
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase origin "$GITHUB_REF_NAME"
+          done
+          exit 1

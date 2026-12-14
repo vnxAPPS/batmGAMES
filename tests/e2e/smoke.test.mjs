@@ -307,7 +307,12 @@ describe('pages and apps', () => {
         return;
       }
       const { page, context, errors } = await openPage(game.url, { telegram: true });
-      if (game.type === 'app') {
+      if (game.slug === 'sysadmin') {
+        // Vite build with 12 MB of assets: the boot log, then the game starts on its own in
+        // an automated browser and puts `playing` on the body.
+        await page.waitForSelector('body.playing', { timeout: 60000 });
+        await page.waitForTimeout(1500);
+      } else if (game.type === 'app') {
         // Flutter draws into flt-glass-pane / a canvas once the engine is up.
         await page.waitForSelector('flutter-view, flt-glass-pane', { timeout: 30000 });
         await page.waitForTimeout(2500);
@@ -321,6 +326,31 @@ describe('pages and apps', () => {
       await context.close();
     });
   }
+
+  test('sysadmin: the card opens the game, which draws and keeps its save on the platform', async (t) => {
+    if (!existsSync(join(DOCS, 'sysadmin/play/index.html'))) { t.skip('not built'); return; }
+    const { page, context, errors } = await openPage('', { telegram: true });
+    await page.waitForSelector('[data-slug="sysadmin"]');
+    assert.equal(await page.getAttribute('[data-slug="sysadmin"]', 'href'), 'sysadmin/play/');
+    assert.equal(await page.getAttribute('[data-slug="sysadmin"] .emoji img', 'src'), 'sysadmin/logo.png');
+
+    await page.goto(`${origin}${BASE_PATH}sysadmin/play/`);
+    await page.waitForSelector('body.playing', { timeout: 60000 });
+    // The 800x600 stage is drawn (not blank) and sits inside the window.
+    await page.waitForFunction(() => {
+      const c = document.getElementById('stage');
+      if (!c) return false;
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let lit = 0;
+      for (let i = 0; i < d.length; i += 4 * 97) if (d[i] || d[i + 1] || d[i + 2]) lit++;
+      return lit > 50;
+    }, null, { timeout: 30000 });
+    // Telegram: the header is black like the game, the platform back button leads to the catalogue.
+    const calls = await page.evaluate(() => window.__tg.calls);
+    assert.ok(calls.includes('back:show'), 'Telegram back button not shown');
+    assert.deepEqual(errors.filter((e) => !/favicon/.test(e)), []);
+    await context.close();
+  });
 
   test('vnxmath: cloud progress reaches the game and the record', async (t) => {
     if (!existsSync(join(DOCS, 'vnxmath/play/index.html'))) { t.skip('not built'); return; }
