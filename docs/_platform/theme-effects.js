@@ -1,5 +1,7 @@
 /**
- * Эффекты фона по теме: «Матрица» — цифровой дождь, «Новогодняя» — снег.
+ * Эффекты фона по теме: «Матрица» — цифровой дождь, «Новогодняя» — снег,
+ * «Хэллоуин» — летучие мыши и тыквы, «Весенняя» (8 Марта) — лепестки.
+ * У новогодней темы два эффекта: снег и гирлянда (combine).
  *
  * Один наблюдатель за атрибутом data-theme: тема сменилась — старый эффект
  * останавливается, новый запускается. Так любой способ выбрать тему
@@ -11,10 +13,22 @@
 
 import { startRain } from './matrix-rain.js';
 import { startSnow } from './snow.js';
+import { startHalloween, startSpring } from './holiday-effects.js';
+import { startGarland } from './garland.js';
+
+/** Несколько эффектов одной темы запускаются и останавливаются вместе. */
+export function combine(...starts) {
+  return (env) => {
+    const runs = starts.map((start) => start(env));
+    return { stop: () => runs.forEach((run) => run.stop()) };
+  };
+}
 
 export const EFFECTS = {
   matrix: startRain,
-  newyear: startSnow,
+  newyear: combine(startSnow, startGarland), // снег и гирлянда
+  halloween: startHalloween,
+  spring: startSpring,
 };
 
 export function bindThemeEffects({

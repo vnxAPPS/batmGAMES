@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "announceDays": 7,
+  "holidays": [
+    {
+      "id": "newyear",
+      "theme": "newyear",
+      "from": "12-20",
+      "to": "01-10",
+      "ask": {
+        "ru": "Желаете окунуться в новогоднюю атмосферу?",
+        "en": "Want to dive into the New Year spirit?"
+      }
+    },
+    {
+      "id": "halloween",
+      "theme": "halloween",
+      "from": "10-25",
+      "to": "11-01",
+      "ask": {
+        "ru": "Желаете окунуться в атмосферу Хэллоуина?",
+        "en": "Want to dive into the Halloween spirit?"
+      }
+    },
+    {
+      "id": "womens-day",
+      "theme": "spring",
+      "from": "03-06",
+      "to": "03-09",
+      "ask": {
+        "ru": "Желаете окунуться в весеннюю атмосферу 8 Марта?",
+        "en": "Want to dive into the March 8 spring mood?"
+      }
+    }
+  ]
+}

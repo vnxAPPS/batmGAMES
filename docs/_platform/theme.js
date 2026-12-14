@@ -5,12 +5,15 @@
  * профиль. Игры на холсте рисуют своими цветами и на темы не реагируют.
  *
  * Тема выбирается так (первое подходящее):
- *   1. `?theme=light|dark|newyear|matrix` в адресе — для проверки и ссылок;
- *   2. выбор игрока, сохранённый в localStorage (шестерёнка в каталоге);
- *   3. тема домена из hosts.json — например, games.helloneo.uk всегда «матрица»;
- *   4. схема Telegram (light/dark), если домен не задан;
- *   5. тёмная.
+ *   1. `?theme=light|dark|newyear|halloween|spring|matrix` в адресе — для проверки и ссылок;
+ *   2. праздник, который игрок включил на плашке (holidays.js), пока он идёт;
+ *   3. выбор игрока, сохранённый в localStorage (шестерёнка в каталоге);
+ *   4. тема домена из hosts.json — например, games.helloneo.uk всегда «матрица»;
+ *   5. схема Telegram (light/dark), если домен не задан;
+ *   6. тёмная.
  */
+
+import { currentHolidayState } from './holidays.js';
 
 export const STORAGE_KEY = 'batm:theme';
 export const DEFAULT_THEME = 'dark';
@@ -36,6 +39,18 @@ export const THEMES = [
     swatch: ['#12301f', '#e0313f'],
   },
   {
+    id: 'halloween',
+    name: { ru: 'Хэллоуин', en: 'Halloween' },
+    header: '#0d0614',
+    swatch: ['#231234', '#ff7a1a'],
+  },
+  {
+    id: 'spring',
+    name: { ru: 'Весенняя', en: 'Spring' },
+    header: '#fdeef4',
+    swatch: ['#ffffff', '#e5367f'],
+  },
+  {
     id: 'matrix',
     name: { ru: 'Матрица', en: 'Matrix' },
     header: '#000000',
@@ -57,8 +72,10 @@ export function themeMeta(id) {
  * Какая тема должна быть активной. Чистая функция: ничего не читает сама,
  * поэтому её проверяют юнит-тесты.
  */
-export function resolveTheme({ param = null, stored = null, hostTheme = null, telegram = null } = {}) {
-  for (const candidate of [param, stored, hostTheme]) {
+export function resolveTheme({
+  param = null, holiday = null, stored = null, hostTheme = null, telegram = null,
+} = {}) {
+  for (const candidate of [param, holiday, stored, hostTheme]) {
     if (isTheme(candidate)) return candidate;
   }
   return telegram === 'light' ? 'light' : DEFAULT_THEME;
@@ -149,11 +166,13 @@ export async function loadHosts(url) {
  * Тема для текущей страницы с учётом адреса, выбора игрока и домена.
  * Возвращает id применённой темы.
  */
-export function initTheme({ hosts = null, search = globalThis.location?.search ?? '',
-  host = globalThis.location?.hostname ?? '', telegram = globalThis.Telegram?.WebApp?.colorScheme ?? null } = {}) {
+export function initTheme({ hosts = null, holidays = null, now = new Date(),
+  search = globalThis.location?.search ?? '', host = globalThis.location?.hostname ?? '',
+  telegram = globalThis.Telegram?.WebApp?.colorScheme ?? null } = {}) {
   const param = new URLSearchParams(search).get('theme');
   const id = resolveTheme({
     param,
+    holiday: currentHolidayState(holidays, { now }).accepted?.holiday.theme ?? null,
     stored: readStoredTheme(),
     hostTheme: hostTheme(hosts, host),
     telegram,

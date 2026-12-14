@@ -11,7 +11,7 @@
      позже, вместе с модулем theme.js. */
   (function () {
     try {
-      var ok = { dark: 1, light: 1, newyear: 1, matrix: 1 };
+      var ok = { dark: 1, light: 1, newyear: 1, halloween: 1, spring: 1, matrix: 1 };
       var p = new URLSearchParams(location.search).get('theme');
       var s = localStorage.getItem('batm:theme');
       document.documentElement.dataset.theme = (p && ok[p]) ? p : ((s && ok[s]) ? s : 'dark');
@@ -443,12 +443,45 @@
   .swatch span { display: block; width: 100%; height: 50%; }
   .swatch span:first-child { border-radius: 7px 7px 0 0; }
   .swatch span:last-child { border-radius: 0 0 7px 7px; }
+
+  /* Праздничное предложение: плашка над шапкой, как у VibeHost. */
+  .holiday-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 8px 12px; margin: 0 0 14px; padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--card) 88%, var(--accent) 12%);
+    box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 18%, transparent);
+    font-size: 13px; font-weight: 600; line-height: 1.3; text-align: center;
+  }
+  .holiday-banner[hidden] { display: none; }
+  .holiday-banner .ask { color: var(--text); }
+  .holiday-banner .actions { display: flex; gap: 8px; }
+  .holiday-banner button {
+    font: inherit; font-weight: 700; cursor: pointer;
+    padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted);
+  }
+  .holiday-banner button.yes {
+    border-color: transparent; background: var(--accent); color: #fff;
+  }
+  .holiday-banner button:active { transform: scale(0.96); }
+  .holiday-banner button:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
 </style>
 <link rel="stylesheet" href="_platform/themes.css">
 </head>
 <body>
 
 <div class="page">
+
+  <!-- ── Праздничное предложение (holidays.json): показывается за неделю ── -->
+  <div class="holiday-banner" id="holiday-banner" role="region" aria-live="polite" hidden>
+    <span class="ask" id="holiday-ask"></span>
+    <span class="actions">
+      <button type="button" class="yes" id="holiday-yes"></button>
+      <button type="button" class="no" id="holiday-no"></button>
+    </span>
+  </div>
 
   <!-- ── Header ── -->
   <header class="header">
@@ -527,6 +560,7 @@
   import {
     THEMES, initTheme, applyTheme, themeMeta, loadHosts, hostOrder, orderGames,
   } from './_platform/theme.js';
+  import { loadHolidays, currentHolidayState, saveDecision, nowFromSearch } from './_platform/holidays.js';
   import { drawCharacter } from './_platform/character.js';
   import { bindThemeEffects } from './_platform/theme-effects.js';
 
@@ -545,6 +579,8 @@
     gamesCount:    { ru: 'Игр: {n}', en: 'Games: {n}' },
     bestScore:     { ru: 'Рекорд {n}', en: 'Best {n}' },
     broken:        { ru: 'Каталог не загрузился. Проверьте соединение и откройте снова.', en: 'The catalogue did not load. Check the connection and reopen.' },
+    holidayYes:    { ru: 'Да', en: 'Yes' },
+    holidayNo:     { ru: 'Нет, спасибо', en: 'No, thanks' },
     settings:      { ru: 'Настройки', en: 'Settings' },
     themeLabel:    { ru: 'Тема оформления', en: 'Theme' },
     tabAll:        { ru: 'Все', en: 'All' },
@@ -725,7 +761,49 @@
     }));
   }
 
+  // ── Праздничное предложение ────────────────────────────────────
+
+  const banner = document.getElementById('holiday-banner');
+  let holidayData = null;
+  const holidayState = () => currentHolidayState(holidayData, { now: nowFromSearch(location.search) });
+
+  function setHeaderColor(id) {
+    try { batm.tg?.setHeaderColor?.(themeMeta(id).header); } catch { /* старый клиент */ }
+  }
+
+  /** Плашка нужна, пока праздник не решён и тема его ещё не включена. */
+  function renderHolidayBanner() {
+    const { offer } = holidayState();
+    const show = offer && document.documentElement.dataset.theme !== offer.holiday.theme;
+    banner.hidden = !show;
+    if (!show) return;
+    banner.dataset.holiday = offer.holiday.id;
+    document.getElementById('holiday-ask').textContent = batm.t(offer.holiday.ask);
+    document.getElementById('holiday-yes').textContent = t('holidayYes');
+    document.getElementById('holiday-no').textContent = t('holidayNo');
+  }
+
+  function answerHoliday(answer) {
+    const { offer } = holidayState();
+    if (!offer) return;
+    saveDecision(offer.key, answer);
+    if (answer === 'yes') {
+      applyTheme(offer.holiday.theme);  // без persist: после праздника вернётся выбор игрока
+      setHeaderColor(offer.holiday.theme);
+    }
+    renderHolidayBanner();
+    renderThemeList();
+    batm.haptic('light');
+  }
+
+  document.getElementById('holiday-yes').addEventListener('click', () => answerHoliday('yes'));
+  document.getElementById('holiday-no').addEventListener('click', () => answerHoliday('no'));
+
   function chooseTheme(id) {
+    // Ручной выбор в разгар включённого праздника отменяет его: иначе при
+    // следующем открытии праздничная тема снова перебила бы выбор игрока.
+    const { accepted } = holidayState();
+    if (accepted && accepted.holiday.theme !== id) saveDecision(accepted.key, 'no');
     applyTheme(id, { persist: true });  // выбор игрока важнее темы домена
     try { batm.tg?.setHeaderColor?.(themeMeta(id).header); } catch { /* старый клиент */ }
     renderThemeList();
@@ -787,13 +865,16 @@
 
   batm.back.hide();
   try {
-    const [data, hosts] = await Promise.all([
+    const [data, hosts, holidays] = await Promise.all([
       loadCatalog(new URL('./games.json', location.href)),
       loadHosts(new URL('./hosts.json', location.href)),
+      loadHolidays(new URL('./holidays.json', location.href)),
     ]);
-    // Тема: ?theme= → выбор игрока → тема домена → схема Telegram → тёмная.
-    const theme = initTheme({ hosts }) || 'dark';
+    holidayData = holidays;
+    // Тема: ?theme= → включённый праздник → выбор игрока → тема домена → схема Telegram → тёмная.
+    const theme = initTheme({ hosts, holidays, now: nowFromSearch(location.search) }) || 'dark';
     bindThemeEffects(); // дождь на «Матрице», снег на «Новогодней»; следит за сменой темы
+    renderHolidayBanner();
     renderCatalog(data, hosts);
     batm.init({
       headerColor: themeMeta(theme).header, backgroundColor: themeMeta(theme).header,
