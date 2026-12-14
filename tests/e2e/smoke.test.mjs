@@ -566,7 +566,7 @@ describe('game logos', () => {
 
 // ── Themes ──────────────────────────────────────────────────────────────
 //
-// The interface has four themes; games draw their own canvas colours and are
+// The interface has six themes; games draw their own canvas colours and are
 // out of scope. The matrix theme is the default on games.helloneo.uk, the
 // player's own choice wins over the domain default.
 
@@ -606,13 +606,13 @@ describe('themes', () => {
     });
   }
 
-  test('the gear opens four themes and the choice survives a reload', async () => {
+  test('the gear opens all six themes and the choice survives a reload', async () => {
     const { page, context, errors } = await openPage('');
     await page.waitForSelector('#grid-live .card');
     assert.ok(await page.isVisible('#settings-btn'), 'the gear is not visible');
     await page.click('#settings-btn');
     await page.waitForSelector('#settings-panel:not([hidden])');
-    assert.equal(await page.$$eval('.theme-option', (els) => els.length), 4);
+    assert.equal(await page.$$eval('.theme-option', (els) => els.length), 6);
     assert.equal(await page.getAttribute('#settings-btn', 'aria-expanded'), 'true');
 
     await page.click('.theme-option[data-theme="light"]');
