@@ -349,12 +349,14 @@ class GhostButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.autofocus = false,
+    this.focusNode,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool autofocus;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -366,6 +368,7 @@ class GhostButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(30),
           onTap: onPressed,
           autofocus: autofocus,
+          focusNode: focusNode,
           child: Container(
             height: 56,
             decoration: BoxDecoration(

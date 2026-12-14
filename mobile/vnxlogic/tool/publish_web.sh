@@ -16,8 +16,9 @@ DEST="$ROOT/docs/vnxlogic/play"
 BASE="/batmGAMES/vnxlogic/play/"
 
 if [[ "${1:-}" != "--no-build" ]]; then
+  version=$(sed -nE 's/^version: ([0-9.]+)\+.*/\1/p' pubspec.yaml)
   flutter build web --release --base-href "$BASE" --no-web-resources-cdn \
-    --pwa-strategy=none --no-wasm-dry-run
+    --pwa-strategy=none --no-wasm-dry-run --dart-define=VNX_VERSION="$version"
 fi
 
 SRC=build/web

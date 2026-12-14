@@ -6,10 +6,13 @@ import '../l10n.dart';
 import '../logic/session.dart';
 import '../results_scope.dart';
 import '../theme.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/common.dart';
+import 'settings_screen.dart';
 import 'test_screen.dart';
 import 'textbook_screen.dart';
 import 'training_screen.dart';
+import '../version.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -19,14 +22,27 @@ class HomeScreen extends StatelessWidget {
     final l = L10n.of(context);
     final results = ResultsScope.of(context);
     final best = results.best;
-    final about = RoundIconButton(
-      key: const Key('about'),
-      icon: Icons.info_outline_rounded,
-      tooltip: l.about,
-      onPressed: () => showDialog<void>(
-        context: context,
-        builder: (_) => const _AboutDialog(),
-      ),
+    // Справа вверху: настройки (там vnxCONNECT) и «О приложении».
+    final about = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RoundIconButton(
+          key: const Key('settings'),
+          icon: Icons.settings_rounded,
+          tooltip: l.settings,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+          ),
+        ),
+        const SizedBox(width: 10),
+        RoundIconButton(
+          key: const Key('about'),
+          icon: Icons.info_outline_rounded,
+          tooltip: l.about,
+          onPressed: () =>
+              showAppDialog<void>(context, (_) => const _AboutDialog()),
+        ),
+      ],
     );
     // На невысоком экране (телефон 16:9) — логотип меньше и без подзаголовка,
     // чтобы учебник, тест и тренировка помещались без прокрутки.
@@ -212,30 +228,25 @@ class _AboutDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context);
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      child: Glass(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const LogoMark(size: 56),
-            const SizedBox(height: 14),
-            Text('vnxLOGIC', style: font(22, 800)),
-            const SizedBox(height: 10),
-            Text(
-              l.aboutText,
+    return AppDialog(
+      top: const LogoMark(size: 56),
+      title: 'vnxLOGIC',
+      text: l.aboutText,
+      below: appVersion.isEmpty
+          ? null
+          : Text(
+              l.versionLine(appVersion, appBuild),
+              key: const Key('version'),
               textAlign: TextAlign.center,
-              style: font(15, 500, color: Palette.textDim),
+              style: font(13, 600, color: Palette.textDim),
             ),
-            const SizedBox(height: 18),
-            GhostButton(
-              label: l.close,
-              autofocus: true,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
+      actions: [
+        GhostButton(
+          label: l.close,
+          autofocus: true,
+          onPressed: () => Navigator.of(context).pop(),
         ),
-      ),
+      ],
     );
   }
 }

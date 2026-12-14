@@ -73,10 +73,36 @@ class Imp extends F {
 
 // ── Категорическая логика ───────────────────────────────────────────────────
 
-/// Понятие: существительное в единственном и множественном числе.
+/// Понятие: существительное в единственном и множественном числе. В
+/// турецком ещё форма сказуемого: «öğrenciler başarılıdır», а не «başarılı
+/// öğrencidir» (по умолчанию совпадает с единственным числом).
 class Term {
-  const Term(this.ruOne, this.ruMany, this.enOne, this.enMany);
-  final String ruOne, ruMany, enOne, enMany;
+  const Term(
+    this.ruOne,
+    this.ruMany,
+    this.enOne,
+    this.enMany,
+    this.trOne,
+    this.trMany, [
+    String? trPred,
+  ]) : trPred = trPred ?? trOne;
+  final String ruOne, ruMany, enOne, enMany, trOne, trMany, trPred;
+}
+
+/// Турецкая связка «-dır» по гармонии гласных: последняя гласная слова даёт
+/// dır/dir/dur/dür, глухая согласная на конце — t (kitaptır, ziptir).
+String trCopula(String word) {
+  const vowels = 'aıoueiöü';
+  final w = word.toLowerCase();
+  final last = w.split('').lastWhere(vowels.contains, orElse: () => 'e');
+  final v = switch (last) {
+    'a' || 'ı' => 'ı',
+    'o' || 'u' => 'u',
+    'ö' || 'ü' => 'ü',
+    _ => 'i',
+  };
+  final d = 'çfhkpsşt'.contains(w[w.length - 1]) ? 't' : 'd';
+  return '$word$d${v}r';
 }
 
 enum Quant { all, no, some, someNot }
@@ -109,18 +135,22 @@ class Stmt {
       Quant.all => Tr(
         'Все ${a.ruMany} — ${b.ruMany}.',
         'All ${a.enMany} are ${b.enMany}.',
+        'Bütün ${a.trMany} ${trCopula(b.trPred)}.',
       ),
       Quant.no => Tr(
         'Ни один ${a.ruOne} не ${b.ruOne}.',
         'No ${a.enOne} is ${_article(b.enOne)}.',
+        'Hiçbir ${a.trOne} ${b.trPred} değildir.',
       ),
       Quant.some => Tr(
         'Некоторые ${a.ruMany} — ${b.ruMany}.',
         'Some ${a.enMany} are ${b.enMany}.',
+        'Bazı ${a.trMany} ${trCopula(b.trPred)}.',
       ),
       Quant.someNot => Tr(
         'Некоторые ${a.ruMany} — не ${b.ruMany}.',
         'Some ${a.enMany} are not ${b.enMany}.',
+        'Bazı ${a.trMany} ${b.trPred} değildir.',
       ),
     };
   }

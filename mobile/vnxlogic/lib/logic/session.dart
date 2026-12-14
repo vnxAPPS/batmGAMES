@@ -76,9 +76,11 @@ class TestSession {
 
 /// Уровень по баллам. Не «IQ»: просто ступени для этого теста.
 Tr levelFor(int score) {
-  if (score >= 90) return const Tr('Мастер логики', 'Logic master');
-  if (score >= 75) return const Tr('Стратег', 'Strategist');
-  if (score >= 55) return const Tr('Аналитик', 'Analyst');
-  if (score >= 35) return const Tr('Ученик', 'Apprentice');
-  return const Tr('Новичок', 'Beginner');
+  if (score >= 90) {
+    return const Tr('Мастер логики', 'Logic master', 'Mantık ustası');
+  }
+  if (score >= 75) return const Tr('Стратег', 'Strategist', 'Stratejist');
+  if (score >= 55) return const Tr('Аналитик', 'Analyst', 'Analist');
+  if (score >= 35) return const Tr('Ученик', 'Apprentice', 'Çırak');
+  return const Tr('Новичок', 'Beginner', 'Acemi');
 }

@@ -14,6 +14,7 @@ on:
   push:
     paths:
       - mobile/vnxlogic/**
+      - mobile/vnx_connect/**
       - .github/workflows/vnxlogic-android.yaml
   workflow_dispatch:
 
@@ -46,6 +47,25 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
+      # Обещание «приложение само в интернет не ходит»: в коде игры и
+      # vnxCONNECT нет исходящих подключений, только сервер для телефонов.
+      # Единственное исключение — lanCheck (vnx_connect/lib/src/lan_check.dart):
+      # проверка экрана в домашней сети, которая пускает только на частные
+      # адреса и 127.0.0.1.
+      - name: Без исходящих подключений
+        run: |
+          check=../vnx_connect/lib/src/lan_check.dart
+          pattern="HttpClient\(|Socket\.connect|WebSocket\.connect|RawSocket\.connect|http\.(get|post)\(|Uri\.https?\("
+          hits=$(grep -rnE "$pattern" lib ../vnx_connect/lib | grep -v "^$check:" || true)
+          if [ -n "$hits" ]; then
+            echo "::error::Исходящее подключение в коде приложения:"
+            echo "$hits"
+            exit 1
+          fi
+          [ "$(grep -cE "$pattern" "$check")" = 1 ] || { echo "::error::В lan_check.dart должно быть ровно одно подключение"; exit 1; }
+          grep -q "if (!_allowed(ip)) return null;" "$check" || { echo "::error::lanCheck без проверки адреса"; exit 1; }
+          grep -q "ip == '127.0.0.1' || isPrivateIPv4(ip)" "$check" || { echo "::error::lanCheck пускает не только в домашнюю сеть"; exit 1; }
+          echo "✓ исходящих подключений нет, кроме проверки экрана в домашней сети"
       # Тесты проверяют весь банк вопросов исполнением правил, проход теста
       # и раскладку каждого вопроса на трёх экранах и двух языках.
       - run: flutter test
@@ -64,6 +84,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          # Зависимости Gradle (Kotlin и плагины Flutter) — из кэша, а не
+          # каждый раз с Maven Central: тот всё чаще отвечает 429 «слишком
+          # много запросов» на общие адреса GitHub.
+          cache: gradle
+          cache-dependency-path: |
+            mobile/vnxlogic/android/*.gradle*
+            mobile/vnxlogic/android/app/*.gradle*
+            mobile/vnxlogic/android/gradle/wrapper/gradle-wrapper.properties
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -122,16 +150,33 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "versionName $name, versionCode $code"
 
+      # Зависимости Gradle — через зеркало Maven Central от Google: сам
+      # Maven Central отвечает GitHub 429 «слишком много запросов».
+      - name: Зеркало Maven Central для Gradle
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp tool/ci-maven-mirror.gradle ~/.gradle/init.d/
       - name: Сборка
         run: |
-          # Портал плагинов Gradle иногда отвечает «не найдено» на артефакты
-          # Kotlin, нужные самому Flutter. Это сбой портала, не кода: второй
-          # заход обычно проходит. Настоящая ошибка сборки упадёт оба раза.
+          # Портал плагинов Gradle и Maven Central иногда отвечают «не
+          # найдено» или 429 «слишком много запросов» на артефакты Kotlin,
+          # нужные самому Flutter. Это сбой репозитория, не кода: повторяем с
+          # паузами 2 и 7 минут. Настоящая ошибка сборки упадёт все три раза.
           build() {
-            flutter build appbundle --release --build-number=${{ steps.version.outputs.code }} &&
-            flutter build apk --release --build-number=${{ steps.version.outputs.code }}
+            # Версия и сборка видны в «О приложении»: так сразу понятно, что
+            # стоит на устройстве.
+            ids="--dart-define=VNX_VERSION=${{ steps.version.outputs.name }} --dart-define=VNX_BUILD=${{ steps.version.outputs.code }}"
+            flutter build appbundle --release --build-number=${{ steps.version.outputs.code }} $ids &&
+            flutter build apk --release --build-number=${{ steps.version.outputs.code }} $ids
           }
-          build || { echo "::warning::Сборка упала, повтор через 30 с."; sleep 30; build; }
+          for pause in 0 120 420; do
+            if [ "$pause" -gt 0 ]; then
+              echo "::warning::Сборка упала, повтор через $pause с."
+              sleep "$pause"
+            fi
+            build && exit 0
+          done
+          exit 1
 
       - name: Проверки собранного APK
         env:
@@ -144,14 +189,18 @@ jobs:
           [ "$pkg" = "$APP_ID" ] || { echo "::error::Имя пакета $pkg, ожидалось $APP_ID"; exit 1; }
           echo "✓ имя пакета $pkg"
 
-          # Игра обещает в анкете безопасности данных, что не ходит в сеть.
-          # Обещание держится, пока в APK нет разрешения INTERNET.
+          # Разрешения — только из списка. INTERNET нужен vnxCONNECT, чтобы
+          # экран игры принимал телефоны из домашней Wi-Fi-сети; в интернет
+          # игра не ходит (это проверяет шаг «Без исходящих подключений» в
+          # тестах). Новое разрешение — повод обновить анкету
+          # безопасности данных и политику конфиденциальности.
           perms=$("$aapt2" dump permissions "$apk" | sed -nE "s/.*name='([^']+)'.*/\1/p" | sort)
-          if printf '%s\n' "$perms" | grep -q '^android.permission.INTERNET$'; then
-            echo "::error::В APK появилось разрешение INTERNET: анкета безопасности данных станет неверной."
+          extra=$(printf '%s\n' "$perms" | grep -vxE "android\.permission\.INTERNET|$APP_ID\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" || true)
+          if [ -n "$extra" ]; then
+            echo "::error::Новые разрешения в APK: $extra — обновить анкету безопасности данных."
             exit 1
           fi
-          echo "✓ разрешения INTERNET нет"
+          echo "✓ разрешения: $(printf '%s ' $perms)"
 
           cert=$(keytool -printcert -jarfile "$aab" 2>&1 || true)
           owner=$(printf '%s\n' "$cert" | grep -m1 -E '^(Owner|Владелец):' | sed 's/^\s*//')
@@ -257,6 +306,11 @@ jobs:
             | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+
+      # Node 22 со встроенным WebSocket: «телефоны» для проверки vnxCONNECT.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
       # Flutter собирает только 64-битный x86, а образ Android TV с x86_64
       # у Google есть только для API 36.

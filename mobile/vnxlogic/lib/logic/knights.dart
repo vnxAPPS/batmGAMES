@@ -67,6 +67,7 @@ class Claim {
 const knightsRule = Tr(
   'Рыцари всегда говорят правду, лжецы всегда лгут.',
   'Knights always tell the truth; knaves always lie.',
+  'Şövalyeler hep doğruyu söyler; yalancılar hep yalan söyler.',
 );
 
 class KnightsQuestion extends Question {
@@ -99,7 +100,8 @@ class KnightsQuestion extends Question {
   List<Tr> get premises => [knightsRule, for (final c in claims) c.text];
 
   @override
-  Tr get prompt => const Tr('Кто из них рыцарь?', 'Who is a knight?');
+  Tr get prompt =>
+      const Tr('Кто из них рыцарь?', 'Who is a knight?', 'Kim şövalye?');
 
   @override
   List<TextOption> get options => [for (final c in choices) TextOption(c.$1)];

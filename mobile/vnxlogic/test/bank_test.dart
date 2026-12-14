@@ -49,7 +49,7 @@ void main() {
     }
   });
 
-  test('texts are filled in both languages', () {
+  test('texts are filled in all three languages', () {
     for (final q in bank) {
       for (final t in [
         q.prompt,
@@ -57,25 +57,27 @@ void main() {
         ...q.premises,
         for (final o in q.options) o.text,
       ]) {
-        expect(t.ru.trim(), isNotEmpty, reason: q.id);
-        expect(t.en.trim(), isNotEmpty, reason: q.id);
+        for (final s in t.all) {
+          expect(s.trim(), isNotEmpty, reason: q.id);
+        }
       }
     }
     for (final l in lessons.values) {
       for (final t in [l.title, l.law, ...l.body]) {
-        expect(t.ru.trim(), isNotEmpty);
-        expect(t.en.trim(), isNotEmpty);
+        for (final s in t.all) {
+          expect(s.trim(), isNotEmpty);
+        }
       }
     }
   });
 
   group('logic engines', () {
     test('propositional: valid and invalid forms', () {
-      const a = PropSentence(V('a'), Tr('a', 'a'));
-      const b = PropSentence(V('b'), Tr('b', 'b'));
-      const ab = PropSentence(Imp(V('a'), V('b')), Tr('a→b', 'a→b'));
-      const notA = PropSentence(Not(V('a')), Tr('¬a', '¬a'));
-      const notB = PropSentence(Not(V('b')), Tr('¬b', '¬b'));
+      const a = PropSentence(V('a'), Tr('a', 'a', 'a'));
+      const b = PropSentence(V('b'), Tr('b', 'b', 'b'));
+      const ab = PropSentence(Imp(V('a'), V('b')), Tr('a→b', 'a→b', 'a→b'));
+      const notA = PropSentence(Not(V('a')), Tr('¬a', '¬a', '¬a'));
+      const notB = PropSentence(Not(V('b')), Tr('¬b', '¬b', '¬b'));
       expect(judge([ab, a], b), Verdict.yes, reason: 'modus ponens');
       expect(judge([ab, notB], notA), Verdict.yes, reason: 'modus tollens');
       expect(
@@ -92,7 +94,10 @@ void main() {
     });
 
     test('categorical: the square of opposition', () {
-      const t = [Term('с', 'с', 's', 's'), Term('п', 'п', 'p', 'p')];
+      const t = [
+        Term('с', 'с', 's', 's', 's', 's'),
+        Term('п', 'п', 'p', 'p', 'p', 'p'),
+      ];
       CatSentence s(Quant q) => CatSentence(Stmt(q, 0, 1), t);
       bool canBoth(Quant x, Quant y, {required bool truth}) =>
           truthTable([s(x), s(y)]).any((r) => r[0] == truth && r[1] == truth);
@@ -131,9 +136,9 @@ void main() {
 
   group('verify catches broken questions', () {
     const t = [
-      Term('а', 'а', 'a', 'a'),
-      Term('б', 'б', 'b', 'b'),
-      Term('в', 'в', 'c', 'c'),
+      Term('а', 'а', 'a', 'a', 'a', 'a'),
+      Term('б', 'б', 'b', 'b', 'b', 'b'),
+      Term('в', 'в', 'c', 'c', 'c', 'c'),
     ];
 
     test('wrong inference verdict', () {
@@ -143,7 +148,7 @@ void main() {
         given: [CatSentence(Stmt(Quant.all, 0, 1), t)],
         conclusion: CatSentence(Stmt(Quant.all, 1, 0), t),
         verdict: Verdict.yes,
-        explanation: Tr('-', '-'),
+        explanation: Tr('-', '-', '-'),
       );
       expect(q.verify(), isNotEmpty);
     });
@@ -154,9 +159,9 @@ void main() {
         difficulty: 1,
         bothFalse: false,
         possible: true,
-        a: PropSentence(V('x'), Tr('x', 'x')),
-        b: PropSentence(Not(V('x')), Tr('¬x', '¬x')),
-        explanation: Tr('-', '-'),
+        a: PropSentence(V('x'), Tr('x', 'x', 'x')),
+        b: PropSentence(Not(V('x')), Tr('¬x', '¬x', '¬x')),
+        explanation: Tr('-', '-', '-'),
       );
       expect(q.verify(), isNotEmpty);
     });
@@ -170,7 +175,7 @@ void main() {
           CatSentence(Stmt(Quant.no, 0, 1), t),
           CatSentence(Stmt(Quant.no, 1, 0), t),
         ],
-        explanation: Tr('-', '-'),
+        explanation: Tr('-', '-', '-'),
       );
       expect(q.verify().single, contains('2 options'));
     });
@@ -182,11 +187,11 @@ void main() {
         terms: 4,
         split: 2,
         merged: 1,
-        lines: [Tr('-', '-')],
+        lines: [Tr('-', '-', '-')],
         model: [Stmt(Quant.all, 0, 1), Stmt(Quant.all, 1, 3)],
         conclusion: Stmt(Quant.all, 0, 3),
         flaw: Flaw.equivocation,
-        explanation: Tr('-', '-'),
+        explanation: Tr('-', '-', '-'),
       );
       expect(q.verify().join(), contains('logic gives Flaw.none'));
     });
@@ -195,14 +200,14 @@ void main() {
       const q = KnightsQuestion(
         id: 'bad',
         difficulty: 1,
-        people: [Tr('А', 'A'), Tr('Б', 'B')],
-        claims: [Claim(0, Knight(0), Tr('-', '-'))],
+        people: [Tr('А', 'A', 'A'), Tr('Б', 'B', 'B')],
+        claims: [Claim(0, Knight(0), Tr('-', '-', '-'))],
         choices: [
-          (Tr('-', '-'), [true, true]),
-          (Tr('-', '-'), [false, false]),
+          (Tr('-', '-', '-'), [true, true]),
+          (Tr('-', '-', '-'), [false, false]),
         ],
         answer: 0,
-        explanation: Tr('-', '-'),
+        explanation: Tr('-', '-', '-'),
       );
       expect(q.verify().single, contains('consistent assignments'));
     });
@@ -220,13 +225,13 @@ void main() {
     const q = FollowsQuestion(
       id: 'bad',
       difficulty: 1,
-      given: [PropSentence(And(V('a'), V('b')), Tr('-', '-'))],
+      given: [PropSentence(And(V('a'), V('b')), Tr('-', '-', '-'))],
       choices: [
-        PropSentence(V('a'), Tr('a', 'a')),
-        PropSentence(V('b'), Tr('b', 'b')),
-        PropSentence(V('c'), Tr('c', 'c')),
+        PropSentence(V('a'), Tr('a', 'a', 'a')),
+        PropSentence(V('b'), Tr('b', 'b', 'b')),
+        PropSentence(V('c'), Tr('c', 'c', 'c')),
       ],
-      explanation: Tr('-', '-'),
+      explanation: Tr('-', '-', '-'),
     );
     expect(q.verify().single, contains('2 options follow'));
   });
@@ -304,22 +309,191 @@ void main() {
     });
   });
 
-  test(
-    'the textbook: six chapters in both languages, ending with the seven rules',
-    () {
-      expect(textbook.length, 6);
-      for (final ch in textbook) {
-        for (final t in [
-          ch.title,
-          for (final b in ch.blocks) ...[b.text, ?b.title],
-        ]) {
-          expect(t.ru.trim(), isNotEmpty);
-          expect(t.en.trim(), isNotEmpty);
+  test('the textbook: six chapters in all three languages, ending with the seven rules', () {
+    expect(textbook.length, 6);
+    for (final ch in textbook) {
+      for (final t in [
+        ch.title,
+        for (final b in ch.blocks) ...[b.text, ?b.title],
+      ]) {
+        for (final s in t.all) {
+          expect(s.trim(), isNotEmpty);
         }
       }
-      final rules = textbook.last.blocks.where((b) => b.kind == BlockKind.rule);
-      expect(rules.length, 7);
-      expect(textbook.last.practice, Category.syllogism);
+    }
+    final rules = textbook.last.blocks.where((b) => b.kind == BlockKind.rule);
+    expect(rules.length, 7);
+    expect(textbook.last.practice, Category.syllogism);
+  });
+
+  test('Turkish copula follows vowel harmony and voiceless endings', () {
+    expect(trCopula('kedi'), 'kedidir');
+    expect(trCopula('başarılı'), 'başarılıdır');
+    expect(trCopula('şair'), 'şairdir');
+    expect(trCopula('hayalperest'), 'hayalperesttir');
+    expect(trCopula('zip'), 'ziptir');
+    expect(trCopula('blorg'), 'blorgdur');
+    expect(trCopula('trolk'), 'trolktur');
+    expect(trCopula('bublük'), 'bublüktür');
+    expect(trCopula('fruşka'), 'fruşkadır');
+    expect(trCopula('yüzücü'), 'yüzücüdür');
+    expect(trCopula('mumboz kabuğu'), 'mumboz kabuğudur');
+    expect(trCopula('göz'), 'gözdür');
+  });
+
+  test('Turkish is a real translation, not a copy of English', () {
+    final same = <String>{};
+    for (final q in bank) {
+      for (final t in [
+        q.prompt,
+        q.explanation,
+        ...q.premises,
+        for (final o in q.options) o.text,
+      ]) {
+        if (t.tr == t.en) same.add(t.en);
+      }
+    }
+    for (final l in lessons.values) {
+      for (final t in [l.title, l.law, ...l.body, l.example, l.mistake]) {
+        if (t.tr == t.en && t.en != '—') same.add(t.en);
+      }
+    }
+    for (final ch in textbook) {
+      for (final b in ch.blocks) {
+        if (b.text.tr == b.text.en) same.add(b.text.en);
+      }
+    }
+    expect(same, isEmpty);
+  });
+
+  test(
+    'generated Turkish statements: Bütün / Hiçbir / Bazı with the copula',
+    () {
+      const cat = Term('кот', 'коты', 'cat', 'cats', 'kedi', 'kediler');
+      const veg = Term(
+        'вегетарианец',
+        'вегетарианцы',
+        'vegetarian',
+        'vegetarians',
+        'vejetaryen',
+        'vejetaryenler',
+      );
+      const t = [cat, veg];
+      expect(
+        const Stmt(Quant.all, 0, 1).text(t).tr,
+        'Bütün kediler vejetaryendir.',
+      );
+      expect(
+        const Stmt(Quant.no, 0, 1).text(t).tr,
+        'Hiçbir kedi vejetaryen değildir.',
+      );
+      expect(
+        const Stmt(Quant.some, 0, 1).text(t).tr,
+        'Bazı kediler vejetaryendir.',
+      );
+      expect(
+        const Stmt(Quant.someNot, 0, 1).text(t).tr,
+        'Bazı kediler vejetaryen değildir.',
+      );
     },
   );
+
+  group('Turkish keeps the logic', () {
+    List<Sentence> sentences(Question q) => switch (q) {
+      InferenceQuestion() => [...q.given, q.conclusion],
+      PairQuestion() => [q.a, q.b],
+      NegationQuestion() => [q.statement, ...q.choices],
+      FollowsQuestion() => [...q.given, ...q.background, ...q.choices],
+      _ => <Sentence>[],
+    };
+    bool has(F f, bool Function(F) p) =>
+        p(f) ||
+        switch (f) {
+          V() => false,
+          Not(f: final a) => has(a, p),
+          And(:final a, :final b) ||
+          Or(:final a, :final b) ||
+          Imp(:final a, :final b) => has(a, p) || has(b, p),
+        };
+
+    test('every statement carries its quantifier or connective in Turkish', () {
+      final quant = {
+        Quant.all: RegExp(
+          r'Bütün|\bHer\b|\bher\b|herkes|hepsi|yoktur|Birkaç|Birçok',
+        ),
+        Quant.no: RegExp(r'Hiçbir|hiç(?=[\s.,]|$)'),
+        Quant.some: RegExp(r'Bazı|bazı|En azından|doğru değildir'),
+        Quant.someNot: RegExp(r'Bazı|bazıları|doğru değildir|çıkabilir'),
+      };
+      final or = RegExp(r'ya da|\bya\b|veya');
+      final ifs = RegExp(
+        r'(sa|se|san|sen|ise)\b|yınca|yince|dığında|diğinde|zaman|ancak ve ancak|yalnızca|olmadan|sonra|hepsi değildir',
+      );
+      // Сказано другими словами, как и в оригинале.
+      const lexical = {
+        'İkisinden tam olarak biri gelecek.',
+        'Uysal bir jujelka okşanabilir.',
+      };
+      final bad = <String>[];
+      for (final q in bank) {
+        for (final s in sentences(q)) {
+          final t = s.text.tr;
+          if (lexical.contains(t)) continue;
+          switch (s) {
+            case CatSentence(:final stmt):
+              if (!quant[stmt.q]!.hasMatch(t)) {
+                bad.add('${q.id}: ${stmt.q.name}: $t');
+              }
+            case PropSentence(:final formula):
+              final f = formula is Not ? formula.f : formula;
+              if (f is Or && !or.hasMatch(t)) bad.add('${q.id}: or: $t');
+              if (has(formula, (x) => x is Imp) && !ifs.hasMatch(t)) {
+                bad.add('${q.id}: if: $t');
+              }
+          }
+        }
+      }
+      expect(bad, isEmpty, reason: bad.join('\n'));
+    });
+
+    test('no ambiguous Turkish constructions, textbook spelling', () {
+      final texts = <String>[
+        for (final q in bank)
+          for (final t in [
+            q.prompt,
+            q.explanation,
+            ...q.premises,
+            for (final o in q.options) o.text,
+          ])
+            t.tr,
+        for (final l in lessons.values)
+          for (final t in [l.title, l.law, ...l.body, l.example, l.mistake])
+            t.tr,
+        for (final ch in textbook) ...[
+          ch.title.tr,
+          for (final b in ch.blocks) ...[b.text.tr, ?b.title?.tr],
+        ],
+      ];
+      final banned = {
+        // «Her X … değil» — и «не каждый», и «ни один»: пишем
+        // «Bütün X’lerin … olduğu doğru değildir».
+        RegExp(
+          r'(^|[.!?“] *)Her [^—.]*(değildir|değil|mez|maz|medi|madı)(?=[\s.,!?”]|$)',
+        ): 'Her … değil',
+        RegExp(r'(^|\s)her \S+ \S*(medi|madı)(?=[\s.,!?”]|$)'): 'her … -medi',
+        // «hem A hem B değil» без «Hiçbir» — «не оба» или «ни то, ни другое».
+        RegExp(r'^(?!.*Hiçbir).*hem \S+ hem \S+ değil'): 'hem … hem … değil',
+        // Как в учебнике логики Минобразования Турции.
+        RegExp(r'\b[Oo] halde\b|halin\b'): 'hâl without circumflex',
+        RegExp(r'Altlık|A-değil'): 'old term',
+        RegExp(r'kaşındığında'): 'itch, not scratch',
+      };
+      final bad = [
+        for (final t in texts)
+          for (final e in banned.entries)
+            if (e.key.hasMatch(t)) '${e.value}: $t',
+      ];
+      expect(bad, isEmpty, reason: bad.join('\n'));
+    });
+  });
 }

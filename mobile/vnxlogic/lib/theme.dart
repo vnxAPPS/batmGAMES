@@ -7,6 +7,9 @@ abstract final class Palette {
   static const bgBottom = Color(0xFF050A1C);
   static const surface = Color(0x14FFFFFF);
   static const surfaceStrong = Color(0x22FFFFFF);
+
+  /// Непрозрачный фон окон поверх экрана.
+  static const dialog = Color(0xFF18204A);
   static const stroke = Color(0x26FFFFFF);
   static const accent = Color(0xFFA98BFF);
   static const accentLight = Color(0xFFD9CCFF);

@@ -16,21 +16,33 @@ class QuestionView extends StatelessWidget {
     required this.onSelect,
     this.selected,
     this.reveal = false,
+    this.wrong = const {},
+    this.firstFocus,
+    this.lettered = false,
   });
 
   final Question question;
   final ValueChanged<int>? onSelect;
   final int? selected;
 
-  /// Показать верный ответ (тренировка, разбор).
+  /// Показать верный ответ (после ответа, разбор).
   final bool reveal;
 
+  /// Уже испробованные неверные варианты: красные, больше не нажимаются.
+  final Set<int> wrong;
+
+  /// Фокус первого ещё не испробованного варианта (для «Попробовать ещё раз»
+  /// с пульта).
+  final FocusNode? firstFocus;
+
+  /// Буквы A–D цветами пульта vnxCONNECT: так игроки сверяют экран и телефон.
+  final bool lettered;
+
   OptionState _state(int i) {
-    if (reveal) {
-      if (i == question.answer) return OptionState.right;
-      if (i == selected) return OptionState.wrong;
-      return OptionState.idle;
-    }
+    if (reveal && i == question.answer) return OptionState.right;
+    if (wrong.contains(i)) return OptionState.wrong;
+    if (reveal && i == selected) return OptionState.wrong;
+    if (reveal) return OptionState.idle;
     return i == selected ? OptionState.selected : OptionState.idle;
   }
 
@@ -65,7 +77,14 @@ class QuestionView extends StatelessWidget {
         const SizedBox(height: 16),
         Text(l.t(q.prompt), textAlign: TextAlign.center, style: font(19, 800)),
         const SizedBox(height: 18),
-        _Options(question: q, state: _state, onSelect: onSelect),
+        _Options(
+          question: q,
+          state: _state,
+          onSelect: onSelect,
+          wrong: wrong,
+          firstFocus: firstFocus,
+          lettered: lettered,
+        ),
       ],
     );
   }
@@ -76,27 +95,73 @@ class _Options extends StatelessWidget {
     required this.question,
     required this.state,
     required this.onSelect,
+    required this.wrong,
+    required this.firstFocus,
+    required this.lettered,
   });
 
   final Question question;
   final OptionState Function(int) state;
   final ValueChanged<int>? onSelect;
+  final Set<int> wrong;
+  final FocusNode? firstFocus;
+  final bool lettered;
+
+  /// Цвета букв как на пульте: A фиолетовая, B синяя, C жёлтая, D розовая.
+  static const letterColors = [
+    Palette.accent,
+    Palette.accent2,
+    Palette.amber,
+    Palette.pink,
+  ];
 
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context);
     final options = question.options;
+    final first = [
+      for (var i = 0; i < options.length; i++)
+        if (!wrong.contains(i)) i,
+    ].firstOrNull;
     OptionTile tile(int i, double height) => OptionTile(
       key: Key('option-$i'),
       label: l.optionLabel(i + 1, l.t(options[i].text)),
       state: state(i),
-      onTap: onSelect == null ? null : () => onSelect!(i),
+      onTap: onSelect == null || wrong.contains(i) ? null : () => onSelect!(i),
+      focusNode: i == first ? firstFocus : null,
       height: height,
-      child: Text(
-        l.t(options[i].text),
-        textAlign: TextAlign.center,
-        style: font(17, 700),
-      ),
+      child: lettered && i < 4
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: letterColors[i],
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'ABCD'[i],
+                    style: font(16, 800, color: Palette.bgBottom),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Text(
+                    l.t(options[i].text),
+                    textAlign: TextAlign.center,
+                    style: font(17, 700),
+                  ),
+                ),
+              ],
+            )
+          : Text(
+              l.t(options[i].text),
+              textAlign: TextAlign.center,
+              style: font(17, 700),
+            ),
     );
     final short = options.every((o) => l.t(o.text).length <= 14);
     if (!short) {
@@ -138,12 +203,14 @@ class OptionTile extends StatelessWidget {
     required this.onTap,
     required this.label,
     this.height = 64,
+    this.focusNode,
   });
 
   final Widget child;
   final OptionState state;
   final VoidCallback? onTap;
   final double height;
+  final FocusNode? focusNode;
 
   /// Подпись для экранного диктора: «Вариант 2: Да, следует».
   final String label;
@@ -174,6 +241,7 @@ class OptionTile extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(18),
             onTap: onTap,
+            focusNode: focusNode,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 160),
               constraints: BoxConstraints(minHeight: height),
