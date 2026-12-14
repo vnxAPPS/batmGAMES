@@ -219,7 +219,7 @@ describe('catalogue', () => {
     const page = await context.newPage();
     await page.goto(`${origin}${BASE_PATH}`);
     await page.waitForSelector('#grid-live .card');
-    assert.equal(await page.textContent('#label-live'), '🕹 Play now');
+    assert.equal((await page.textContent('#label-live')).trim(), '🕹 Play now');
     const runner = catalog.games.find((g) => g.slug === 'snake');
     assert.equal(await page.textContent('[data-slug="snake"] h2'), runner.title.en);
     await context.close();
@@ -700,7 +700,7 @@ describe('catalogue layout', () => {
     for (const game of fresh) assert.equal(game.badge, 'NEW', `${game.slug} is not new`);
     assert.equal(await page.evaluate(() => document.getElementById('grid-soon').hidden), true,
       'the coming-soon section should hide under a filter');
-    assert.match(await page.textContent('#live-count'), new RegExp(`^${fresh.length}\b`));
+    assert.match(await page.textContent('#live-count'), new RegExp(`^${fresh.length}\\b`));
 
     await page.click('.chip[data-filter="puzzle"]');
     const puzzles = await page.$$eval('#grid-live .card', (els) => els.map((e) => e.dataset.slug));
