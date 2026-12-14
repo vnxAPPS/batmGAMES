@@ -124,7 +124,10 @@
     import { initTheme, loadHosts } from './_platform/theme.js';
 
     // Тема: ?theme= → выбор игрока → тема домена → схема Telegram → тёмная.
-    const hosts = await loadHosts(new URL('../hosts.json', import.meta.url));
+    // hosts.json лежит рядом с play.html. Путь — от адреса страницы, как
+    // на главной: «../» уводил за пределы сайта (/hosts.json вместо
+    // /batmGAMES/hosts.json) — 404 на GitHub Pages, тема домена терялась.
+    const hosts = await loadHosts(new URL('./hosts.json', location.href));
     initTheme({ hosts });
 
     // play.html?game=runner — the slug is checked against games.json.
