@@ -82,6 +82,31 @@ void main() {
     expect(anya.connected, isTrue);
   });
 
+  test('a player who lost the token comes back by the same name', () {
+    final room = PartyRoom(clock: FakeClock());
+    final anya = room.join('Аня')!;
+    final borya = room.join('Боря')!;
+    room.ask(q);
+    room.answer(anya, round: 1, option: 1);
+    room.reveal();
+    final score = anya.score;
+    expect(score, greaterThan(0));
+    // Кто на связи, того имя не забрать.
+    expect(room.join('Аня'), isNull);
+    room.leave(anya);
+    expect(room.join('Вика'), isNull, reason: 'new players wait');
+    final back = room.join('  аня ');
+    expect(back, same(anya));
+    expect(back!.connected, isTrue);
+    expect(back.score, score);
+    // Без имени — только если выбыл ровно один.
+    room.leave(anya);
+    expect(room.join(''), same(anya));
+    room.leave(anya);
+    room.leave(borya);
+    expect(room.join(''), isNull);
+  });
+
   test('in the lobby a player who leaves is gone; restart keeps players', () {
     final room = PartyRoom(clock: FakeClock());
     final anya = room.join('Аня')!;

@@ -137,8 +137,11 @@ class PartyRoom {
       phase == RoomPhase.question &&
       players.where((p) => p.connected).every((p) => answers.containsKey(p.id));
 
-  /// Новый игрок (только до начала игры) или возвращение по секрету.
-  /// `null` — комната полна или игра уже идёт.
+  /// Новый игрок (только до начала игры) или возвращение: по секрету с
+  /// того же телефона или, если секрет потерян (другой браузер, страницу
+  /// закрыли в приватном режиме), по тому же имени — к выбывшему игроку со
+  /// всеми очками. `null` — комната полна или игра идёт, а такого
+  /// выбывшего игрока нет.
   PartyPlayer? join(String rawName, {String? token}) {
     if (token != null) {
       for (final p in players) {
@@ -149,7 +152,15 @@ class PartyRoom {
         }
       }
     }
-    if (phase != RoomPhase.lobby || players.length >= maxPlayers) return null;
+    if (phase != RoomPhase.lobby) {
+      final back = _returning(rawName);
+      if (back != null) {
+        back.connected = true;
+        _changed();
+      }
+      return back;
+    }
+    if (players.length >= maxPlayers) return null;
     final p = PartyPlayer(_nextId++, _uniqueName(rawName), _newToken());
     players.add(p);
     _changed();
@@ -258,6 +269,15 @@ class PartyRoom {
   void dispose() {
     _changes.close();
     _nextRequests.close();
+  }
+
+  /// Выбывший игрок с этим именем (без учёта регистра). Без имени — если
+  /// выбыл ровно один игрок, это он.
+  PartyPlayer? _returning(String raw) {
+    final name = raw.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+    final away = players.where((p) => !p.connected).toList();
+    if (name.isEmpty) return away.length == 1 ? away.single : null;
+    return away.where((p) => p.name.toLowerCase() == name).firstOrNull;
   }
 
   String _uniqueName(String raw) {
