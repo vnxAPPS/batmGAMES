@@ -277,6 +277,17 @@ class L10n {
     'The browser didn’t open. Open it yourself and type $url',
     'Tarayıcı açılmadı. Kendin aç ve $url yaz',
   );
+  String get rejoinTitle =>
+      _s('Вернуться в игру', 'Back to the game', 'Oyuna geri dön');
+  String get rejoinText => _s(
+    'Вышли из игры случайно? Наведите камеру телефона на код и введите то же имя — вернётесь со своими очками. С того же телефона вход будет сам.',
+    'Left the game by accident? Point the phone camera at the code and enter the same name to come back with your points. From the same phone you get back in automatically.',
+    'Oyundan yanlışlıkla mı çıktın? Telefon kamerasını koda tut ve aynı adı yaz: puanlarınla geri dönersin. Aynı telefondan giriş kendiliğinden olur.',
+  );
+  String get joinLast =>
+      _s('Вернуться в прошлую игру', 'Back to the last game', 'Son oyuna dön');
+  String lastAddress(String address) =>
+      _s('Экран $address', 'Screen $address', 'Ekran $address');
   String get hostHere => _s(
     'Вопросы на этом экране: показать QR-код',
     'Questions on this screen: show the QR code',
