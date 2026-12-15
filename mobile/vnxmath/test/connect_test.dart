@@ -134,6 +134,18 @@ void main() {
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
+      // Всю игру в углу — адрес и QR: кто вышел, вернётся.
+      expect(find.byKey(const Key('rejoin')), findsOneWidget);
+      if (size.width > 600) {
+        expect(find.text('192.168.1.5:55555'), findsOneWidget);
+      }
+      await tester.tap(find.byKey(const Key('rejoin')));
+      await tester.pump();
+      expect(find.byKey(const Key('rejoin-qr')), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'the big QR fits');
+      await tester.tap(find.byKey(const Key('rejoin-close')));
+      await tester.pump();
+      expect(find.byKey(const Key('rejoin-qr')), findsNothing);
 
       room.answer(anya, round: 1, option: q1.answer + 1);
       room.answer(borya, round: 1, option: q1.answer);
@@ -228,5 +240,57 @@ void main() {
         .data!;
     expect(said, contains('192.168.31.213:55555'));
     expect(said, contains('VPN'));
+  });
+
+  testWidgets('the phone remembers the last game and goes back in one tap', (
+    tester,
+  ) async {
+    _still(tester);
+    _size(tester, const Size(360, 760));
+    final opened = <String>[];
+    Widget join() => JoinScreen(
+      openCamera: () async => true,
+      openUrl: (url) async {
+        opened.add(url);
+        return true;
+      },
+      check: (ip, port) async => true,
+      localAddresses: () async => ['192.168.31.57'],
+    );
+    await tester.pumpWidget(await _app(join()));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('join-last')), findsNothing);
+    await tester.enterText(find.byKey(const Key('address')), '192.168.31.213');
+    await tester.ensureVisible(find.byKey(const Key('join-connect')));
+    await tester.tap(find.byKey(const Key('join-connect')));
+    await tester.pump();
+    await tester.pump();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(lastScreenKey), '192.168.31.213:55555');
+
+    // Вышли из игры, снова открыли vnxCONNECT: одна кнопка — и обратно.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      ProgressScope(
+        progress: Progress(prefs, levels.length),
+        child: MaterialApp(
+          theme: buildTheme(),
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en'), Locale('ru')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: join(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('join-last')), findsOneWidget);
+    expect(find.text('Screen 192.168.31.213:55555'), findsOneWidget);
+    opened.clear();
+    await tester.tap(find.byKey(const Key('join-last')));
+    await tester.pump();
+    await tester.pump();
+    expect(opened, ['http://192.168.31.213:55555/']);
   });
 }

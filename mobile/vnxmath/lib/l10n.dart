@@ -169,6 +169,14 @@ class L10n {
   String joinNoBrowser(String url) => ru
       ? 'Браузер не открылся. Откройте его сами и наберите $url'
       : 'The browser didn’t open. Open it yourself and type $url';
+  String get rejoinTitle => ru ? 'Вернуться в игру' : 'Back to the game';
+  String get rejoinText => ru
+      ? 'Вышли из игры случайно? Наведите камеру телефона на код и введите то же имя — вернётесь со своими очками. С того же телефона вход будет сам.'
+      : 'Left the game by accident? Point the phone camera at the code and enter the same name to come back with your points. From the same phone you get back in automatically.';
+  String get joinLast =>
+      ru ? 'Вернуться в прошлую игру' : 'Back to the last game';
+  String lastAddress(String address) =>
+      ru ? 'Экран $address' : 'Screen $address';
   String get hostHere =>
       ru ? 'Показать QR-код на этом экране' : 'Show the QR code on this screen';
 }

@@ -12,6 +12,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/confetti.dart';
 import '../widgets/puzzle_views.dart';
+import 'rejoin.dart';
 
 /// Сколько загадок в игре и сколько секунд на ответ (число надо найти и
 /// вписать — дольше, чем выбрать вариант).
@@ -278,6 +279,10 @@ class _PartyScreenState extends State<PartyScreen> {
       child: PageFrame(
         title: 'vnxCONNECT · vnxMATH',
         maxWidth: 900,
+        // Всю игру в углу — адрес и QR: кто случайно вышел, вернётся.
+        trailing: _url != null && _room.phase != RoomPhase.lobby
+            ? RejoinButton(url: _url!)
+            : null,
         child: body,
       ),
     );
