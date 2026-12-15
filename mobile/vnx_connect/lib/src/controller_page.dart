@@ -70,7 +70,7 @@ ru:{
  look:'Смотри на экран и жми ответ!',got:'Ответ принят',gotText:'Смотри на экран — кто окажется быстрее?',
  right:'Верно!',wrong:'Неверно',first:'Ты первый!',plus:function(n){return n===1?'очко':(n<5?'очка':'очков')},points:'Очки',place:function(n){return n+' место'},
  noAnswer:'Без ответа',firstWas:'Первым верно ответил(а): ',over:'Игра окончена',winner:'Победитель: ',
- full:'Комната полна',started:'Игра уже идёт',refusedText:'Подожди следующую игру на телевизоре.',
+ full:'Комната полна',started:'Игра уже идёт',refusedText:'Подожди следующую игру на телевизоре.',startedText:'Уже играл? Введи то же имя, что было, — вернёшься со своими очками. Новые игроки — в следующей игре.',
  connecting:'Подключаемся к телевизору…',lost:'Связь с телевизором потеряна, переподключаемся…',
  host:'Ты ведущий ★',hostText:'Начни игру, когда все подключатся. Уже в игре:',start:'Начать игру',
  hostIs:function(n){return 'Игру начнёт ведущий ★ '+n},next:'Дальше',again:'Сыграть ещё',
@@ -83,7 +83,7 @@ tr:{
  look:'Ekrana bak ve cevabı seç!',got:'Cevabın alındı',gotText:'Ekrana bak — kim daha hızlıydı?',
  right:'Doğru!',wrong:'Yanlış',first:'İlk sen bildin!',plus:function(n){return 'puan'},points:'Puan',place:function(n){return n+'. sıra'},
  noAnswer:'Cevap yok',firstWas:'İlk doğru cevap: ',over:'Oyun bitti',winner:'Kazanan: ',
- full:'Oda dolu',started:'Oyun zaten başladı',refusedText:'Televizyondaki bir sonraki oyunu bekle.',
+ full:'Oda dolu',started:'Oyun zaten başladı',refusedText:'Televizyondaki bir sonraki oyunu bekle.',startedText:'Zaten oynuyor muydun? Önceki adını yaz, puanlarınla geri dön. Yeni oyuncular bir sonraki oyuna katılır.',
  connecting:'Televizyona bağlanılıyor…',lost:'Televizyonla bağlantı koptu, yeniden bağlanılıyor…',
  host:'Oyunu sen yönetiyorsun ★',hostText:'Herkes bağlanınca oyunu başlat. Oyuncular:',start:'Oyunu başlat',
  hostIs:function(n){return 'Oyunu yönetici ★ '+n+' başlatacak'},next:'Devam',again:'Bir daha oyna',
@@ -96,7 +96,7 @@ en:{
  look:'Look at the screen and tap the answer!',got:'Answer sent',gotText:'Watch the screen — who was faster?',
  right:'Correct!',wrong:'Incorrect',first:'You were first!',plus:function(n){return n===1?'pt':'pts'},points:'Points',place:function(n){return 'place '+n},
  noAnswer:'No answer',firstWas:'First correct: ',over:'Game over',winner:'Winner: ',
- full:'The room is full',started:'A game is already on',refusedText:'Wait for the next game on the TV.',
+ full:'The room is full',started:'A game is already on',refusedText:'Wait for the next game on the TV.',startedText:'Already playing? Enter the same name as before to come back with your points. New players join the next game.',
  connecting:'Connecting to the TV…',lost:'Lost the TV, reconnecting…',
  host:'You are the host ★',hostText:'Start the game when everyone has joined. Players:',start:'Start the game',
  hostIs:function(n){return 'The host ★ '+n+' will start the game'},next:'Next',again:'Play again',
@@ -174,7 +174,9 @@ function render(){
  show('join',false);show('info',false);show('opts',false);show('num',false);show('act',false);hint('');
  var s=state;
  if(!s||s.phase==='refused'&&!s.name){
-  if(s&&s.phase==='refused'){info(s.why==='full'?T.full:T.started,T.refusedText);return}
+  // Игра идёт: тот, кто выбыл, вводит то же имя и возвращается с очками.
+  if(s&&s.phase==='refused'&&s.why==='started'){txt('joinTitle',T.started);txt('joinText',T.startedText);show('join',true);return}
+  if(s&&s.phase==='refused'){info(T.full,T.refusedText);return}
   show('join',true);return}
  txt('me',(s.host?'★ ':'')+s.name+' · '+s.score);
  if(s.phase==='lobby'){if(s.host){info(T.host,T.hostText,'star');action(T.start)}else{info(T.wait,T.waitText);if(s.hostName)hint(T.hostIs(s.hostName))}

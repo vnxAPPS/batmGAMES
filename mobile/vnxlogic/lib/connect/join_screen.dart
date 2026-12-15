@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vnx_connect/vnx_connect.dart';
 
 import '../device.dart';
 import '../l10n.dart';
 import '../screens/page.dart';
+import '../screens/textbook_screen.dart' show LinkCard;
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'party_screen.dart';
@@ -37,8 +39,14 @@ class JoinScreen extends StatefulWidget {
 
 enum _Status { idle, checking, bad, unreachable, opening, noBrowser }
 
+/// Адрес последней игры, в которую входили с этого телефона.
+const lastScreenKey = 'connect-last';
+
 class _JoinScreenState extends State<JoinScreen> {
   final _address = TextEditingController();
+
+  /// Прошлая игра: «192.168.31.213:55555». Вышли случайно — одна кнопка.
+  String? _last;
   bool _noCamera = false;
   _Status _status = _Status.idle;
   String _target = '';
@@ -46,7 +54,32 @@ class _JoinScreenState extends State<JoinScreen> {
   @override
   void initState() {
     super.initState();
+    _loadLast();
     _prefill();
+  }
+
+  Future<void> _loadLast() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final last = prefs.getString(lastScreenKey);
+      if (!mounted || last == null || parseScreenAddress(last) == null) return;
+      setState(() => _last = last);
+    } catch (_) {}
+  }
+
+  Future<void> _rememberLast(String address) async {
+    _last = address;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(lastScreenKey, address);
+    } catch (_) {}
+  }
+
+  void _backToLast() {
+    final last = _last;
+    if (last == null) return;
+    _address.text = last;
+    _connect();
   }
 
   /// Телефон и экран в одной сети: начало адреса у них общее
@@ -95,6 +128,7 @@ class _JoinScreenState extends State<JoinScreen> {
       return;
     }
     final opened = await widget.openUrl('http://${a.ip}:${a.port}/');
+    if (opened) await _rememberLast('${a.ip}:${a.port}');
     if (mounted) {
       setState(() => _status = opened ? _Status.opening : _Status.noBrowser);
     }
@@ -136,12 +170,28 @@ class _JoinScreenState extends State<JoinScreen> {
               ],
             ),
           ),
+          if (_last case final last?) ...[
+            const SizedBox(height: 18),
+            LinkCard(
+              key: const Key('join-last'),
+              title: l.joinLast,
+              subtitle: l.lastAddress(last),
+              highlight: true,
+              autofocus: true,
+              leading: const Icon(
+                Icons.history_rounded,
+                color: Palette.accentLight,
+                size: 30,
+              ),
+              onTap: _backToLast,
+            ),
+          ],
           const SizedBox(height: 18),
           PrimaryButton(
             key: const Key('open-camera'),
             label: l.openCamera,
             icon: Icons.qr_code_scanner_rounded,
-            autofocus: true,
+            autofocus: _last == null,
             onPressed: _camera,
           ),
           const SizedBox(height: 8),

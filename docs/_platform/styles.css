@@ -62,10 +62,10 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: rgba(10, 13, 18, 0.8);
+  background: color-mix(in srgb, var(--bg2) 80%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--border);
   /* Выше оверлея (#overlay-screen, 200): иначе на стартовом экране, при
      «Игра окончена» и на экране ошибки кнопка «назад» лежит под ним и не
      нажимается, и из игры не выйти. Должно быть выше оверлея всегда. */
@@ -79,17 +79,17 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 112, 0, 0.12);
-  border: 1px solid rgba(255, 112, 0, 0.35);
+  background: var(--accent-tint);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   border-radius: 10px;
-  color: var(--accent-orange);
+  color: var(--accent);
   cursor: pointer;
   transition: all 0.15s;
 }
 
 #back-btn:active {
   transform: scale(0.92);
-  background: rgba(255, 112, 0, 0.2);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 #score-display {
@@ -106,7 +106,7 @@ body {
   height: 40px;
   background: var(--card);
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border);
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -137,7 +137,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(5, 7, 12, 0.85);
+  background: color-mix(in srgb, var(--bg1) 86%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   z-index: 200;
@@ -202,13 +202,13 @@ body {
   font-size: 14px;
   color: var(--muted);
   padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
 }
 
 .best-score strong {
-  color: var(--accent-orange);
+  color: var(--accent);
   font-weight: 800;
 }
 
@@ -226,11 +226,11 @@ body {
 .new-record {
   font-size: 18px;
   font-weight: 800;
-  color: var(--accent-orange);
+  color: var(--accent);
   padding: 10px 20px;
-  background: rgba(255, 112, 0, 0.15);
+  background: var(--accent-tint);
   border-radius: 12px;
-  border: 1px solid rgba(255, 112, 0, 0.3);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   animation: pulse 1s ease-in-out;
 }
 
@@ -263,15 +263,15 @@ body {
 }
 
 .btn-base--orange {
-  background: linear-gradient(135deg, #ff7820, #ff4500);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 75%, white), var(--accent));
 }
 
 .btn-base--blue {
-  background: linear-gradient(135deg, #3b9eff, #1a6fc4);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-blue) 75%, white), var(--accent-blue));
 }
 
 .btn-base--green {
-  background: linear-gradient(135deg, #22e77c, #16a34a);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-green) 75%, white), var(--accent-green));
 }
 
 .liquid-glass-btn {

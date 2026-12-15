@@ -16,16 +16,9 @@
  */
 
 import batm from './batm.js';
+import { themeMeta } from './theme.js';
 import { loadCatalog, playableModule } from './catalog.js';
-
-const DEFAULT_CHARACTER = {
-  legs_color: '#2d4fd6',
-  torso_color: '#22c55e',
-  arms_color: '#ffd23e',
-  head_color: '#ffd23e',
-  hair_style: 'default',
-  face_emotion: 'smile',
-};
+import { DEFAULT_CHARACTER, drawCharacter } from './character.js';
 
 export const STRINGS = {
   play:        { ru: 'ИГРАТЬ', en: 'PLAY' },
@@ -135,8 +128,8 @@ class BatmGamesPlatform {
       return;
     }
     batm.init({
-      headerColor: '#05070c',
-      backgroundColor: '#05070c',
+      headerColor: themeMeta(document.documentElement.dataset.theme || 'dark').header,
+      backgroundColor: themeMeta(document.documentElement.dataset.theme || 'dark').header,
       slugs: catalog.games.map((g) => g.slug),
     }).then(() => {
       if (this.state === 'idle' && this.currentGame) this.showStartScreen();
@@ -277,21 +270,8 @@ class BatmGamesPlatform {
   // ── Character ──────────────────────────────────────────────────
 
   renderCharacter(ctx, x, y, size = 40) {
-    const char = this.user.character;
-    ctx.fillStyle = char.legs_color;
-    ctx.fillRect(x - size * 0.25, y + size * 0.5, size * 0.5, size * 0.5);
-    ctx.fillStyle = char.torso_color;
-    ctx.fillRect(x - size * 0.33, y, size * 0.66, size * 0.5);
-    ctx.fillStyle = char.arms_color;
-    ctx.fillRect(x - size * 0.5, y + size * 0.16, size * 0.16, size * 0.33);
-    ctx.fillRect(x + size * 0.33, y + size * 0.16, size * 0.16, size * 0.33);
-    ctx.fillStyle = char.head_color;
-    ctx.fillRect(x - size * 0.33, y - size * 0.5, size * 0.66, size * 0.5);
-    ctx.fillStyle = '#3d2817';
-    ctx.fillRect(x - size * 0.33, y - size * 0.5 - size * 0.16, size * 0.66, size * 0.16);
-    ctx.fillStyle = '#000';
-    ctx.fillRect(x - size * 0.16, y - size * 0.33, size * 0.12, size * 0.12);
-    ctx.fillRect(x + size * 0.08, y - size * 0.33, size * 0.12, size * 0.12);
+    // Единый рендерер: те же цвета и стиль, что в профиле и редакторе.
+    drawCharacter(ctx, x, y, size, this.user.character);
   }
 
   renderInto(container, w, h, size) {
