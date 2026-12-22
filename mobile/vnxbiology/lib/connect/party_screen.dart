@@ -331,11 +331,12 @@ class _PartyScreenState extends State<PartyScreen> {
     final screen = MediaQuery.sizeOf(context);
     final qr = LayoutBuilder(
       builder: (context, c) {
-        // Код — сколько позволяет колонка и высота экрана: на тусклом
+        // Код — сколько позволяет колонка и высота экрана (с местом под адрес
+        // в рамке): на тусклом
         // проекторе камера читает крупные модули.
         final side = math.max(
           160.0,
-          math.min(c.maxWidth - 24, screen.height - 190),
+          math.min(c.maxWidth - 24, screen.height - 206),
         );
         return Glass(
           key: const Key('qr'),
