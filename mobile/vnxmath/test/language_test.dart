@@ -42,15 +42,33 @@ void main() {
     expect(find.text('System — English'), findsOneWidget);
 
     expect(find.byKey(const Key('lang-tr')), findsNothing);
+    // Язык — отдельный пункт настроек со значком глобуса; языки названы
+    // на них самих.
+    expect(find.text('Language'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('language')));
+    await tester.tap(find.byKey(const Key('language')));
+    await tester.pumpAndSettle();
+    expect(find.text('Русский'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const Key('lang-ru')));
     await tester.tap(find.byKey(const Key('lang-ru')));
     await tester.pumpAndSettle();
-    expect(find.text('Настройки'), findsOneWidget, reason: 'switched at once');
-    expect(find.text('Язык'), findsOneWidget);
+    // Сразу по-русски, но дорога назад видна: «Язык · Language».
+    expect(
+      find.text('Язык · Language'),
+      findsOneWidget,
+      reason: 'switched at once',
+    );
     expect(AppLanguage(prefs).code, 'ru', reason: 'remembered');
+    await tester.tap(find.byKey(const Key('back')));
+    await tester.pumpAndSettle();
+    expect(find.text('Настройки'), findsOneWidget);
 
+    await tester.tap(find.byKey(const Key('language')));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('lang-system')));
     await tester.tap(find.byKey(const Key('lang-system')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('back')));
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
     expect(AppLanguage(prefs).code, isNull);

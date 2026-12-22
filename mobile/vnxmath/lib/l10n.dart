@@ -68,6 +68,10 @@ class L10n {
 
   String get settings => ru ? 'Настройки' : 'Settings';
   String get language => ru ? 'Язык' : 'Language';
+
+  /// Пункт настроек «Язык»: по-русски рядом всегда есть «Language» — кто
+  /// случайно переключился на незнакомый язык, найдёт дорогу назад.
+  String get languageTitle => ru ? 'Язык · Language' : 'Language';
   String systemLanguage(String name) =>
       ru ? 'Как в системе — $name' : 'System — $name';
   String get connectHint => ru
