@@ -211,4 +211,80 @@ void main() {
       expect(a.score, 0);
     },
   );
+
+  // Случай с семейной игры: вкладка с прошлой игры сама вошла в новую и
+  // стала «Дима В», а сам Дима, отсканировав QR заново, — «Дима В 2».
+  test('a tab from an earlier game does not join the new one by itself', () {
+    final room = PartyRoom(clock: FakeClock());
+    expect(room.join('Дима В', token: '0123456789abcdef'), isNull);
+    expect(room.refusal, JoinRefusal.stale);
+    expect(room.players, isEmpty);
+    final dima = room.join('Дима В')!;
+    expect(dima.name, 'Дима В');
+    expect(room.refusal, isNull);
+  });
+
+  test('a player who dropped out of the lobby comes back by the token', () {
+    final room = PartyRoom(clock: FakeClock());
+    final anya = room.join('Аня')!;
+    room.leave(anya);
+    expect(room.players, isEmpty);
+    final back = room.join('', token: anya.token)!;
+    expect(back.name, 'Аня');
+    expect(back.token, anya.token, reason: 'the phone keeps its secret');
+    expect(room.players, [back]);
+  });
+
+  test('the same phone with the same name is the same player', () {
+    final room = PartyRoom(clock: FakeClock());
+    final dima = room.join('Дима В', address: '192.168.31.20')!;
+    // Второе окно того же телефона (камера открыла свой браузер).
+    expect(room.join(' дима в ', address: '192.168.31.20'), same(dima));
+    expect(room.players, [dima]);
+    // Другой телефон с тем же именем — другой игрок.
+    final other = room.join('Дима В', address: '192.168.31.21')!;
+    expect(other.name, 'Дима В 2');
+    // И в игре: тот же телефон забирает своего игрока, даже на связи.
+    room.ask(q);
+    expect(room.join('Дима В', address: '192.168.31.20'), same(dima));
+    expect(room.players, hasLength(2));
+  });
+
+  test('a stale tab mid-game is refused, a lost player still comes back', () {
+    final room = PartyRoom(clock: FakeClock());
+    final anya = room.join('Аня')!;
+    room.ask(q);
+    expect(room.join('Аня', token: 'ffffffffffffffff'), isNull);
+    expect(room.refusal, JoinRefusal.stale);
+    room.leave(anya);
+    expect(room.join('Аня'), same(anya));
+    expect(room.join('Вика'), isNull);
+    expect(room.refusal, JoinRefusal.started);
+  });
+
+  test('restart lets players who dropped out come back by the token', () {
+    final room = PartyRoom(clock: FakeClock());
+    final anya = room.join('Аня')!;
+    room.join('Боря');
+    room.ask(q);
+    room.leave(anya);
+    room.reveal();
+    room.finish();
+    room.restart();
+    expect(room.players.map((p) => p.name), ['Боря']);
+    expect(room.join('', token: anya.token)?.name, 'Аня');
+  });
+
+  test('a hint opens only on an open question and clears on the next', () {
+    final room = PartyRoom(clock: FakeClock());
+    room.join('Аня');
+    room.showHint('early');
+    expect(room.hint, isNull);
+    room.ask(q);
+    room.showHint('Умножь первое число само на себя');
+    expect(room.hint, 'Умножь первое число само на себя');
+    room.reveal();
+    room.ask(q);
+    expect(room.hint, isNull);
+  });
 }

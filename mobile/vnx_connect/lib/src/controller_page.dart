@@ -39,16 +39,26 @@ li{background:#ffffff12;border:1px solid var(--stroke);border-radius:14px;paddin
 .hint{color:var(--dim);font-size:15px;text-align:center;margin:0}
 #numIn{font-size:34px;font-weight:800;text-align:center;letter-spacing:2px}
 .star{color:var(--amber)}
+.qbar{background:var(--glass);border:1px solid var(--stroke);border-radius:16px;padding:0}
+.qbar button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;background:none;color:var(--text);font-size:15px;text-align:left}
+.qbar .qt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+.qbar .qa{flex:none;color:var(--accent);font-size:13px;transition:transform .2s}
+.qbar.open .qa{transform:rotate(180deg)}
+.qbar .qf{display:none;padding:0 16px 14px;font-size:17px;line-height:1.4;white-space:pre-line}
+.qbar.open .qf{display:block}.qbar.open .qt{visibility:hidden}
+.tip{background:#FFC8571F;border:1px solid #FFC85766;border-radius:16px;padding:10px 14px;font-size:15px;color:var(--text)}
 [hidden]{display:none!important}
 </style></head>
 <body><main>
 <header><div class="brand">vnx<b>CONNECT</b></div><div class="me" id="me"></div></header>
+<section id="qbar" class="qbar" hidden><button id="qbtn" aria-expanded="false"><span class="qt" id="qshort"></span><span class="qa" aria-hidden="true">&#9660;</span></button><div class="qf" id="qfull"></div></section>
 <section id="join" class="card" hidden>
   <h1 id="joinTitle"></h1><p id="joinText"></p>
   <input id="name" maxlength="16" autocomplete="nickname" enterkeyhint="go">
   <button class="go" id="joinBtn"></button>
 </section>
 <section id="info" class="card" hidden><div class="big" id="infoTitle"></div><p id="infoText"></p><ul id="players"></ul></section>
+<p class="tip" id="tip" hidden></p>
 <section id="opts" class="opts" hidden></section>
 <section id="num" class="card" hidden>
   <input id="numIn" inputmode="numeric" pattern="-?[0-9]*" maxlength="8" autocomplete="off" enterkeyhint="send">
@@ -65,6 +75,7 @@ var lang=(navigator.language||'').toLowerCase().slice(0,2);
 var TEXTS={
 ru:{
  numTask:'Какое число вместо «?»',numPh:'Число',send:'Ответить',rightIs:'Ответ: ',yours:'Твой ответ: ',
+ question:'Вопрос',tip:'Подсказка: ',replaced:'Игра открыта в другом окне',replacedText:'Ты играешь в другом окне или в другом браузере этого телефона. Продолжить здесь?',here:'Играть здесь',
  joinTitle:'Игра на телевизоре',joinText:'Введи имя — оно появится на экране. Можно и без имени.',name:'Твоё имя',play:'Играть',
  wait:'Ты в игре!',waitText:'Ждём начала на телевизоре. Уже в игре:',
  look:'Смотри на экран и жми ответ!',got:'Ответ принят',gotText:'Смотри на экран — кто окажется быстрее?',
@@ -78,6 +89,7 @@ ru:{
 },
 tr:{
  numTask:'“?” yerine hangi sayı?',numPh:'Sayı',send:'Cevapla',rightIs:'Cevap: ',yours:'Senin cevabın: ',
+ question:'Soru',tip:'İpucu: ',replaced:'Oyun başka bir pencerede açık',replacedText:'Bu telefonda başka bir pencerede ya da tarayıcıda oynuyorsun. Burada devam edilsin mi?',here:'Burada oyna',
  joinTitle:'Televizyonda oyun',joinText:'Adını yaz — ekranda görünecek. İstersen boş bırakabilirsin.',name:'Adın',play:'Oyna',
  wait:'Oyundasın!',waitText:'Televizyonda başlamasını bekliyoruz. Oyuncular:',
  look:'Ekrana bak ve cevabı seç!',got:'Cevabın alındı',gotText:'Ekrana bak — kim daha hızlıydı?',
@@ -91,6 +103,7 @@ tr:{
 },
 en:{
  numTask:'Which number replaces “?”',numPh:'Number',send:'Answer',rightIs:'Answer: ',yours:'Your answer: ',
+ question:'Question',tip:'Hint: ',replaced:'The game is open in another window',replacedText:'You are playing in another window or browser on this phone. Continue here?',here:'Play here',
  joinTitle:'Game on the TV',joinText:'Enter your name — it will show on the screen. You can skip it.',name:'Your name',play:'Play',
  wait:'You are in!',waitText:'Waiting for the TV to start. Players:',
  look:'Look at the screen and tap the answer!',got:'Answer sent',gotText:'Watch the screen — who was faster?',
@@ -115,8 +128,19 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localSto
 txt('numBtn',T.send);$('numIn').placeholder=T.numPh;
 txt('joinTitle',T.joinTitle);txt('joinText',T.joinText);$('name').placeholder=T.name;txt('joinBtn',T.play);
 $('name').value=store('vnxc-name')||'';
-var ws=null,token=store('vnxc-token'),joined=false,state=null,lastPhase='',deadline=0,tick=null;
-$('act').onclick=function(){send({t:'next'});if(navigator.vibrate)navigator.vibrate(25);$('act').disabled=true};
+var ws=null,token=store('vnxc-token'),joined=false,state=null,lastPhase='',deadline=0,tick=null,replaced=false;
+// Вопрос на телефоне — свёрнутой строкой: развернул один раз — так и
+// остаётся (запоминается).
+var qOpen=store('vnxc-q-open')==='1';
+$('qbtn').onclick=function(){qOpen=!qOpen;store('vnxc-q-open',qOpen?'1':'0');strip()};
+function strip(){var s=state,t=s&&(s.phase==='question'||s.phase==='reveal')?s.text:'';
+ show('qbar',!!t);if(!t)return;
+ $('qbar').className='qbar'+(qOpen?' open':'');$('qbtn').setAttribute('aria-expanded',qOpen?'true':'false');
+ txt('qshort',T.question+': '+t.replace(/\s+/g,' '));txt('qfull',t)}
+function next(){send({t:'next'});if(navigator.vibrate)navigator.vibrate(25);$('act').disabled=true}
+$('act').onclick=next;
+// Вернулись к вкладке, а связь пропала, пока она спала, — подключаемся сразу.
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!ws&&!replaced)connect()});
 function hint(s){var h=$('hint');h.hidden=!s;h.textContent=s||''}
 function action(label){var a=$('act');a.hidden=false;a.disabled=false;a.textContent=label}
 function countdown(){if(!state||state.phase!=='reveal'||!deadline){clearInterval(tick);tick=null;return}
@@ -125,15 +149,25 @@ function show(id,on){$(id).hidden=!on}
 function send(m){if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))}
 function join(){var n=$('name').value.trim();store('vnxc-name',n);send({t:'join',name:n,token:token||undefined})}
 $('joinBtn').onclick=join;$('name').onkeydown=function(e){if(e.key==='Enter')join()};
+var retry=null;
 function connect(){
+ // Одно соединение за раз: и таймер переподключения, и возврат к вкладке
+ // могут позвать connect одновременно.
+ if(ws)return;clearTimeout(retry);retry=null;
  txt('status',joined?T.lost:T.connecting);
- ws=new WebSocket('ws://'+location.host+'/ws');
- ws.onopen=function(){txt('status','');if(token)send({t:'join',name:store('vnxc-name')||'',token:token});else render()};
- ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}
+ var sock=new WebSocket('ws://'+location.host+'/ws');ws=sock;
+ sock.onopen=function(){if(ws!==sock)return;txt('status','');if(token)send({t:'join',name:store('vnxc-name')||'',token:token});else render()};
+ sock.onmessage=function(e){if(ws!==sock)return;var m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.t==='welcome'){token=m.token;store('vnxc-token',token);joined=true}
-  else if(m.t==='refused'){token=null;joined=false;state={phase:'refused',why:m.why};render()}
+  // Секрет от прошлой игры: в новую игру сами не входим — имя уже
+  // вписано, остаётся нажать «Играть».
+  else if(m.t==='refused'){token=null;joined=false;state=m.why==='stale'?null:{phase:'refused',why:m.why};render()}
   else if(m.t==='state'){state=m;deadline=m.nextIn!=null?Date.now()+m.nextIn*1000:0;render()}};
- ws.onclose=function(){ws=null;setTimeout(connect,1500);txt('status',T.lost)};
+ sock.onclose=function(e){if(ws!==sock)return;ws=null;
+  // Игрока забрало другое окно этого телефона: само не переподключаемся,
+  // иначе два окна выбивали бы друг друга по кругу.
+  if(e&&e.code===4001){replaced=true;render();return}
+  retry=setTimeout(connect,1500);txt('status',T.lost)};
 }
 function info(title,text,cls){show('info',true);var t=$('infoTitle');t.textContent=title;t.className='big '+(cls||'');txt('infoText',text||'');$('players').innerHTML=''}
 function options(s,clickable){
@@ -171,13 +205,17 @@ function confetti(n){
  requestAnimationFrame(frame);
 }
 function render(){
- show('join',false);show('info',false);show('opts',false);show('num',false);show('act',false);hint('');
+ show('join',false);show('info',false);show('opts',false);show('num',false);show('act',false);show('tip',false);hint('');
  var s=state;
+ if(replaced){show('qbar',false);info(T.replaced,T.replacedText);action(T.here);
+  $('act').onclick=function(){replaced=false;$('act').onclick=next;render();connect()};return}
+ strip();
+ if(s&&s.hint&&s.phase==='question'){show('tip',true);txt('tip',T.tip+s.hint)}
  if(!s||s.phase==='refused'&&!s.name){
   // Игра идёт: тот, кто выбыл, вводит то же имя и возвращается с очками.
   if(s&&s.phase==='refused'&&s.why==='started'){txt('joinTitle',T.started);txt('joinText',T.startedText);show('join',true);return}
   if(s&&s.phase==='refused'){info(T.full,T.refusedText);return}
-  show('join',true);return}
+  txt('joinTitle',T.joinTitle);txt('joinText',T.joinText);show('join',true);return}
  txt('me',(s.host?'★ ':'')+s.name+' · '+s.score);
  if(s.phase==='lobby'){if(s.host){info(T.host,T.hostText,'star');action(T.start)}else{info(T.wait,T.waitText);if(s.hostName)hint(T.hostIs(s.hostName))}
   var ul=$('players');

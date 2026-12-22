@@ -15,10 +15,28 @@ class PartyPlayer {
   final String token;
   int score = 0;
   bool connected = true;
+
+  /// Адрес телефона в домашней сети: второе окно того же телефона с тем же
+  /// именем — это тот же игрок, а не новый «Дима 2».
+  String? address;
 }
 
-/// Вопрос раунда, каким его видит комната: только варианты и верный ответ.
-/// Текст вопроса показывает телевизор, на телефоны он не уходит.
+/// Почему телефон не пустили в комнату.
+enum JoinRefusal {
+  /// Все места заняты.
+  full,
+
+  /// Игра идёт, а такого выбывшего игрока нет.
+  started,
+
+  /// Секрет от другой игры (старая вкладка с прошлого раза): сам телефон
+  /// в новую игру не входит — игрок нажимает «Играть».
+  stale,
+}
+
+/// Вопрос раунда, каким его видит комната: варианты, верный ответ и
+/// короткий текст вопроса. Целиком вопрос показывает телевизор; текст на
+/// телефоне — свёрнутая строка, чтобы перечитать, не поднимая глаз.
 ///
 /// Числовой вопрос ([numeric]) — без вариантов: телефон вводит число, а
 /// [answer] — само верное число (как «?» в vnxMATH).
@@ -26,18 +44,27 @@ class PartyQuestion {
   const PartyQuestion({
     required this.options,
     required this.answer,
+    this.text,
     this.numeric = false,
   });
 
   /// Числовой вопрос: ответ — число, введённое на телефоне.
-  const PartyQuestion.number(this.answer) : options = const [], numeric = true;
+  const PartyQuestion.number(this.answer, {this.text})
+    : options = const [],
+      numeric = true;
 
   final List<String> options;
   final int answer;
   final bool numeric;
 
+  /// Текст вопроса для телефонов (условие и сам вопрос).
+  final String? text;
+
   /// Самое большое по модулю число, которое принимаем в ответ.
   static const maxNumber = 9999999;
+
+  /// Самый длинный текст вопроса, который уходит на телефоны.
+  static const maxText = 1200;
 }
 
 /// Ответ игрока: какой вариант и через сколько миллисекунд после показа.
@@ -116,6 +143,17 @@ class PartyRoom {
   /// не перейдёт.
   DateTime? autoNextAt;
 
+  /// Подсказка к текущему вопросу: игра открывает её на середине времени
+  /// (сложные загадки vnxMATH). Видна и на экране, и на телефонах.
+  String? hint;
+
+  /// Открыть подсказку к текущему вопросу.
+  void showHint(String text) {
+    if (phase != RoomPhase.question || hint == text) return;
+    hint = text;
+    _changed();
+  }
+
   /// Любое изменение: игрок пришёл или ушёл, ответ, раунд.
   Stream<void> get changes => _changes.stream;
 
@@ -151,34 +189,76 @@ class PartyRoom {
       phase == RoomPhase.question &&
       players.where((p) => p.connected).every((p) => answers.containsKey(p.id));
 
+  /// Почему последний [join] вернул `null`.
+  JoinRefusal? refusal;
+
+  /// Секреты игроков, которые ушли из лобби этой игры: вернувшись (Wi-Fi
+  /// моргнул), они входят сами, без кнопки.
+  final Map<String, String> _recent = {};
+
   /// Новый игрок (только до начала игры) или возвращение: по секрету с
   /// того же телефона или, если секрет потерян (другой браузер, страницу
   /// закрыли в приватном режиме), по тому же имени — к выбывшему игроку со
-  /// всеми очками. `null` — комната полна или игра идёт, а такого
-  /// выбывшего игрока нет.
-  PartyPlayer? join(String rawName, {String? token}) {
+  /// всеми очками. С того же адреса и с тем же именем — тот же игрок, даже
+  /// если старое окно ещё на связи. `null` — не пустили, причина в
+  /// [refusal].
+  ///
+  /// Секрет, которого эта комната не выдавала (вкладка с прошлой игры),
+  /// сам по себе в игру не пускает: иначе забытая вкладка в кармане
+  /// становится лишним игроком, который никогда не отвечает.
+  PartyPlayer? join(String rawName, {String? token, String? address}) {
+    refusal = null;
     if (token != null) {
       for (final p in players) {
-        if (p.token == token) {
-          p.connected = true;
-          _changed();
-          return p;
-        }
+        if (p.token == token) return _back(p, address);
       }
+      final name = _recent.remove(token);
+      if (name == null) return _refuse(JoinRefusal.stale);
+      if (phase == RoomPhase.lobby && players.length < maxPlayers) {
+        final p = PartyPlayer(_nextId++, _uniqueName(name), token)
+          ..address = address;
+        players.add(p);
+        _changed();
+        return p;
+      }
+      rawName = rawName.trim().isEmpty ? name : rawName;
     }
+    final same = _sameDevice(rawName, address);
+    if (same != null) return _back(same, address);
     if (phase != RoomPhase.lobby) {
       final back = _returning(rawName);
-      if (back != null) {
-        back.connected = true;
-        _changed();
-      }
-      return back;
+      if (back == null) return _refuse(JoinRefusal.started);
+      return _back(back, address);
     }
-    if (players.length >= maxPlayers) return null;
-    final p = PartyPlayer(_nextId++, _uniqueName(rawName), _newToken());
+    if (players.length >= maxPlayers) return _refuse(JoinRefusal.full);
+    final p = PartyPlayer(_nextId++, _uniqueName(rawName), _newToken())
+      ..address = address;
     players.add(p);
     _changed();
     return p;
+  }
+
+  PartyPlayer _back(PartyPlayer p, String? address) {
+    p.connected = true;
+    if (address != null) p.address = address;
+    _changed();
+    return p;
+  }
+
+  PartyPlayer? _refuse(JoinRefusal why) {
+    refusal = why;
+    return null;
+  }
+
+  /// Тот же телефон (адрес) и то же имя: второе окно браузера, приложение
+  /// камеры вместо браузера. Без адреса не угадываем.
+  PartyPlayer? _sameDevice(String raw, String? address) {
+    if (address == null) return null;
+    final name = _norm(raw);
+    if (name.isEmpty) return null;
+    return players
+        .where((p) => p.address == address && p.name.toLowerCase() == name)
+        .firstOrNull;
   }
 
   /// Телефон отключился. В лобби игрок уходит совсем, в игре — ждёт
@@ -186,6 +266,7 @@ class PartyRoom {
   void leave(PartyPlayer p) {
     if (phase == RoomPhase.lobby) {
       players.remove(p);
+      _recent[p.token] = p.name;
     } else {
       p.connected = false;
     }
@@ -209,6 +290,7 @@ class PartyRoom {
   /// Показать вопрос: часы пошли.
   void ask(PartyQuestion q) {
     autoNextAt = null;
+    hint = null;
     question = q;
     round += 1;
     answers.clear();
@@ -270,9 +352,13 @@ class PartyRoom {
     for (final p in players) {
       p.score = 0;
     }
+    for (final p in players.where((p) => !p.connected)) {
+      _recent[p.token] = p.name;
+    }
     players.removeWhere((p) => !p.connected);
     round = 0;
     question = null;
+    hint = null;
     last = null;
     autoNextAt = null;
     answers.clear();
@@ -292,11 +378,14 @@ class PartyRoom {
   /// Выбывший игрок с этим именем (без учёта регистра). Без имени — если
   /// выбыл ровно один игрок, это он.
   PartyPlayer? _returning(String raw) {
-    final name = raw.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+    final name = _norm(raw);
     final away = players.where((p) => !p.connected).toList();
     if (name.isEmpty) return away.length == 1 ? away.single : null;
     return away.where((p) => p.name.toLowerCase() == name).firstOrNull;
   }
+
+  static String _norm(String raw) =>
+      raw.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
 
   String _uniqueName(String raw) {
     var name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');

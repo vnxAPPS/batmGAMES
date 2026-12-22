@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vnx_connect/src/controller_page.dart';
 import 'package:vnx_connect/vnx_connect.dart';
 
 /// Телефон в тесте: WebSocket и последнее состояние от телевизора.
@@ -295,5 +296,67 @@ void main() {
     expect(a.state['right'], 17);
     expect(a.state['points'], 3);
     await a.ws.close();
+  });
+
+  test(
+    'a second window of the same player closes the first for good',
+    () async {
+      final a = await Phone.connect(port);
+      a.send({'t': 'join', 'name': 'Аня'});
+      await a.until(() => a.token != null);
+      final b = await Phone.connect(port);
+      b.send({'t': 'join', 'name': '', 'token': a.token});
+      await b.until(() => b.state['name'] == 'Аня');
+      await a.ws.done.timeout(const Duration(seconds: 5));
+      expect(a.ws.closeCode, ConnectHost.replacedCode);
+      expect(host.room.players, hasLength(1));
+      // Окно с того же адреса и с тем же именем, без секрета, — тоже Аня.
+      final c = await Phone.connect(port);
+      c.send({'t': 'join', 'name': 'аня'});
+      await c.until(() => c.state['name'] == 'Аня');
+      await b.ws.done.timeout(const Duration(seconds: 5));
+      expect(host.room.players, hasLength(1));
+      await c.ws.close();
+    },
+  );
+
+  test(
+    'a tab with a secret from an earlier game is asked to tap Play',
+    () async {
+      final a = await Phone.connect(port);
+      a.send({'t': 'join', 'name': 'Дима', 'token': '0123456789abcdef'});
+      await a.until(() => a.messages.any((m) => m['t'] == 'refused'));
+      expect(a.messages.last, {'t': 'refused', 'why': 'stale'});
+      expect(host.room.players, isEmpty);
+      await a.ws.close();
+    },
+  );
+
+  test('phones get the question text and the hint', () async {
+    final a = await Phone.connect(port);
+    a.send({'t': 'join', 'name': 'Аня'});
+    await a.until(() => a.state['phase'] == 'lobby');
+    expect(a.state.containsKey('text'), isFalse);
+    host.room.ask(
+      const PartyQuestion(options: ['x', 'y'], answer: 0, text: 'Все кошки?'),
+    );
+    await a.until(() => a.state['phase'] == 'question');
+    expect(a.state['text'], 'Все кошки?');
+    expect(a.state.containsKey('hint'), isFalse);
+    host.room.showHint('Подумай о собаках');
+    await a.until(() => a.state['hint'] == 'Подумай о собаках');
+    host.room.reveal();
+    await a.until(() => a.state['phase'] == 'reveal');
+    expect(a.state['text'], 'Все кошки?', reason: 'still there on the result');
+    expect(a.state.containsKey('hint'), isFalse);
+    await a.ws.close();
+  });
+
+  test('the controller page has the question strip and the replaced view', () {
+    expect(controllerPage, contains('id="qbar"'));
+    expect(controllerPage, contains('vnxc-q-open'));
+    expect(controllerPage, contains('e.code===4001'));
+    expect(controllerPage, contains("m.why==='stale'"));
+    expect(ConnectHost.pingInterval, const Duration(seconds: 10));
   });
 }

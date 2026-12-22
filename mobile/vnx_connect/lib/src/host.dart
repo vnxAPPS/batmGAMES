@@ -17,6 +17,14 @@ class ConnectHost {
   final PartyRoom room;
   HttpServer? _server;
   final Map<WebSocket, PartyPlayer?> _sockets = {};
+  final Map<WebSocket, String?> _addresses = {};
+
+  /// Как часто проверяем, что телефон ещё здесь.
+  static const pingInterval = Duration(seconds: 10);
+
+  /// Код закрытия для окна, которое сменило другое окно того же игрока:
+  /// такое окно само не переподключается, а предлагает «Играть здесь».
+  static const replacedCode = 4001;
   StreamSubscription<void>? _sub;
 
   /// Метка этого запуска: по ней самопроверка узнаёт свой сервер, а не
@@ -113,6 +121,7 @@ class ConnectHost {
       await ws.close(WebSocketStatus.goingAway);
     }
     _sockets.clear();
+    _addresses.clear();
     await _server?.close(force: true);
     _server = null;
   }
@@ -155,7 +164,12 @@ class ConnectHost {
       if (!_activity.isClosed) _activity.add(null);
       if (req.uri.path == '/ws' && WebSocketTransformer.isUpgradeRequest(req)) {
         final ws = await WebSocketTransformer.upgrade(req);
+        // Телефон, который пропал без «до свидания» (выключил Wi-Fi, сел),
+        // не отвечает на ping — соединение закрывается само, а не висит
+        // «на связи» до конца игры.
+        ws.pingInterval = pingInterval;
         _sockets[ws] = null;
+        _addresses[ws] = req.connectionInfo?.remoteAddress.address;
         ws.listen(
           (data) => _onMessage(ws, data),
           onDone: () => _onClose(ws),
@@ -196,21 +210,23 @@ class ConnectHost {
         final token = decoded['token'];
         final p = room.join(
           name is String ? name : '',
-          token: token is String ? token : null,
+          token: token is String && token.length <= 64 ? token : null,
+          address: _addresses[ws],
         );
         if (p == null) {
           _send(ws, {
             't': 'refused',
-            'why': room.phase == RoomPhase.lobby ? 'full' : 'started',
+            'why': (room.refusal ?? JoinRefusal.full).name,
           });
           return;
         }
-        // Один телефон на игрока: старое соединение с тем же секретом
-        // закрываем.
+        // Одно окно на игрока: старое соединение того же игрока закрываем,
+        // и оно не переподключается само (иначе два окна выбивали бы друг
+        // друга по кругу).
         for (final e in _sockets.entries.toList()) {
           if (e.value == p && e.key != ws) {
             _sockets[e.key] = null;
-            e.key.close(WebSocketStatus.policyViolation);
+            e.key.close(replacedCode, 'replaced');
           }
         }
         _sockets[ws] = p;
@@ -228,6 +244,7 @@ class ConnectHost {
   }
 
   void _onClose(WebSocket ws) {
+    _addresses.remove(ws);
     final p = _sockets.remove(ws);
     if (p != null && !_sockets.containsValue(p)) room.leave(p);
   }
@@ -263,6 +280,12 @@ class ConnectHost {
       if (q != null && room.phase != RoomPhase.lobby) 'options': q.options,
       if (q != null && q.numeric && room.phase != RoomPhase.lobby)
         'numeric': true,
+      if (q?.text case final text? when room.phase != RoomPhase.lobby)
+        'text': text.length > PartyQuestion.maxText
+            ? '${text.substring(0, PartyQuestion.maxText)}…'
+            : text,
+      if (room.hint case final hint? when room.phase == RoomPhase.question)
+        'hint': hint,
       'answered': a?.option,
       if (room.phase == RoomPhase.reveal && last != null) ...{
         'right': last.right,
