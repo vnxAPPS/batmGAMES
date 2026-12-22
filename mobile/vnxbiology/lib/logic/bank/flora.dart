@@ -118,13 +118,13 @@ const flora = <Question>[
     right: Tr("Завязь", "The ovary", "Yumurtalık"),
     wrong: [
       Tr("Лепесток", "A petal", "Taç yaprak"),
-      Tr("Тычинка", "A stamen", "Erkek organ"),
+      Tr("Тычинка", "A stamen", "Ercik"),
       Tr("Чашелистик", "A sepal", "Çanak yaprak"),
     ],
     why: Tr(
-      "После опыления в завязи развиваются семена, а сама завязь разрастается в плод. Тычинки дают пыльцу, а лепестки привлекают опылителей.",
-      "After pollination, seeds develop inside the ovary, and the ovary itself grows into the fruit. Stamens make pollen, and petals attract pollinators.",
-      "Tozlaşmadan sonra yumurtalığın içinde tohumlar gelişir, yumurtalık da büyüyüp meyve olur. Erkek organlar polen üretir, taç yapraklar ise tozlaştırıcıları çeker.",
+      "После опыления и оплодотворения из семязачатков внутри завязи развиваются семена, а сама завязь разрастается в плод. Тычинки дают пыльцу, а лепестки привлекают опылителей.",
+      "After pollination and fertilisation, the ovules inside the ovary become seeds, and the ovary itself grows into the fruit. Stamens make pollen, and petals attract pollinators.",
+      "Tozlaşma ve döllenmeden sonra yumurtalığın içindeki tohum taslakları tohuma dönüşür, yumurtalık da büyüyüp meyve olur. Ercikler polen üretir, taç yapraklar ise tozlaştırıcıları çeker.",
     ),
   ),
   Question.fact(
@@ -138,9 +138,9 @@ const flora = <Question>[
     ),
     truth: true,
     why: Tr(
-      "Ягода у ботаников — сочный плод с несколькими семенами, выросший из одной завязи. Таковы помидор, виноград, черника и даже банан.",
-      "To a botanist, a berry is a fleshy fruit with several seeds that grows from a single ovary. Tomatoes, grapes, blueberries and even bananas are berries.",
-      "Botanikte üzümsü meyve, tek bir yumurtalıktan gelişen, etli ve çok tohumlu meyvedir. Domates, üzüm, yaban mersini, hatta muz da böyledir.",
+      "Ягода у ботаников — сочный плод из одной завязи, у которого семена спрятаны в мякоти. Таковы помидор, виноград, черника и даже банан.",
+      "To a botanist, a berry is a fleshy fruit grown from a single ovary, with its seeds inside the flesh. Tomatoes, grapes, blueberries and even bananas are berries.",
+      "Botanikte üzümsü meyve, tek bir yumurtalıktan gelişen ve tohumları etli kısmın içinde olan meyvedir. Domates, üzüm, yaban mersini, hatta muz da böyledir.",
     ),
   ),
   Question.fact(
@@ -327,9 +327,9 @@ const flora = <Question>[
       Tr("Редис", "Radish", "Turp"),
     ],
     why: Tr(
-      "Морковь, свёкла и редис — корнеплоды. Клубень картофеля — подземный стебель: на нём есть «глазки», то есть почки, из которых вырастают побеги.",
-      "Carrots, beetroots and radishes are roots. A potato tuber is an underground stem: its “eyes” are buds that grow into new shoots.",
-      "Havuç, pancar ve turp köktür. Patates yumrusu ise toprak altındaki bir gövdedir: üzerindeki “gözler”, yeni sürgün veren tomurcuklardır.",
+      "Морковь, свёкла и редис — корнеплоды. А клубень картофеля — видоизменённый подземный побег: утолщённый кончик подземного побега-столона. Поэтому на нём есть «глазки» — почки, из которых вырастают новые побеги.",
+      "Carrots, beetroots and radishes are root vegetables. A potato tuber is a modified underground shoot — the swollen tip of an underground runner (a stolon). That is why it has “eyes”: buds that grow into new shoots.",
+      "Havuç, pancar ve turp kök sebzedir. Patates yumrusu ise değişime uğramış bir toprak altı sürgünüdür: toprak altındaki bir sürgünün (stolonun) şişmiş ucudur. Bu yüzden üzerinde “gözler” vardır — yeni sürgün veren tomurcuklar.",
     ),
   ),
   Question.choice(
@@ -382,12 +382,12 @@ const flora = <Question>[
     wrong: [
       Tr("Из зёрен кофе", "Coffee beans", "Kahve çekirdeklerinden"),
       Tr("Из плодов ванили", "Vanilla fruits", "Vanilya meyvelerinden"),
-      Tr("Из кокосовых орехов", "Coconuts", "Hindistan cevizinden"),
+      Tr("Из мякоти кокоса", "Coconut flesh", "Hindistan cevizinin içinden"),
     ],
     why: Tr(
-      "Шоколад делают из семян («бобов») дерева какао. Оно растёт в тропиках, а его плоды висят прямо на стволе.",
-      "Chocolate is made from the seeds (“beans”) of the cacao tree. It grows in the tropics, and its pods hang right on the trunk.",
-      "Çikolata, kakao ağacının çekirdeklerinden yapılır. Bu ağaç tropik bölgelerde yetişir, meyveleri doğrudan gövdesinde asılı durur.",
+      "Шоколад делают из семян дерева какао. Их по привычке зовут «какао-бобами», но это семена, а не бобы: боб у ботаников — целый плод, как у гороха или фасоли. Какао растёт в тропиках, и его плоды висят прямо на стволе.",
+      "Chocolate is made from the seeds of the cacao tree. People call them “cocoa beans”, but they are seeds, not beans in the botanical sense. Cacao grows in the tropics, and its fruits hang right on the trunk.",
+      "Çikolata, kakao ağacının tohumlarından yapılır. Bunlara alışkanlıkla “kakao çekirdeği” denir. Kakao tropik bölgelerde yetişir, meyveleri doğrudan gövdesinde asılı durur.",
     ),
   ),
   Question.choice(
@@ -454,9 +454,9 @@ const flora = <Question>[
     ),
     truth: true,
     why: Tr(
-      "Ваниль — орхидея, и её плод — коробочка: созревая, она растрескивается. «Стручком» его называют по привычке, а у ботаников стручок — плод капусты и редьки, у гороха и фасоли — боб.",
-      "Vanilla is an orchid, and its fruit is a capsule that splits open when ripe. Cooks call it a pod or a bean out of habit, but botanically it is neither.",
-      "Vanilya bir orkidedir ve meyvesi, olgunlaşınca çatlayıp açılan bir kapsüldür. Mutfakta ona alışkanlıkla “çubuk” denir, ama botanik açıdan baklagil meyvesi değildir.",
+      "Ваниль — орхидея, и её плод — коробочка: созревая, она растрескивается. На кухне его зовут «стручком», но это неточно: стручок — плод капусты и редьки, а у гороха и фасоли плод называется бобом.",
+      "Vanilla is an orchid, and its fruit is a capsule that splits open when ripe. Cooks call it a pod or a bean, but botanically it is neither.",
+      "Vanilya bir orkidedir ve meyvesi, olgunlaşınca çatlayıp açılan bir kapsüldür. Mutfakta ona “çubuk” denir, ama botanik açıdan bir kapsül meyvedir.",
     ),
   ),
 ];

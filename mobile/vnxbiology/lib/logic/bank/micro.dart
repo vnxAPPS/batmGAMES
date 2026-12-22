@@ -150,9 +150,9 @@ const micro = <Question>[
     ),
     truth: false,
     why: Tr(
-      "Вирусы устроены совсем иначе: это не клетки, а генетический материал в белковой оболочке. Они в десятки раз меньше бактерий и без чужой клетки не размножаются.",
-      "Viruses are built quite differently: they are not cells, just genetic material in a protein coat. They are dozens of times smaller than bacteria and cannot multiply without a host cell.",
-      "Virüslerin yapısı bambaşkadır: hücre değildirler, protein bir kılıf içindeki genetik maddeden ibarettirler. Bakterilerden onlarca kat küçüktürler ve başka bir hücre olmadan çoğalamazlar.",
+      "Вирусы устроены совсем иначе: это не клетки, а генетический материал в белковой оболочке. Обычно они в десятки раз меньше бактерий и без чужой клетки не размножаются.",
+      "Viruses are built quite differently: they are not cells but genetic material in a protein coat. They are usually dozens of times smaller than bacteria and cannot multiply without a host cell.",
+      "Virüsler bambaşka yapıdadır: hücre değil, protein bir kılıf içindeki genetik maddedir. Genellikle bakterilerden onlarca kat küçüktürler ve başka bir hücre olmadan çoğalamazlar.",
     ),
   ),
   Question.choice(
@@ -171,9 +171,9 @@ const micro = <Question>[
       Tr("Шампиньон", "Button mushroom", "Kültür mantarı"),
     ],
     why: Tr(
-      "Дрожжи — одноклеточные грибы. Они едят сахар из муки и выделяют углекислый газ, и его пузырьки поднимают тесто.",
-      "Yeasts are single-celled fungi. They feed on the sugar in flour and give off carbon dioxide, whose bubbles make the dough rise.",
-      "Maya tek hücreli bir mantardır. Undaki şekerle beslenir ve karbondioksit çıkarır; bu gazın kabarcıkları hamuru kabartır.",
+      "Дрожжи — одноклеточные грибы. Они питаются сахарами из теста и выделяют углекислый газ, и его пузырьки поднимают тесто.",
+      "Yeasts are single-celled fungi. They feed on the sugars in the dough and give off carbon dioxide, whose bubbles make the dough rise.",
+      "Maya tek hücreli bir mantardır. Hamurdaki şekerlerle beslenir ve karbondioksit çıkarır; bu gazın kabarcıkları hamuru kabartır.",
     ),
   ),
   Question.choice(
@@ -382,9 +382,9 @@ const micro = <Question>[
       ),
     ],
     why: Tr(
-      "Рибосома читает «инструкцию», скопированную с гена, и по ней соединяет аминокислоты в белок. В одной клетке — миллионы рибосом.",
-      "A ribosome reads an instruction copied from a gene and joins amino acids into a protein. A single cell has millions of ribosomes.",
-      "Ribozom, genden kopyalanan talimatı okur ve amino asitleri birleştirerek protein yapar. Tek bir hücrede milyonlarca ribozom vardır.",
+      "Рибосома читает «инструкцию», скопированную с гена, и по ней соединяет аминокислоты в белок. В одной клетке человека рибосом — миллионы.",
+      "A ribosome reads an “instruction” copied from a gene and joins amino acids into a protein by it. A single human cell holds millions of ribosomes.",
+      "Ribozom, bir genden kopyalanan “talimatı” okur ve ona göre amino asitleri birleştirip protein yapar. Tek bir insan hücresinde milyonlarca ribozom bulunur.",
     ),
   ),
   Question.fact(

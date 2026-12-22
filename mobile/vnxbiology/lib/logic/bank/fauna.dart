@@ -170,9 +170,9 @@ const fauna = <Question>[
       Tr("Змея", "Snake", "Yılan"),
     ],
     why: Tr(
-      "Черепаха, ящерица и змея — пресмыкающиеся: у них сухая чешуйчатая кожа, а яйца в плотной оболочке они откладывают на суше. Лягушка — земноводное: у неё влажная кожа, а икру она мечет в воду.",
-      "Turtles, lizards and snakes are reptiles: they have dry, scaly skin and lay shelled eggs on land. A frog is an amphibian: it has moist skin and lays its eggs in water.",
-      "Kaplumbağa, kertenkele ve yılan sürüngendir: derileri kuru ve pulludur, kabuklu yumurtalarını karaya bırakırlar. Kurbağa ise iki yaşamlıdır: derisi nemlidir, yumurtalarını suya bırakır.",
+      "Черепаха, ящерица и змея — пресмыкающиеся: у них сухая чешуйчатая кожа, и большинство из них откладывает на суше яйца в плотной оболочке. Лягушка — земноводное: у неё влажная кожа, а икру она обычно мечет в воду.",
+      "Turtles, lizards and snakes are reptiles: they have dry, scaly skin, and most of them lay shelled eggs on land. A frog is an amphibian: it has moist skin and usually lays its eggs in water.",
+      "Kaplumbağa, kertenkele ve yılan sürüngendir: derileri kuru ve pulludur, çoğu kabuklu yumurtalarını karaya bırakır. Kurbağa ise iki yaşamlıdır: derisi nemlidir, yumurtalarını genellikle suya bırakır.",
     ),
   ),
   Question.choice(
@@ -282,7 +282,7 @@ const fauna = <Question>[
     ask: Tr("Кто делает мёд?", "Who makes honey?", "Balı kim yapar?"),
     right: Tr("Пчёлы", "Honeybees", "Bal arıları"),
     wrong: [
-      Tr("Осы", "Wasps", "Eşek arıları"),
+      Tr("Стрекозы", "Dragonflies", "Yusufçuklar"),
       Tr("Муравьи", "Ants", "Karıncalar"),
       Tr("Бабочки", "Butterflies", "Kelebekler"),
     ],

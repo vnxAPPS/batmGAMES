@@ -222,9 +222,9 @@ const human = <Question>[
     right: Tr("Тонкий кишечник", "The small intestine", "İnce bağırsak"),
     other: Tr("Толстый кишечник", "The large intestine", "Kalın bağırsak"),
     why: Tr(
-      "Тонкий кишечник — около 6 метров, толстый — около полутора. «Толстый» значит более широкий, а не длинный.",
-      "The small intestine is about 6 metres long, the large intestine about 1.5. “Large” means wider, not longer.",
-      "İnce bağırsak yaklaşık 6 metre, kalın bağırsak yaklaşık 1,5 metredir. “Kalın” daha geniş demektir, daha uzun değil.",
+      "Тонкий кишечник — около 5–6 метров, толстый — около полутора. «Толстый» значит более широкий, а не длинный.",
+      "The small intestine is about 5–6 metres long, the large intestine about 1.5. “Large” means wider, not longer.",
+      "İnce bağırsak yaklaşık 5–6 metre, kalın bağırsak yaklaşık 1,5 metredir. “Kalın” daha geniş demektir, daha uzun değil.",
     ),
   ),
   Question.fact(
@@ -387,9 +387,9 @@ const human = <Question>[
       Tr("B (III) резус-отрицательная", "B negative", "B Rh negatif"),
     ],
     why: Tr(
-      "На эритроцитах группы 0 нет антигенов A и B, а у резус-отрицательной нет и антигена D, поэтому их редко отторгают. Но врачи всё равно стараются переливать кровь той же группы.",
-      "Group O red cells have no A or B antigens, and Rh-negative ones also lack the D antigen, so they are rarely rejected. Doctors still prefer to give blood of the same type.",
-      "0 grubu alyuvarlarda A ve B antijenleri yoktur, Rh negatif olanlarda D antijeni de yoktur; bu yüzden nadiren reddedilir. Yine de doktorlar mümkünse aynı grup kanı verir.",
+      "На эритроцитах группы 0 нет антигенов A и B, а у резус-отрицательной нет и антигена D, поэтому опасная реакция на них бывает реже всего. Но врачи всё равно стараются переливать кровь той же группы.",
+      "Group O red cells carry no A or B antigens, and Rh-negative ones also lack the D antigen, so they are the least likely to cause a dangerous reaction. Doctors still prefer to give blood of the same type.",
+      "0 grubu alyuvarlarda A ve B antijenleri yoktur, Rh negatif olanlarda D antijeni de yoktur; bu yüzden tehlikeli bir tepkiye en az bunlar yol açar. Yine de doktorlar mümkünse aynı grup kanı verir.",
     ),
   ),
   Question.choice(
