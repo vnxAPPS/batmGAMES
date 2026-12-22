@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../puzzles/model.dart';
 import '../theme.dart';
 
@@ -267,10 +268,12 @@ class _ShapesView extends StatelessWidget {
                     else if (t.number != null)
                       Text('${t.number}', style: font(30, 800))
                     else
+                      // Знаки — крупно и ярко: тусклый тонкий «÷» на
+                      // проекторе читался как «+».
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(t.op!,
-                            style: font(28, 700, color: Palette.textDim)),
+                        padding: const EdgeInsets.symmetric(horizontal: 9),
+                        child: Text(opText(t.op!, L10n.of(context).ru),
+                            style: font(34, 800, color: Palette.mintLight)),
                       ),
                   ],
                   Padding(

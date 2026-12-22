@@ -122,7 +122,18 @@ void main() {
       final qr = tester.widget<QrView>(find.byType(QrView));
       expect(qr.data, 'HTTP://192.168.1.5:55555/');
       expect(qr.size, greaterThanOrEqualTo(size.width > 600 ? 330 : 280));
-      expect(find.text('http://192.168.1.5:55555'), findsOneWidget);
+      // Адрес словами; последнее число — в рамке: его и набирают.
+      expect(
+        tester.widget<PartyAddress>(find.byKey(const Key('url'))).address,
+        'http://192.168.1.5:55555',
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('url-last')),
+          matching: find.text('5'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('How to join'), findsOneWidget);
       expect(find.textContaining('4. When everyone is here'), findsOneWidget);
       expect(find.byKey(const Key('unverified')), findsNothing);
@@ -158,6 +169,15 @@ void main() {
       expect(find.text('Question 1 of 2'), findsOneWidget);
       expect(find.text('Answered: 0 of 2'), findsOneWidget);
       expect(room.question!.options.length, q1.options.length);
+      expect(room.question!.text, contains(q1.prompt.en));
+      // Буквы вариантов — ровным столбиком.
+      final letters = [
+        for (var i = 0; i < q1.options.length && i < 4; i++)
+          tester.getTopLeft(find.text('ABCD'[i])).dx,
+      ];
+      if (q1.options.every((o) => o.text.en.length > 14)) {
+        expect(letters.toSet(), hasLength(1), reason: '$letters');
+      }
       expect(tester.takeException(), isNull);
       // Всю игру в углу — адрес и QR: кто вышел, вернётся.
       expect(find.byKey(const Key('rejoin')), findsOneWidget);
@@ -187,6 +207,8 @@ void main() {
       }
       expect(find.text(q1.explanation.en), findsOneWidget);
       expect(borya.score, 3);
+      // Медаль — у того, у кого больше очков.
+      expect(find.byKey(const Key('medal')), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // Вопрос 2: никто не ответил — время вышло.
@@ -506,5 +528,40 @@ void main() {
     );
     await tester.pump();
     expect(party.room.join('')!.name, 'Игрок 1');
+  });
+
+  testWidgets('option letters stand in one column on the TV', (tester) async {
+    _still(tester);
+    _size(tester, const Size(1280, 720));
+    final q = bank.firstWhere(
+      (q) =>
+          q.options.length == 4 &&
+          q.options.every((o) => o.text.ru.length > 14) &&
+          q.options.map((o) => o.text.ru.length).toSet().length > 2,
+    );
+    final party = FakeParty();
+    final room = party.room;
+    await tester.pumpWidget(
+      await _app(
+        PartyScreen(controller: party, questions: [q]),
+        locale: const Locale('ru'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    room.join('Аня');
+    await tester.pump();
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('start-party')));
+    await tester.tap(find.byKey(const Key('start-party')));
+    await tester.pump();
+    expect(room.phase, RoomPhase.question);
+    final xs = [
+      for (final c in 'ABCD'.split('')) tester.getTopLeft(find.text(c)).dx,
+    ];
+    expect(xs.toSet(), hasLength(1), reason: '$xs');
+    // Вопрос уходит и на телефоны — строкой, которую можно развернуть.
+    expect(room.question!.text, contains(q.prompt.ru));
+    expect(tester.takeException(), isNull);
   });
 }

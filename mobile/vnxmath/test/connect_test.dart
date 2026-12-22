@@ -11,6 +11,7 @@ import 'package:vnxmath/connect/party_screen.dart';
 import 'package:vnxmath/progress.dart';
 import 'package:vnxmath/progress_scope.dart';
 import 'package:vnxmath/puzzles/levels.dart';
+import 'package:vnxmath/puzzles/model.dart';
 import 'package:vnxmath/screens/home_screen.dart';
 import 'package:vnxmath/theme.dart';
 import 'package:vnxmath/widgets/common.dart';
@@ -106,7 +107,18 @@ void main() {
 
       // Лобби: крупный QR-код, адрес, шаги; без игроков кнопка не горит.
       expect(find.byType(QrView), findsOneWidget);
-      expect(find.text('http://192.168.1.5:55555'), findsOneWidget);
+      // Адрес словами; последнее число — в рамке: его и набирают.
+      expect(
+        tester.widget<PartyAddress>(find.byKey(const Key('url'))).address,
+        'http://192.168.1.5:55555',
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('url-last')),
+          matching: find.text('5'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Waiting for players…'), findsOneWidget);
       expect(
         tester
@@ -168,7 +180,19 @@ void main() {
       expect(find.text('Riddle 2 of 2'), findsOneWidget);
 
       // Время вышло — никто не ответил; ведущий: итоги, новая игра.
-      for (var i = 0; i < partySeconds; i++) {
+      // Сложная загадка — больше времени; на середине — подсказка.
+      final total = partySecondsFor(q2);
+      expect(total, 75);
+      expect(room.question!.text, contains(q2.task.en));
+      expect(find.byKey(const Key('party-hint')), findsNothing);
+      for (var i = 0; i < total - total ~/ 2; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      await tester.pump();
+      expect(find.byKey(const Key('party-hint')), findsOneWidget);
+      expect(room.hint, q2.hint.en);
+      expect(tester.takeException(), isNull);
+      for (var i = 0; i < total ~/ 2; i++) {
         await tester.pump(const Duration(seconds: 1));
       }
       await tester.pump();
@@ -293,4 +317,31 @@ void main() {
     await tester.pump();
     expect(opened, ['http://192.168.31.213:55555/']);
   });
+
+  test('riddles get more time the harder they are', () {
+    expect(partySecondsFor(levels.first), 45);
+    expect(partySecondsFor(levels[25]), 60);
+    expect(partySecondsFor(levels.last), 75);
+    // Ряд 1, 2, 5, 14, 41 — тот, на который всем не хватило времени.
+    final hard = levels.firstWhere(
+      (p) => p is SequencePuzzle && p.answer == 122,
+    );
+    expect(partySecondsFor(hard), 75);
+  });
+
+  test(
+    'phones get the riddle in words; division reads as a colon in Russian',
+    () {
+      final grid = levels.whereType<GridPuzzle>().first;
+      expect(partyText(grid, true), contains('\n'));
+      final seq = levels.whereType<SequencePuzzle>().first;
+      expect(partyText(seq, false), endsWith('2, 4, 6, 8, ?'));
+      final div = levels.whereType<ShapesPuzzle>().firstWhere(
+        (p) => p.equations.any((e) => e.left.any((t) => t.op == '÷')),
+      );
+      expect(partyText(div, true), contains('▲ : ●'));
+      expect(partyText(div, false), contains('▲ ÷ ●'));
+      expect(opText('×', true), '×');
+    },
+  );
 }

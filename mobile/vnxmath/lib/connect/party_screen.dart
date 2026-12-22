@@ -15,9 +15,55 @@ import '../widgets/puzzle_views.dart';
 import 'rejoin.dart';
 
 /// Сколько загадок в игре и сколько секунд на ответ (число надо найти и
-/// вписать — дольше, чем выбрать вариант).
+/// вписать — дольше, чем выбрать вариант). Чем дальше загадка, тем она
+/// сложнее и тем больше времени. Раунд кончается, как только ответили все,
+/// — на лёгких загадках запас не затягивает игру.
 const partyRounds = 10;
-const partySeconds = 40;
+const partySeconds = 45;
+
+/// Секунды на загадку по её месту среди уровней: первая треть — 45,
+/// вторая — 60, последняя — 75.
+int partySecondsFor(Puzzle p) {
+  final i = levels.indexOf(p);
+  if (i < 0 || i < levels.length ~/ 3) return partySeconds;
+  return i < levels.length * 2 ~/ 3 ? 60 : 75;
+}
+
+/// Подсказка — правило загадки — открывается, когда прошла половина
+/// времени: сложное остаётся сложным, но никто не сидит без зацепки.
+bool partyHintDue(int total, int left) => left <= total ~/ 2;
+
+/// Загадка словами для телефонов: условие и, где можно, сама задача.
+String partyText(Puzzle p, bool ru) {
+  final task = p.task.of(ru);
+  final body = switch (p) {
+    SequencePuzzle(:final items) => [
+      for (final n in items) n?.toString() ?? '?',
+    ].join(', '),
+    GridPuzzle(:final cells) => [
+      for (final row in cells)
+        [for (final n in row) n?.toString() ?? '?'].join('  '),
+    ].join('\n'),
+    ShapesPuzzle(:final equations) => [
+      for (final e in equations)
+        '${e.left.map((t) => tokenText(t, ru)).join(' ')} = '
+            '${e.right ?? '?'}',
+    ].join('\n'),
+    _ => null,
+  };
+  return body == null ? task : '$task\n$body';
+}
+
+/// Цвета vnxMATH для общих частей экрана vnxCONNECT.
+const partyLook = PartyLook(
+  font: font,
+  accent: Palette.mint,
+  accentLight: Palette.mintLight,
+  text: Palette.text,
+  textDim: Palette.textDim,
+  gain: Palette.mint,
+  glow: Palette.blue,
+);
 
 /// Через сколько итог раунда сам сменится следующим вопросом: хватает,
 /// чтобы прочитать разбор. Ведущий может перейти раньше со своего телефона,
@@ -210,12 +256,15 @@ class _PartyScreenState extends State<PartyScreen> {
     _stopAutoNext();
     final q = _questions[_room.round];
     // Ответ — число вместо «?»: телефоны вводят его, вариантов нет.
-    _room.ask(PartyQuestion.number(q.answer));
-    _left = partySeconds;
+    final ru = L10n.of(context).ru;
+    _room.ask(PartyQuestion.number(q.answer, text: partyText(q, ru)));
+    final total = partySecondsFor(q);
+    _left = total;
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() => _left -= 1);
+      if (partyHintDue(total, _left)) _room.showHint(q.hint.of(ru));
       if (_left <= 0) _reveal();
     });
   }
@@ -278,7 +327,7 @@ class _PartyScreenState extends State<PartyScreen> {
       count: 130,
       child: PageFrame(
         title: 'vnxCONNECT · vnxMATH',
-        maxWidth: 900,
+        maxWidth: 1120,
         // Всю игру в углу — адрес и QR: кто случайно вышел, вернётся.
         trailing: _url != null && _room.phase != RoomPhase.lobby
             ? RejoinButton(url: _url!)
@@ -289,7 +338,6 @@ class _PartyScreenState extends State<PartyScreen> {
   }
 
   Widget _lobby(L10n l, String url) {
-    final address = url.endsWith('/') ? url.substring(0, url.length - 1) : url;
     final screen = MediaQuery.sizeOf(context);
     final qr = LayoutBuilder(
       builder: (context, c) {
@@ -306,14 +354,7 @@ class _PartyScreenState extends State<PartyScreen> {
             children: [
               QrView(data: qrAddress(url), size: side),
               const SizedBox(height: 10),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  address,
-                  key: const Key('url'),
-                  style: font(24, 800),
-                ),
-              ),
+              PartyAddress(key: const Key('url'), url: url, look: partyLook),
               if (!_c.verified) ...[
                 const SizedBox(height: 6),
                 Text(
@@ -359,12 +400,13 @@ class _PartyScreenState extends State<PartyScreen> {
           Text(l.noPlayersYet, style: font(15, 500, color: Palette.textDim)),
         const SizedBox(height: 14),
         if (_room.host case final host?) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             l.hostStarts(host.name),
             key: const Key('host-starts'),
             style: font(14, 600, color: Palette.amber),
           ),
+          const SizedBox(height: 14),
         ],
         // Пока никого нет, кнопка не горит: сначала телефоны.
         MintButton(
@@ -447,6 +489,29 @@ class _PartyScreenState extends State<PartyScreen> {
         ),
         const SizedBox(height: 10),
         _RiddleView(puzzle: _q, input: ''),
+        if (_room.hint case final hint?) ...[
+          const SizedBox(height: 10),
+          Container(
+            key: const Key('party-hint'),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: Palette.amber.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Palette.amber.withValues(alpha: 0.5)),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.lightbulb_outline_rounded,
+                  color: Palette.amber,
+                  size: 22,
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text('${l.hint}: $hint', style: font(16, 700))),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 10),
         Text(
           l.typeOnPhone,
@@ -482,27 +547,30 @@ class _PartyScreenState extends State<PartyScreen> {
     final result = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Glass(
-          key: const Key('round-result'),
-          highlight: first != null,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                first == null
-                    ? l.nobodyCorrect
-                    : l.firstCorrect(first.name, r.correct.first.$2),
-                style: font(
-                  20,
-                  800,
-                  color: first == null ? Palette.error : Palette.amber,
+        PartyGlow(
+          look: partyLook,
+          child: Glass(
+            key: const Key('round-result'),
+            highlight: first != null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  first == null
+                      ? l.nobodyCorrect
+                      : l.firstCorrect(first.name, r.correct.first.$2),
+                  style: font(
+                    20,
+                    800,
+                    color: first == null ? Palette.error : Palette.amber,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              _Scores(room: _room, points: r.points),
-              const SizedBox(height: 12),
-              Text(_q.solution.of(l.ru), style: font(15, 500)),
-            ],
+                const SizedBox(height: 10),
+                _Scores(room: _room, points: r.points),
+                const SizedBox(height: 12),
+                Text(_q.solution.of(l.ru), style: font(15, 500)),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -538,25 +606,28 @@ class _PartyScreenState extends State<PartyScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Glass(
-          highlight: true,
-          child: Column(
-            children: [
-              const Icon(
-                Icons.emoji_events_rounded,
-                color: Palette.amber,
-                size: 48,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                top == null ? l.finalResults : l.winner(top.name),
-                key: const Key('winner'),
-                textAlign: TextAlign.center,
-                style: font(26, 800),
-              ),
-              const SizedBox(height: 14),
-              _Scores(room: _room),
-            ],
+        PartyGlow(
+          look: partyLook,
+          child: Glass(
+            highlight: true,
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.emoji_events_rounded,
+                  color: Palette.amber,
+                  size: 48,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  top == null ? l.finalResults : l.winner(top.name),
+                  key: const Key('winner'),
+                  textAlign: TextAlign.center,
+                  style: font(26, 800),
+                ),
+                const SizedBox(height: 14),
+                _Scores(room: _room),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 18),
@@ -578,7 +649,8 @@ class _PartyScreenState extends State<PartyScreen> {
   }
 }
 
-/// Таблица очков: место, имя, очки, за раунд — прибавка.
+/// Таблица очков — общая для серии: медали по общим очкам, прибавка за
+/// раунд, строки плавно переезжают на новые места.
 class _Scores extends StatelessWidget {
   const _Scores({required this.room, this.points});
 
@@ -586,51 +658,12 @@ class _Scores extends StatelessWidget {
   final Map<int, int>? points;
 
   @override
-  Widget build(BuildContext context) {
-    final l = L10n.of(context);
-    return Column(
-      children: [
-        for (final p in room.standings)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 28,
-                  child: Text(
-                    '${room.placeOf(p)}.',
-                    style: font(16, 800, color: Palette.textDim),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    p.name,
-                    overflow: TextOverflow.ellipsis,
-                    style: font(
-                      17,
-                      700,
-                      color: p.connected ? Palette.text : Palette.textDim,
-                    ),
-                  ),
-                ),
-                if ((points?[p.id] ?? 0) > 0)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: Text(
-                      l.pointsShort(points![p.id]!),
-                      style: font(16, 800, color: Palette.mint),
-                    ),
-                  ),
-                Text(
-                  '${p.score}',
-                  style: font(18, 800, color: Palette.mintLight),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => PartyLeaderboard(
+    room: room,
+    look: partyLook,
+    points: points,
+    pointsShort: L10n.of(context).pointsShort,
+  );
 }
 
 /// Имена игроков плашками; отметка — уже ответил.
@@ -691,7 +724,8 @@ class _TwoColumns extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: left),
-            const SizedBox(width: 18),
+            // Между колонками — воздух: на телевизоре они не слипаются.
+            SizedBox(width: c.maxWidth >= 900 ? 44 : 28),
             Expanded(child: right),
           ],
         );

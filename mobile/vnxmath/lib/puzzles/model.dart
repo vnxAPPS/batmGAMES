@@ -245,8 +245,12 @@ class SequencePuzzle extends Puzzle {
 
   @override
   Tr get task => const Tr(
-      'Числа в ряду идут по одному правилу. Какое число вместо «?»?',
-      'The numbers in the row follow one rule. Which number replaces the “?”');
+      'Числа в ряду идут по одному правилу. Сравни соседние: на сколько или '
+          'во сколько раз меняется следующее? Правило может чередовать два '
+          'шага или складывать соседей. Какое число вместо «?»?',
+      'The numbers follow one rule. Compare neighbours: how much bigger, or '
+          'how many times bigger, is the next one? The rule may alternate two '
+          'steps or add up neighbours. Which number replaces the “?”');
 
   @override
   Tr get hint => rule.hint;
@@ -384,14 +388,22 @@ class GridPuzzle extends Puzzle {
   Tr get task => byColumns
       ? const Tr(
           'В каждом столбце нижнее число получается из двух верхних по одному '
-              'правилу. Какое число вместо «?»?',
+              'и тому же правилу. В правиле может быть два действия — например, '
+              'умножить, а потом прибавить. Проверь догадку на первых столбцах. '
+              'Какое число вместо «?»?',
           'In every column, the bottom number comes from the two above it by '
-              'the same rule. Which number replaces the “?”')
+              'the same rule. The rule may take two steps — for example, '
+              'multiply and then add. Check your guess on the first columns. '
+              'Which number replaces the “?”')
       : const Tr(
-          'В каждой строке третье число получается из двух первых по одному '
-              'правилу. Какое число вместо «?»?',
+          'В каждой строке третье число получается из двух первых по одному и '
+              'тому же правилу. В правиле может быть два действия — например, '
+              'умножить, а потом прибавить. Проверь догадку на первых строках. '
+              'Какое число вместо «?»?',
           'In every row, the third number comes from the first two by the same '
-              'rule. Which number replaces the “?”');
+              'rule. The rule may take two steps — for example, multiply and '
+              'then add. Check your guess on the first rows. Which number '
+              'replaces the “?”');
 
   @override
   Tr get hint => byColumns
@@ -415,6 +427,22 @@ class Token {
   final int? number;
   final String? op;
 }
+
+/// Знак или фигура словами. Деление по-русски — двоеточие, как в школе:
+/// «÷» на экране издалека легко спутать с «+».
+String tokenText(Token t, bool ru) {
+  if (t.number != null) return '${t.number}';
+  if (t.op != null) return opText(t.op!, ru);
+  return switch (t.shape!) {
+    Shape.triangle => '▲',
+    Shape.circle => '●',
+    Shape.square => '■',
+    Shape.star => '★',
+  };
+}
+
+/// Знак действия на языке игры: деление — «:» по-русски, «÷» по-английски.
+String opText(String op, bool ru) => op == '÷' && ru ? ':' : op;
 
 class Equation {
   const Equation(this.left, this.right);
