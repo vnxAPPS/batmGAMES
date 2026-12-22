@@ -196,6 +196,11 @@ class L10n {
 
   String get settings => _s('Настройки', 'Settings', 'Ayarlar');
   String get language => _s('Язык', 'Language', 'Dil');
+
+  /// Пункт настроек «Язык»: не по-английски рядом всегда есть «Language» —
+  /// кто случайно переключился на незнакомый язык, найдёт дорогу назад.
+  String get languageTitle =>
+      _s('Язык · Language', 'Language', 'Dil · Language');
   String systemLanguage(String name) =>
       _s('Как в системе — $name', 'System — $name', 'Sistem dili — $name');
   String get connectHint => _s(

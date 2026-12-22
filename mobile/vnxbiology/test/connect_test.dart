@@ -122,7 +122,18 @@ void main() {
       final qr = tester.widget<QrView>(find.byType(QrView));
       expect(qr.data, 'HTTP://192.168.1.5:55555/');
       expect(qr.size, greaterThanOrEqualTo(size.width > 600 ? 330 : 280));
-      expect(find.text('http://192.168.1.5:55555'), findsOneWidget);
+      // Адрес словами; последнее число — в рамке: его и набирают.
+      expect(
+        tester.widget<PartyAddress>(find.byKey(const Key('url'))).address,
+        'http://192.168.1.5:55555',
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('url-last')),
+          matching: find.text('5'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('How to join'), findsOneWidget);
       expect(find.textContaining('4. When everyone is here'), findsOneWidget);
       expect(find.byKey(const Key('unverified')), findsNothing);

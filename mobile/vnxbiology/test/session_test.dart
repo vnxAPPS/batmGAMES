@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vnx_connect/deck.dart';
+import 'package:vnxbiology/connect/party_screen.dart';
 import 'package:vnxbiology/logic/questions.dart';
 import 'package:vnxbiology/logic/session.dart';
 import 'package:vnxbiology/results.dart';
@@ -202,5 +204,38 @@ void main() {
     expect(await r.merge({'fauna': 90, 'flora': 50, 'unknown': 5}), isTrue);
     expect(r.best(Mode.fauna), 90);
     expect(r.best(Mode.flora), 70);
+  });
+
+  test('vnxCONNECT games and quizzes in a row take fresh questions first', () {
+    var seen = <String>[];
+    final shown = <String>{};
+    final games = bank.length ~/ partyRounds;
+    for (var game = 0; game < games; game++) {
+      final qs = partyQuestions(seen, Random(game));
+      expect(qs, hasLength(partyRounds));
+      expect(
+        qs.where((q) => shown.contains(q.id)),
+        isEmpty,
+        reason: 'game $game',
+      );
+      shown.addAll(qs.map((q) => q.id));
+      seen = rememberSeen(seen, qs.map((q) => q.id));
+    }
+    // Каждый режим: столько викторин подряд без повторов, сколько вмещает
+    // его банк.
+    for (final m in Mode.values) {
+      var seen = <String>[];
+      final asked = <String>{};
+      for (var run = 0; run < m.pool.length ~/ quizLength; run++) {
+        final s = TestSession.random(m, Random(run), seen);
+        expect(
+          s.questions.where((q) => asked.contains(q.id)),
+          isEmpty,
+          reason: '${m.name} run $run',
+        );
+        asked.addAll(s.questions.map((q) => q.id));
+        seen = rememberSeen(seen, s.questions.map((q) => q.id));
+      }
+    }
   });
 }

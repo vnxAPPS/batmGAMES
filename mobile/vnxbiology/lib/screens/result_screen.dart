@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n.dart';
 import '../logic/questions.dart';
 import '../logic/session.dart';
+import '../results_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/confetti.dart';
@@ -79,8 +80,9 @@ class ResultScreen extends StatelessWidget {
               autofocus: true,
               onPressed: () => Navigator.of(context).pushReplacement(
                 MaterialPageRoute<void>(
-                  builder: (_) =>
-                      TestScreen(session: TestSession.random(session.mode)),
+                  builder: (_) => TestScreen(
+                    session: ResultsScope.of(context).freshTest(session.mode),
+                  ),
                 ),
               ),
             ),

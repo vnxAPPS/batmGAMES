@@ -89,7 +89,8 @@ class HomeScreen extends StatelessWidget {
     );
     void play(Mode m) => Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => TestScreen(session: TestSession.random(m)),
+        builder: (_) =>
+            TestScreen(session: ResultsScope.of(context).freshTest(m)),
       ),
     );
     Widget actions({int columns = 2}) => Column(

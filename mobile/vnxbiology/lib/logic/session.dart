@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:vnx_connect/deck.dart';
+
 import 'questions.dart';
 
 /// Режимы игры: рубрики, всё вперемешку и «правда или миф».
@@ -41,11 +43,25 @@ class TestSession {
 
   /// Викторина режима: вопросы разной сложности — по возрастанию, внутри
   /// уровня перемешаны. Во «Вперемешку» рубрики чередуются поровну.
-  factory TestSession.random(Mode mode, [Random? rng]) {
+  ///
+  /// [seen] — история показанных вопросов (от давних к свежим): берутся
+  /// сначала невиденные, и только когда они кончатся, — самые давние. Так
+  /// викторины подряд не повторяются, пока хватает вопросов.
+  factory TestSession.random(
+    Mode mode, [
+    Random? rng,
+    List<String> seen = const [],
+  ]) {
     final r = rng ?? Random();
-    final pool = [...mode.pool]..shuffle(r);
+    final old = seen.toSet();
+    final pool = freshFirst(mode.pool, seen, (q) => q.id, r);
+    final fresh = [
+      for (final q in pool)
+        if (!old.contains(q.id)) q,
+    ];
     final picked = <Question>[];
     if (mode == Mode.mixed) {
+      // Рубрики по кругу; в каждой — сначала невиденные.
       final byCat = {
         for (final c in Category.values)
           c: [
@@ -66,13 +82,21 @@ class TestSession {
         if (!added) break;
         round++;
       }
+      // Рубрика кончилась раньше других — свежие вопросы вместо старых.
+      final stale = picked.where((q) => old.contains(q.id)).toList();
+      final spare = fresh.where((q) => !picked.contains(q)).iterator;
+      for (final q in stale) {
+        if (!spare.moveNext()) break;
+        picked[picked.indexOf(q)] = spare.current;
+      }
     } else {
-      // Сначала примерно 3 лёгких, 4 средних, 3 трудных, потом что осталось.
+      // Сначала примерно 3 лёгких, 4 средних, 3 трудных из невиденных,
+      // потом невиденные любые, потом самые давние.
       const plan = {1: 3, 2: 4, 3: 3};
       plan.forEach((d, n) {
-        picked.addAll(pool.where((q) => q.difficulty == d).take(n));
+        picked.addAll(fresh.where((q) => q.difficulty == d).take(n));
       });
-      for (final q in pool) {
+      for (final q in [...fresh, ...pool]) {
         if (picked.length >= quizLength) break;
         if (!picked.contains(q)) picked.add(q);
       }

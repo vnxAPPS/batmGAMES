@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vnx_connect/deck.dart';
 
 import 'logic/session.dart';
 
@@ -10,7 +11,8 @@ class Results extends ChangeNotifier {
       _tests = _prefs.getInt(_testsKey) ?? 0,
       _dailyDay = _prefs.getInt(_dailyDayKey),
       _dailyRight = _prefs.getBool(_dailyRightKey) ?? false,
-      _streak = _prefs.getInt(_streakKey) ?? 0;
+      _streak = _prefs.getInt(_streakKey) ?? 0,
+      _seen = [...?_prefs.getStringList(_seenKey)];
 
   static Map<Mode, int> _load(SharedPreferences prefs) {
     final map = <Mode, int>{};
@@ -25,6 +27,7 @@ class Results extends ChangeNotifier {
   static const _dailyDayKey = 'daily-day';
   static const _dailyRightKey = 'daily-right';
   static const _streakKey = 'daily-streak';
+  static const _seenKey = 'seen';
 
   final SharedPreferences _prefs;
   final Map<Mode, int> _best;
@@ -32,6 +35,24 @@ class Results extends ChangeNotifier {
   int? _dailyDay;
   bool _dailyRight;
   int _streak;
+  List<String> _seen;
+
+  /// Вопросы, которые уже выпадали в викторинах и в vnxCONNECT, от давних
+  /// к свежим: следующая игра берёт сначала невиденные.
+  List<String> get seen => List.unmodifiable(_seen);
+
+  Future<void> markSeen(Iterable<String> ids) async {
+    _seen = rememberSeen(_seen, ids);
+    await _prefs.setStringList(_seenKey, _seen);
+  }
+
+  /// Новая викторина режима без повторов; её вопросы сразу уходят в
+  /// историю.
+  TestSession freshTest(Mode mode) {
+    final s = TestSession.random(mode, null, _seen);
+    markSeen([for (final q in s.questions) q.id]);
+    return s;
+  }
 
   int? best(Mode m) => _best[m];
 

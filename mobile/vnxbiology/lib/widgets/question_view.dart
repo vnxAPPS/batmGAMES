@@ -130,9 +130,10 @@ class _Options extends StatelessWidget {
       onTap: onSelect == null || wrong.contains(i) ? null : () => onSelect!(i),
       focusNode: i == first ? firstFocus : null,
       height: height,
+      // Буквы — ровным столбиком у левого края, текст — сразу за ними:
+      // так A, B, C, D не «гуляют» от длины ответа.
       child: lettered && i < 4
           ? Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   width: 32,
@@ -147,11 +148,11 @@ class _Options extends StatelessWidget {
                     style: font(16, 800, color: Palette.bgBottom),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Flexible(
+                const SizedBox(width: 14),
+                Expanded(
                   child: Text(
                     l.t(options[i].text),
-                    textAlign: TextAlign.center,
+                    textAlign: TextAlign.left,
                     style: font(17, 700),
                   ),
                 ),
