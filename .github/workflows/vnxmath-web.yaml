@@ -78,11 +78,16 @@ jobs:
             echo "docs/vnxmath/play is up to date"
             exit 0
           fi
-          git -c user.name=vnx-ci -c user.email=ci@vnxapps.dev \
-            commit -m "vnxMATH web: publish build of ${GITHUB_SHA::7}"
+          # Имя нужно и коммиту, и `git pull --rebase` ниже: без него rebase
+          # падал, когда другая веб-сборка успевала запушить в ветку первой.
+          git config user.name vnx-ci
+          git config user.email ci@vnxapps.dev
+          git commit -m "vnxMATH web: publish build of ${GITHUB_SHA::7}"
           # Другая веб-сборка могла успеть закоммитить в ту же ветку.
           for attempt in 1 2 3; do
             git push && exit 0
-            git pull --rebase origin "$GITHUB_REF_NAME"
+            # Сборка трогает и другие файлы (pubspec.lock): без --autostash
+            # rebase отказывался начинать, и публикация падала.
+            git pull --rebase --autostash origin "$GITHUB_REF_NAME"
           done
           exit 1
