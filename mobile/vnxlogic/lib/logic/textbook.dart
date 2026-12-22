@@ -357,57 +357,57 @@ const textbook = <Chapter>[
       Block.rule(
         Tr('Правило 1', 'Rule 1', '1. kural'),
         Tr(
-          'В силлогизме ровно три термина. Слово в двух смыслах даёт четвёртый — «учетверение терминов».',
-          'A syllogism has exactly three terms. A word used in two senses adds a fourth — the “four-term fallacy”.',
-          'Bir kıyasta tam olarak üç terim vardır. İki anlamda kullanılan bir kelime dördüncüsünü ekler — “dört terim safsatası”.',
+          'В силлогизме ровно три термина. Слово в двух смыслах даёт четвёртый — «учетверение терминов». Проще: одно слово — один смысл, иначе понятий уже не три.',
+          'A syllogism has exactly three terms. A word used in two senses adds a fourth — the “four-term fallacy”. Put simply: one word, one meaning — otherwise there are no longer three ideas.',
+          'Bir kıyasta tam olarak üç terim vardır. İki anlamda kullanılan bir kelime dördüncüsünü ekler — “dört terim safsatası”. Kısacası: bir kelime, bir anlam — yoksa artık üç kavram yoktur.',
         ),
       ),
       Block.rule(
         Tr('Правило 2', 'Rule 2', '2. kural'),
         Tr(
-          'Средний термин распределён хотя бы в одной посылке.',
-          'The middle term is distributed in at least one premise.',
-          'Orta terim en az bir öncülde dağıtılmıştır.',
+          'Средний термин распределён хотя бы в одной посылке. Проще: общее слово первых двух фраз хотя бы раз должно значить «все».',
+          'The middle term is distributed in at least one premise. Put simply: the word the first two lines share must mean “all” at least once.',
+          'Orta terim en az bir öncülde dağıtılmıştır. Kısacası: ilk iki cümlenin ortak kelimesi en az bir kez “hepsi” demek olmalı.',
         ),
       ),
       Block.rule(
         Tr('Правило 3', 'Rule 3', '3. kural'),
         Tr(
-          'Термин, не распределённый в посылке, не может быть распределён в выводе.',
-          'A term not distributed in a premise cannot be distributed in the conclusion.',
-          'Öncülde dağıtılmamış bir terim sonuçta dağıtılmış olamaz.',
+          'Термин, не распределённый в посылке, не может быть распределён в выводе. Проще: если в первых фразах слово значит лишь часть, вывод не может говорить «все».',
+          'A term not distributed in a premise cannot be distributed in the conclusion. Put simply: if a word means only “some” in the first lines, the conclusion cannot say “all”.',
+          'Öncülde dağıtılmamış bir terim sonuçta dağıtılmış olamaz. Kısacası: ilk cümlelerde bir kelime yalnızca “bir kısmı” demekse sonuç “hepsi” diyemez.',
         ),
       ),
       Block.rule(
         Tr('Правило 4', 'Rule 4', '4. kural'),
         Tr(
-          'Из двух отрицательных посылок вывод не следует.',
-          'Nothing follows from two negative premises.',
-          'İki olumsuz öncülden sonuç çıkmaz.',
+          'Из двух отрицательных посылок вывод не следует. Проще: из двух «нет» вывода не будет.',
+          'Nothing follows from two negative premises. Put simply: two “no”s lead nowhere.',
+          'İki olumsuz öncülden sonuç çıkmaz. Kısacası: iki “hayır”dan sonuç çıkmaz.',
         ),
       ),
       Block.rule(
         Tr('Правило 5', 'Rule 5', '5. kural'),
         Tr(
-          'Если одна посылка отрицательная, то и вывод отрицательный. И наоборот: из двух утвердительных посылок отрицательный вывод не следует.',
-          'If one premise is negative, the conclusion is negative. And conversely: two affirmative premises never give a negative conclusion.',
-          'Öncüllerden biri olumsuzsa sonuç da olumsuzdur. Tersi de geçerli: iki olumlu öncül asla olumsuz bir sonuç vermez.',
+          'Если одна посылка отрицательная, то и вывод отрицательный. И наоборот: из двух утвердительных посылок отрицательный вывод не следует. Проще: есть «не» в начале — будет «не» и в выводе; нет «не» в начале — нет и в выводе.',
+          'If one premise is negative, the conclusion is negative. And conversely: two affirmative premises never give a negative conclusion. Put simply: a “not” above means a “not” in the conclusion; no “not” above, none in the conclusion.',
+          'Öncüllerden biri olumsuzsa sonuç da olumsuzdur. Tersi de geçerli: iki olumlu öncül asla olumsuz bir sonuç vermez. Kısacası: yukarıda olumsuzluk varsa sonuçta da olur; yoksa sonuçta da olmaz.',
         ),
       ),
       Block.rule(
         Tr('Правило 6', 'Rule 6', '6. kural'),
         Tr(
-          'Из двух частных посылок вывод не следует.',
-          'Nothing follows from two particular premises.',
-          'İki tikel öncülden sonuç çıkmaz.',
+          'Из двух частных посылок вывод не следует. Проще: из двух «некоторых» вывода нет.',
+          'Nothing follows from two particular premises. Put simply: two “some”s lead nowhere.',
+          'İki tikel öncülden sonuç çıkmaz. Kısacası: iki “bazı”dan sonuç çıkmaz.',
         ),
       ),
       Block.rule(
         Tr('Правило 7', 'Rule 7', '7. kural'),
         Tr(
-          'Если одна посылка частная, то и вывод частный.',
-          'If one premise is particular, the conclusion is particular.',
-          'Öncüllerden biri tikelse sonuç da tikeldir.',
+          'Если одна посылка частная, то и вывод частный. Проще: есть «некоторые» в начале — и вывод только про «некоторых».',
+          'If one premise is particular, the conclusion is particular. Put simply: a “some” above means the conclusion can only speak of “some”.',
+          'Öncüllerden biri tikelse sonuç da tikeldir. Kısacası: yukarıda “bazı” varsa sonuç da yalnızca “bazı” diyebilir.',
         ),
       ),
       Block.example(

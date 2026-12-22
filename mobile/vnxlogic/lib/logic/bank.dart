@@ -1145,9 +1145,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.all, 0, 1),
     conclusion: const Stmt(Quant.all, 0, 2),
     explanation: _t(
-      'Классический силлогизм Аристотеля. Три термина (Сократ, люди, смертные), средний «люди» распределён в первой посылке, обе посылки общеутвердительные — все семь правил соблюдены.',
-      'Aristotle’s classic syllogism. Three terms (Socrates, humans, mortals), the middle term “humans” is distributed in the first premise, both premises are universal affirmative — all seven rules hold.',
-      'Aristoteles’in klasik kıyası. Üç terim var (Sokrates, insanlar, ölümlüler), orta terim “insanlar” birinci öncülde dağıtılmış, iki öncül de tümel olumlu — yedi kuralın hepsine uyuluyor.',
+      'Классический пример Аристотеля. Общее слово — «люди»; первая фраза говорит обо всех людях, поэтому Сократ точно попадает к смертным. Все семь правил соблюдены — вывод верен.',
+      'Aristotle’s classic example. The shared word is “humans”; the first line speaks of all humans, so Socrates surely lands among the mortals. All seven rules hold — the conclusion is valid.',
+      'Aristoteles’in klasik örneği. Ortak kelime “insanlar”; ilk cümle bütün insanlardan söz ediyor, bu yüzden Sokrates kesinlikle ölümlüler arasına giriyor. Yedi kuralın hepsine uyuluyor — sonuç geçerli.',
     ),
   ),
   SyllogismRuleQuestion(
@@ -1176,9 +1176,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.all, 0, 1),
     conclusion: const Stmt(Quant.no, 0, 2),
     explanation: _t(
-      'Одна посылка отрицательная — и вывод отрицательный (правило 5 соблюдено). Средний термин «рыбы» распределён в первой посылке: в общеотрицательном суждении распределены оба термина. Вывод верен.',
-      'One premise is negative and so is the conclusion (rule 5 holds). The middle term “fish” is distributed in the first premise: a universal negative distributes both its terms. The conclusion is valid.',
-      'Bir öncül olumsuz, sonuç da olumsuz (5. kurala uyuluyor). Orta terim “balık” birinci öncülde dağıtılmış: tümel olumsuz önerme iki terimini de dağıtır. Sonuç geçerli.',
+      'Первая фраза с «не» — и вывод с «не», так и должно быть (правило 5). Общее слово «рыбы» взято целиком: «ни одна рыба» — это про всех рыб. Акулы — рыбы, значит, лёгкими не дышат. Вывод верен.',
+      'The first line is negative and so is the conclusion — as it should be (rule 5). The shared word “fish” is taken as a whole: “no fish” is about all fish. Sharks are fish, so they don’t breathe with lungs. The conclusion is valid.',
+      'İlk cümle olumsuz, sonuç da olumsuz — olması gerektiği gibi (5. kural). Ortak kelime “balık” bütünüyle alınmış: “hiçbir balık” bütün balıklardan söz ediyor. Köpekbalıkları balıktır, yani akciğerle solumazlar. Sonuç geçerli.',
     ),
   ),
   SyllogismRuleQuestion(
@@ -1207,9 +1207,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.all, 0, 1),
     conclusion: const Stmt(Quant.all, 0, 2),
     explanation: _t(
-      'Средний термин «млекопитающие» оба раза стоит в сказуемом общеутвердительного суждения и не распределён: посылки говорят лишь о части млекопитающих. Связи между кошками и собаками нет.',
-      'The middle term “mammals” is the predicate of a universal affirmative both times, so it is undistributed: the premises speak only of some mammals. Cats and dogs never get connected.',
-      'Orta terim “memeliler” iki kez de tümel olumlu önermenin yüklemi, bu yüzden dağıtılmamış: öncüller memelilerin yalnızca bir kısmından söz ediyor. Kediler ile köpekler hiç bağlanmıyor.',
+      'Общее слово — «млекопитающие». Но обе фразы говорят лишь, что кошки и собаки — среди млекопитающих, а не что они и есть все млекопитающие. Кошки и собаки могут быть разными частями этой большой группы — связи между ними нет (правило 2).',
+      'The shared word is “mammals”. But both lines only say that cats and dogs are among the mammals, not that they are all of them. Cats and dogs can be different parts of that big group — there is no link between them (rule 2).',
+      'Ortak kelime “memeliler”. Ama iki cümle de yalnızca kedilerin ve köpeklerin memeliler arasında olduğunu söylüyor, bütün memeliler olduklarını değil. Kediler ve köpekler bu büyük grubun farklı parçaları olabilir — aralarında bağ yok (2. kural).',
     ),
   ),
   SyllogismRuleQuestion(
@@ -1238,9 +1238,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.no, 0, 1),
     conclusion: const Stmt(Quant.no, 0, 2),
     explanation: _t(
-      'Обе посылки отрицательные: из того, что ни киты, ни дышащие лёгкими не совпадают с рыбами, ничего не следует о китах и лёгких. А киты на самом деле дышат лёгкими.',
-      'Both premises are negative: knowing that neither whales nor lung-breathers coincide with fish tells nothing about whales and lungs. In fact whales do breathe with lungs.',
-      'İki öncül de olumsuz: balinaların da akciğerle soluyanların da balık olmadığını bilmek, balinalarla akciğerler hakkında hiçbir şey söylemez. Aslında balinalar akciğerle solur.',
+      'Обе первые фразы с «не»: рыбы не дышат лёгкими, киты — не рыбы. Из двух «нет» ничего не следует (правило 4). И правда: киты дышат лёгкими.',
+      'Both first lines are negative: fish don’t breathe with lungs, whales aren’t fish. Two “no”s lead nowhere (rule 4). And indeed, whales do breathe with lungs.',
+      'İlk iki cümle de olumsuz: balıklar akciğerle solumaz, balinalar balık değildir. İki “hayır”dan sonuç çıkmaz (4. kural). Gerçekten de balinalar akciğerle solur.',
     ),
   ),
   SyllogismRuleQuestion(
@@ -1269,9 +1269,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.some, 0, 1),
     conclusion: const Stmt(Quant.some, 0, 2),
     explanation: _t(
-      'Одна посылка частная — и вывод частный («некоторые насекомые»), правило 7 соблюдено. Средний термин «пчёлы» распределён в первой посылке. Вывод верен.',
-      'One premise is particular and so is the conclusion (“some insects”) — rule 7 holds. The middle term “bees” is distributed in the first premise. The conclusion is valid.',
-      'Bir öncül tikel, sonuç da tikel (“bazı böcekler”) — 7. kurala uyuluyor. Orta terim “arılar” birinci öncülde dağıtılmış. Sonuç geçerli.',
+      'Вторая фраза — про «некоторых» насекомых, и вывод тоже про «некоторых» — так и надо (правило 7). Общее слово «пчёлы» взято целиком: «все пчёлы». Вывод верен.',
+      'The second line is about “some” insects, and so is the conclusion — just right (rule 7). The shared word “bees” is taken as a whole: “all bees”. The conclusion is valid.',
+      'İkinci cümle “bazı” böceklerden söz ediyor, sonuç da öyle — tam olması gerektiği gibi (7. kural). Ortak kelime “arılar” bütünüyle alınmış: “bütün arılar”. Sonuç geçerli.',
     ),
   ),
   SyllogismRuleQuestion(
@@ -1300,9 +1300,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.all, 0, 1),
     conclusion: const Stmt(Quant.all, 0, 2),
     explanation: _t(
-      'Одна посылка отрицательная, а вывод утвердительный. Из этих посылок следует обратное: ни один кролик не хищник.',
-      'One premise is negative but the conclusion is affirmative. These premises imply the opposite: no rabbit is a predator.',
-      'Bir öncül olumsuz ama sonuç olumlu. Bu öncüllerden tersi çıkar: hiçbir tavşan yırtıcı değildir.',
+      'Первая фраза с «не», а вывод — без «не». Так нельзя (правило 5). Из этих фраз следует обратное: ни один кролик не хищник.',
+      'The first line is negative, but the conclusion isn’t. That is not allowed (rule 5). These lines lead to the opposite: no rabbit is a predator.',
+      'İlk cümle olumsuz ama sonuç olumlu. Bu olmaz (5. kural). Bu cümlelerden tersi çıkar: hiçbir tavşan yırtıcı değildir.',
     ),
   ),
   SyllogismRuleQuestion(
@@ -1331,9 +1331,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.some, 0, 1),
     conclusion: const Stmt(Quant.some, 0, 2),
     explanation: _t(
-      'Обе посылки частные — из них вывод не следует. Заодно и средний термин «спортсмены» ни разу не распределён (правило 2): спортсмены-студенты и спортсмены-отличники могут быть разными людьми.',
-      'Both premises are particular, so nothing follows. The middle term “athletes” is never distributed either (rule 2): the student athletes and the honours athletes may be different people.',
-      'İki öncül de tikel, bu yüzden hiçbir şey çıkmaz. Orta terim “sporcular” da hiç dağıtılmamış (2. kural): sporcu öğrenciler ile başarılı sporcular farklı kişiler olabilir.',
+      'Обе первые фразы — только про «некоторых»: из них вывода не будет (правило 6). Спортсмены-студенты и спортсмены-отличники могут оказаться совсем разными людьми.',
+      'Both first lines speak only of “some”: nothing follows from them (rule 6). The athletes who are students and the athletes who are top students can be completely different people.',
+      'İlk iki cümle de yalnızca “bazıları”ndan söz ediyor: bunlardan sonuç çıkmaz (6. kural). Öğrenci olan sporcularla başarılı öğrenci olan sporcular bambaşka kişiler olabilir.',
     ),
   ),
   SyllogismRuleQuestion(
@@ -1362,9 +1362,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.all, 0, 1),
     conclusion: const Stmt(Quant.some, 0, 2),
     explanation: _t(
-      'Средний термин «мечтатели» не распределён: в первой посылке он сказуемое общеутвердительного суждения, во второй — подлежащее частного. Лентяи могут оказаться мечтателями, которые не поэты.',
-      'The middle term “dreamers” is undistributed: the predicate of a universal affirmative, then the subject of a particular. The idlers may be dreamers who are not poets.',
-      'Orta terim “hayalperestler” dağıtılmamış: önce tümel olumlu önermenin yüklemi, sonra tikel önermenin öznesi. Tembeller, şair olmayan hayalperestler olabilir.',
+      'Общее слово — «мечтатели», но оно нигде не значит «все мечтатели»: поэты лишь среди мечтателей, а лентяи — среди «некоторых» из них (правило 2). Лентяи могут оказаться мечтателями, которые вовсе не поэты.',
+      'The shared word is “dreamers”, but it never means “all dreamers”: poets are just among the dreamers, and the lazy ones are among “some” of them (rule 2). The lazy ones may be dreamers who are not poets at all.',
+      'Ortak kelime “hayalperestler”, ama hiçbir yerde “bütün hayalperestler” demek değil: şairler yalnızca hayalperestler arasında, tembeller de onların “bazıları” arasında (2. kural). Tembeller, hiç şair olmayan hayalperestler olabilir.',
     ),
   ),
   SyllogismRuleQuestion(
@@ -1393,9 +1393,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.some, 0, 1),
     conclusion: const Stmt(Quant.all, 0, 2),
     explanation: _t(
-      'Посылка о части животных («некоторые»), а вывод обо всех. При частной посылке вывод может быть только частным: «некоторые животные откладывают яйца». Заодно нарушено и правило 3: «животные» распределены только в выводе.',
-      'One premise is about some animals, the conclusion about all. With a particular premise the conclusion can only be particular: “some animals lay eggs”. Rule 3 is broken too: “animals” is distributed only in the conclusion.',
-      'Bir öncül hayvanların bir kısmından, sonuç ise hepsinden söz ediyor. Tikel öncülle sonuç ancak tikel olabilir: “bazı hayvanlar yumurtlar”. 3. kural da bozuluyor: “hayvanlar” yalnızca sonuçta dağıtılmış.',
+      'Вторая фраза — про «некоторых» животных, а вывод — сразу про всех. Если в начале «некоторые», то и вывод может сказать только «некоторые» (правило 7): «некоторые животные откладывают яйца».',
+      'The second line is about “some” animals, but the conclusion jumps to all of them. If a line says “some”, the conclusion can only say “some” too (rule 7): “some animals lay eggs”.',
+      'İkinci cümle “bazı” hayvanlardan söz ediyor ama sonuç birden hepsinden söz ediyor. Cümlelerden biri “bazı” diyorsa sonuç da yalnızca “bazı” diyebilir (7. kural): “bazı hayvanlar yumurtlar”.',
     ),
   ),
   SyllogismRuleQuestion(
@@ -1424,9 +1424,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.no, 0, 1),
     conclusion: const Stmt(Quant.no, 0, 2),
     explanation: _t(
-      '«Животные» в выводе распределены (вывод говорит обо всех животных), а в посылке — нет: «все кошки — животные» говорит лишь о части животных. Это нарушение правила 3.',
-      '“Animals” is distributed in the conclusion (it speaks of all animals) but not in the premise: “all cats are animals” speaks only of some animals. That breaks rule 3.',
-      '“Hayvanlar” sonuçta dağıtılmış (sonuç bütün hayvanlardan söz ediyor) ama öncülde değil: “bütün kediler hayvandır” hayvanların yalnızca bir kısmından söz eder. Bu 3. kuralı bozar.',
+      'В выводе «животные» — это все животные («ни одна собака не животное» — ни одно из всех животных). А первая фраза «все кошки — животные» говорит лишь о части животных. Вывод взял больше, чем было дано (правило 3).',
+      'In the conclusion “animals” means all animals (“no dog is an animal” — not one of all the animals). But the first line “all cats are animals” speaks only of some animals. The conclusion took more than it was given (rule 3).',
+      'Sonuçta “hayvanlar” bütün hayvanlar demek (“hiçbir köpek hayvan değildir” — bütün hayvanlardan hiçbiri). Oysa ilk cümle “bütün kediler hayvandır” yalnızca hayvanların bir kısmından söz ediyor. Sonuç, verilenden fazlasını aldı (3. kural).',
     ),
   ),
   SyllogismRuleQuestion(
@@ -1455,9 +1455,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.all, 1, 0),
     conclusion: const Stmt(Quant.all, 0, 2),
     explanation: _t(
-      'Вывод говорит обо всех, кто живёт в воде, а посылка «все киты живут в воде» — лишь о части живущих в воде. Термин распределён только в выводе (правило 3).',
-      'The conclusion speaks of everyone living in water, but “all whales live in water” covers only some of them. The term is distributed only in the conclusion (rule 3).',
-      'Sonuç suda yaşayan her canlıdan söz ediyor, ama “bütün balinalar suda yaşar” bunların yalnızca bir kısmını kapsıyor. Terim yalnızca sonuçta dağıtılmış (3. kural).',
+      'Вывод говорит обо всех, кто живёт в воде. А вторая фраза «все киты живут в воде» — лишь о части тех, кто живёт в воде: там живут и рыбы. Вывод взял больше, чем было дано (правило 3).',
+      'The conclusion speaks of everyone who lives in water. But the second line “all whales live in water” is about only some of those who live in water — fish live there too. The conclusion took more than it was given (rule 3).',
+      'Sonuç suda yaşayan bütün canlılardan söz ediyor. Oysa ikinci cümle “bütün balinalar suda yaşar” suda yaşayanların yalnızca bir kısmından söz ediyor — orada balıklar da yaşar. Sonuç, verilenden fazlasını aldı (3. kural).',
     ),
   ),
   SyllogismRuleQuestion(
@@ -1486,9 +1486,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.some, 0, 1),
     conclusion: const Stmt(Quant.someNot, 0, 2),
     explanation: _t(
-      'Посылка отрицательная — вывод отрицательный; посылка частная — вывод частный; средний «трусы» распределён в первой посылке. Все правила соблюдены.',
-      'A negative premise gives a negative conclusion, a particular premise a particular one, and the middle “cowards” is distributed in the first premise. All rules hold.',
-      'Olumsuz öncül olumsuz sonuç verir, tikel öncül tikel sonuç; orta terim “korkaklar” birinci öncülde dağıtılmış. Bütün kurallara uyuluyor.',
+      'Первая фраза с «не» — и вывод с «не»; вторая — про «некоторых» — и вывод про «некоторых». Общее слово «трусы» взято целиком: «ни один трус». Все правила соблюдены.',
+      'The first line is negative and so is the conclusion; the second is about “some”, and so is the conclusion. The shared word “cowards” is taken as a whole: “no coward”. All rules hold.',
+      'İlk cümle olumsuz, sonuç da olumsuz; ikincisi “bazı” diyor, sonuç da “bazı” diyor. Ortak kelime “korkaklar” bütünüyle alınmış: “hiçbir korkak”. Bütün kurallara uyuluyor.',
     ),
   ),
   SyllogismRuleQuestion(
@@ -1517,9 +1517,9 @@ final _syllogisms = <Question>[
     minor: const Stmt(Quant.all, 0, 3),
     conclusion: const Stmt(Quant.all, 0, 2),
     explanation: _t(
-      '«Звезда» в посылках — два разных понятия: небесное тело и знаменитость. Терминов получилось четыре — «учетверение терминов», то есть нарушение закона тождества.',
-      '“Star” stands for two concepts in the premises: a celestial body and a celebrity. That makes four terms — the “four-term fallacy”, a breach of the law of identity.',
-      'Öncüllerde “yıldız” iki kavramı karşılıyor: bir gök cismi ve bir ünlü. Böylece dört terim oluyor — “dört terim safsatası”, özdeşlik ilkesinin ihlali.',
+      '«Звезда» здесь в двух смыслах: небесное тело и знаменитость. Понятий получилось не три, а четыре (правило 1) — слово подменили, а это нарушение закона тождества.',
+      '“Star” is used in two meanings here: a body in the sky and a celebrity. That makes four ideas instead of three (rule 1) — the word was swapped, which breaks the law of identity.',
+      '“Yıldız” burada iki anlamda: gökteki cisim ve ünlü kişi. Üç değil dört kavram çıktı (1. kural) — kelime değiştirildi, bu da özdeşlik ilkesini bozar.',
     ),
   ),
 ];
