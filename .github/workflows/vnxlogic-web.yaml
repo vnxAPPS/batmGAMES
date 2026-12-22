@@ -88,6 +88,8 @@ jobs:
           # Другая веб-сборка могла успеть закоммитить в ту же ветку.
           for attempt in 1 2 3; do
             git push && exit 0
-            git pull --rebase origin "$GITHUB_REF_NAME"
+            # Сборка трогает и другие файлы (pubspec.lock): без --autostash
+            # rebase отказывался начинать, и публикация падала.
+            git pull --rebase --autostash origin "$GITHUB_REF_NAME"
           done
           exit 1
