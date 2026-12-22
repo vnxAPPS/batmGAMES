@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vnx_connect/deck.dart';
+
+import 'logic/session.dart';
 
 /// Результаты игрока. Хранятся только на устройстве.
 class Results extends ChangeNotifier {
@@ -10,18 +13,37 @@ class Results extends ChangeNotifier {
         for (final s in _prefs.getStringList(_historyKey) ?? const <String>[])
           ?int.tryParse(s),
       ],
-      _trained = {...?_prefs.getStringList(_trainedKey)};
+      _trained = {...?_prefs.getStringList(_trainedKey)},
+      _seen = [...?_prefs.getStringList(_seenKey)];
 
   static const _bestKey = 'best';
   static const _testsKey = 'tests';
   static const _historyKey = 'history';
   static const _trainedKey = 'trained';
+  static const _seenKey = 'seen';
 
   final SharedPreferences _prefs;
   int? _best;
   int _tests;
   final List<int> _history;
   final Set<String> _trained;
+  List<String> _seen;
+
+  /// Вопросы, которые уже выпадали в тестах и в vnxCONNECT, от давних к
+  /// свежим: следующая игра берёт сначала невиденные.
+  List<String> get seen => List.unmodifiable(_seen);
+
+  /// Новый тест без повторов; его вопросы сразу уходят в историю.
+  TestSession freshTest() {
+    final s = TestSession.random(null, _seen);
+    markSeen([for (final q in s.questions) q.id]);
+    return s;
+  }
+
+  Future<void> markSeen(Iterable<String> ids) async {
+    _seen = rememberSeen(_seen, ids);
+    await _prefs.setStringList(_seenKey, _seen);
+  }
 
   int? get best => _best;
   int get testsTaken => _tests;

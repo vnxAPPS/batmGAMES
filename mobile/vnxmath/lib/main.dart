@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'device.dart';
 import 'host/host.dart';
+import 'language.dart';
 import 'progress.dart';
 import 'progress_scope.dart';
 import 'puzzles/levels.dart';
@@ -33,13 +34,27 @@ Future<void> main() async {
   final progress = Progress(prefs, levels.length);
   // В batmGAMES подтягиваем прогресс из облака Telegram; в приложении — ничего.
   await Host.instance.attach(progress);
-  runApp(VnxMathApp(progress: progress, tv: Device.isTv));
+  runApp(
+    VnxMathApp(
+      progress: progress,
+      language: AppLanguage(prefs),
+      tv: Device.isTv,
+    ),
+  );
 }
 
 class VnxMathApp extends StatelessWidget {
-  const VnxMathApp({super.key, required this.progress, this.tv = false});
+  const VnxMathApp({
+    super.key,
+    required this.progress,
+    this.language,
+    this.tv = false,
+  });
 
   final Progress progress;
+
+  /// Язык из ⚙ «Настроек»; `null` — всегда язык системы.
+  final AppLanguage? language;
 
   /// Запуск на телевизоре: отступы от краёв кадра.
   final bool tv;
@@ -55,37 +70,44 @@ class VnxMathApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final language = this.language;
+    final app = ListenableBuilder(
+      listenable: language ?? ValueNotifier(null),
+      builder: (context, _) => _app(language?.locale),
+    );
     return ProgressScope(
       progress: progress,
-      child: MaterialApp(
-        title: 'vnxMATH',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        supportedLocales: const [Locale('en'), Locale('ru')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        shortcuts: shortcuts,
-        navigatorObservers: [Host.instance.navigatorObserver],
-        // Телевизор может обрезать края кадра: Google советует держать
-        // кнопки и текст в 5% от краёв. Фон при этом идёт до самого края —
-        // отступ добавляется к безопасной зоне, которую учитывают экраны.
-        builder: tv
-            ? (context, child) {
-                final mq = MediaQuery.of(context);
-                return MediaQuery(
-                  data: mq.copyWith(
-                    padding:
-                        mq.padding +
-                        const EdgeInsets.symmetric(
-                          horizontal: 48,
-                          vertical: 27,
-                        ),
-                  ),
-                  child: child!,
-                );
-              }
-            : null,
-        home: const HomeScreen(),
-      ),
+      child: language == null
+          ? app
+          : LanguageScope(language: language, child: app),
     );
   }
+
+  Widget _app(Locale? locale) => MaterialApp(
+    title: 'vnxMATH',
+    locale: locale,
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(),
+    supportedLocales: const [Locale('en'), Locale('ru')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    shortcuts: shortcuts,
+    navigatorObservers: [Host.instance.navigatorObserver],
+    // Телевизор может обрезать края кадра: Google советует держать
+    // кнопки и текст в 5% от краёв. Фон при этом идёт до самого края —
+    // отступ добавляется к безопасной зоне, которую учитывают экраны.
+    builder: tv
+        ? (context, child) {
+            final mq = MediaQuery.of(context);
+            return MediaQuery(
+              data: mq.copyWith(
+                padding:
+                    mq.padding +
+                    const EdgeInsets.symmetric(horizontal: 48, vertical: 27),
+              ),
+              child: child!,
+            );
+          }
+        : null,
+    home: const HomeScreen(),
+  );
 }

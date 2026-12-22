@@ -318,7 +318,14 @@ class MintButton extends StatelessWidget {
                       Icon(icon, color: Palette.bgBottom, size: 24),
                       const SizedBox(width: 10),
                     ],
-                    Text(label, style: font(19, 800, color: Palette.bgBottom)),
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: font(19, 800, color: Palette.bgBottom),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -371,7 +378,16 @@ class GhostButton extends StatelessWidget {
                     Icon(icon, color: Palette.mintLight, size: 22),
                     const SizedBox(width: 10),
                   ],
-                  Text(label, style: font(17, 700, color: Palette.mintLight)),
+                  // Длинная надпись на узком экране — с многоточием, а не
+                  // за краем кнопки.
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: font(17, 700, color: Palette.mintLight),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -466,6 +482,67 @@ class LogoMark extends StatelessWidget {
           cell('×', Palette.blue),
           cell('÷', Palette.mint),
         ],
+      ),
+    );
+  }
+}
+
+
+/// Карточка-ссылка в стиле рубрик тренировки.
+class LinkCard extends StatelessWidget {
+  const LinkCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.leading,
+    this.highlight = false,
+    this.autofocus = false,
+  });
+
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final Widget? leading;
+  final bool highlight;
+  final bool autofocus;
+
+  @override
+  Widget build(BuildContext context) {
+    return FocusRing(
+      radius: 22,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          autofocus: autofocus,
+          onTap: onTap,
+          child: Glass(
+            radius: 22,
+            highlight: highlight,
+            padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+            child: Row(
+              children: [
+                if (leading != null) ...[leading!, const SizedBox(width: 14)],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: font(17, 800)),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: font(14, 500, color: Palette.textDim),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const Icon(Icons.chevron_right_rounded, color: Palette.textDim),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

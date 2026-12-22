@@ -391,46 +391,49 @@ Set<int> brokenRules(Stmt major, Stmt minor, Stmt conclusion) {
   return out;
 }
 
+/// Варианты «какое правило нарушено» — простыми словами, без «терминов»
+/// и «посылок»: так их понимает и тот, кто учебник не открывал. Номер
+/// правила в скобках ведёт к учебнику.
 const ruleOptions = <int, Tr>{
   0: Tr(
-    'Все правила соблюдены, вывод верен',
-    'All rules hold, the conclusion is valid',
-    'Bütün kurallara uyuluyor, sonuç geçerli',
+    'Всё по правилам — вывод верен',
+    'Everything follows the rules — the conclusion is valid',
+    'Her şey kurallara uygun — sonuç geçerli',
   ),
   1: Tr(
-    'Правило 1: терминов не три',
-    'Rule 1: not exactly three terms',
-    '1. kural: terim sayısı üç değil',
+    'Одно слово в двух смыслах — понятий уже не три (правило 1)',
+    'One word in two meanings — no longer three ideas (rule 1)',
+    'Bir kelime iki anlamda — artık üç kavram yok (1. kural)',
   ),
   2: Tr(
-    'Правило 2: средний термин не распределён',
-    'Rule 2: the middle term is not distributed',
-    '2. kural: orta terim dağıtılmamış',
+    'Общее слово первых двух фраз нигде не значит «все» — связи нет (правило 2)',
+    'The word the first two lines share never means “all” — no link (rule 2)',
+    'İlk iki cümlenin ortak kelimesi hiçbir yerde “hepsi” demek değil — bağ yok (2. kural)',
   ),
   3: Tr(
-    'Правило 3: термин распределён только в выводе',
-    'Rule 3: a term is distributed only in the conclusion',
-    '3. kural: bir terim yalnızca sonuçta dağıtılmış',
+    'В выводе слово значит «все», а в первых фразах — лишь часть (правило 3)',
+    'A word means “all” in the conclusion but only “some” above (rule 3)',
+    'Bir kelime sonuçta “hepsi” demek, yukarıdaki cümlelerde ise yalnızca “bir kısmı” (3. kural)',
   ),
   4: Tr(
-    'Правило 4: обе посылки отрицательные',
-    'Rule 4: both premises are negative',
-    '4. kural: iki öncül de olumsuz',
+    'Обе первые фразы с «не» — из двух «нет» вывода не будет (правило 4)',
+    'Both first lines are negative (“no”, “not”) — two “no”s lead nowhere (rule 4)',
+    'İlk iki cümle de olumsuz — iki “hayır”dan sonuç çıkmaz (4. kural)',
   ),
   5: Tr(
-    'Правило 5: посылка отрицательная, а вывод нет (или наоборот)',
-    'Rule 5: a negative premise but an affirmative conclusion (or vice versa)',
-    '5. kural: öncül olumsuz ama sonuç olumlu (ya da tersi)',
+    'Одна из первых фраз с «не», а вывод без «не» — или наоборот (правило 5)',
+    'One first line is negative but the conclusion isn’t — or the other way round (rule 5)',
+    'İlk cümlelerden biri olumsuz ama sonuç olumlu — ya da tersi (5. kural)',
   ),
   6: Tr(
-    'Правило 6: обе посылки частные',
-    'Rule 6: both premises are particular',
-    '6. kural: iki öncül de tikel',
+    'Обе первые фразы — только про «некоторых»: вывода нет (правило 6)',
+    'Both first lines speak only of “some” — nothing follows (rule 6)',
+    'İlk iki cümle de yalnızca “bazıları”ndan söz ediyor — sonuç çıkmaz (6. kural)',
   ),
   7: Tr(
-    'Правило 7: посылка частная, вывод общий',
-    'Rule 7: particular premise, universal conclusion',
-    '7. kural: öncül tikel, sonuç tümel',
+    'Одна из первых фраз — про «некоторых», а вывод — про «всех» (правило 7)',
+    'A first line speaks of “some”, but the conclusion of “all” (rule 7)',
+    'İlk cümlelerden biri “bazıları” diyor ama sonuç “hepsi” diyor (7. kural)',
   ),
 };
 
@@ -468,9 +471,9 @@ class SyllogismRuleQuestion extends Question {
 
   @override
   Tr get prompt => const Tr(
-    'Какое правило силлогизма нарушено — или все соблюдены?',
-    'Which rule of the syllogism is broken — or do all hold?',
-    'Kıyasın hangi kuralı bozuluyor — yoksa hepsine uyuluyor mu?',
+    'Верен ли вывод? Если нет — что не так?',
+    'Is the conclusion valid? If not, what is wrong?',
+    'Sonuç geçerli mi? Değilse sorun ne?',
   );
 
   @override

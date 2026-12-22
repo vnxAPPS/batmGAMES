@@ -7,6 +7,7 @@ import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/common.dart';
+import 'party_screen.dart' show partyLook;
 
 /// Адрес экрана без «http://» и последней косой черты: так его набирают.
 String shortAddress(String url) {
@@ -103,10 +104,13 @@ class RejoinDialog extends StatelessWidget {
         const SizedBox(height: 10),
         Text(l.rejoinText, style: font(15, 500, color: Palette.textDim)),
         const SizedBox(height: 12),
-        Text(
-          shortAddress(url),
-          key: const Key('rejoin-address'),
-          style: font(24, 800, color: Palette.accentLight),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: PartyAddress(
+            key: const Key('rejoin-address'),
+            url: shortAddress(url),
+            look: partyLook,
+          ),
         ),
         const SizedBox(height: 18),
         GhostButton(

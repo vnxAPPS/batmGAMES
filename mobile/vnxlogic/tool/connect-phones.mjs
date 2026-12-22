@@ -1,7 +1,7 @@
 // Два «телефона» для проверки vnxCONNECT на эмуляторе: подключаются к
 // серверу внутри приложения (adb forward tcp:55555 tcp:55555), входят в игру,
 // отвечают на первый вопрос и ждут итога раунда. Ведущий (кто вошёл первым)
-// через 6 секунд жмёт «Дальше» на своём «телефоне» — оба ждут второй вопрос.
+// через 10 секунд жмёт «Дальше» на своём «телефоне» — оба ждут второй вопрос.
 // Нужен Node 22 (WebSocket).
 // Запуск: node connect-phones.mjs [порт]
 const port = process.argv[2] ?? '55555';
@@ -30,7 +30,7 @@ function phone(name, option, delay) {
           'ведущий', m.hostName, 'дальше через', m.nextIn ?? '-');
         if (m.host && !next) {
           next = true;
-          setTimeout(() => ws.send(JSON.stringify({ t: 'next' })), 6000);
+          setTimeout(() => ws.send(JSON.stringify({ t: 'next' })), 10000);
         }
       }
       if (m.phase === 'question' && m.round === 2 && result) {

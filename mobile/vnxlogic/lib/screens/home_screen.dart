@@ -140,7 +140,8 @@ class HomeScreen extends StatelessWidget {
           autofocus: true,
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => TestScreen(session: TestSession.random()),
+              builder: (_) =>
+                  TestScreen(session: ResultsScope.of(context).freshTest()),
             ),
           ),
         ),

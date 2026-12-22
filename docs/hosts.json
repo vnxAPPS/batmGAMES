@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "_note": "Тема и порядок игр на каждый домен. Порядок — это slug'и, которые должны идти первыми; остальные игры идут как в games.json. Ключ — hostname без пути.",
+  "hosts": {
+    "games.helloneo.uk": {
+      "theme": "matrix",
+      "order": ["memory", "orbital", "vnxmath", "2048", "minesweeper", "tetris", "snake", "runner", "territory"]
+    },
+    "vnxapps.github.io": {
+      "theme": "dark"
+    }
+  }
+}

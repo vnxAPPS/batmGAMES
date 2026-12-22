@@ -9,7 +9,9 @@ import '../l10n.dart';
 import '../progress_scope.dart';
 import '../puzzles/levels.dart';
 import '../theme.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/common.dart';
+import '../widgets/confetti.dart';
 import '../widgets/puzzle_views.dart';
 
 class PuzzleScreen extends StatefulWidget {
@@ -31,6 +33,15 @@ class _PuzzleScreenState extends State<PuzzleScreen>
   bool _answer = false;
   bool _solved = false;
   String? _message;
+
+  /// Время решения: часы идут с открытия уровня до верного ответа.
+  final _watch = Stopwatch()..start();
+  int? _ms;
+  bool _record = false;
+  int? _best;
+
+  /// Каждый решённый уровень — залп конфетти.
+  int _cheers = 0;
 
   late final AnimationController _shake = AnimationController(
     vsync: this,
@@ -108,13 +119,23 @@ class _PuzzleScreenState extends State<PuzzleScreen>
     final l = L10n.of(context);
     if (int.tryParse(_input) == puzzle.answer) {
       Host.instance.haptic(Haptic.correct);
-      setState(() => _solved = true);
+      _watch.stop();
+      final ms = _watch.elapsedMilliseconds;
+      final before = progress.bestMs(widget.level);
+      setState(() {
+        _solved = true;
+        _ms = ms;
+        _best = before;
+        _cheers++;
+      });
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _nextFocus.requestFocus();
       });
       _burst.forward(from: 0);
       if (_hint || _answer) await progress.markHinted(widget.level);
       await progress.markSolved(widget.level);
+      final record = await progress.recordTime(widget.level, ms);
+      if (mounted && record) setState(() => _record = true);
     } else {
       Host.instance.haptic(Haptic.wrong);
       _shake.forward(from: 0);
@@ -130,7 +151,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
     final nextLevel = widget.level + 1;
     if (nextLevel >= levels.length) {
       Navigator.of(context).pop();
-      showDialog<void>(context: context, builder: (_) => const AllDoneDialog());
+      showAppDialog<void>(context, (_) => const AllDoneDialog());
       return;
     }
     Navigator.of(context).pushReplacement(
@@ -241,7 +262,10 @@ class _PuzzleScreenState extends State<PuzzleScreen>
       onCheck: _input.isEmpty ? null : _check,
     );
 
-    return Scaffold(
+    return Confetti(
+      trigger: _cheers,
+      count: 100,
+      child: Scaffold(
       body: CallbackShortcuts(
         bindings: _keyBindings,
         child: AuroraBackground(
@@ -299,12 +323,27 @@ class _PuzzleScreenState extends State<PuzzleScreen>
                     onNext: _next,
                     rule: puzzle.explanation.of(l.ru),
                     nextFocus: _nextFocus,
+                    stats: [
+                      if (_ms case final ms?)
+                        _Stat(Icons.timer_outlined, l.clock(ms), Palette.mintLight),
+                      if (!_hint && !_answer)
+                        _Stat(Icons.star_rounded, l.noHints, Palette.amber),
+                      if (_wrong == 0)
+                        _Stat(Icons.check_circle_rounded, l.firstTry, Palette.mint),
+                      if (_record)
+                        _Stat(Icons.emoji_events_rounded, l.newRecord, Palette.amber,
+                            highlight: true)
+                      else if (_best case final best?)
+                        _Stat(Icons.emoji_events_outlined, l.best(l.clock(best)),
+                            Palette.textDim),
+                    ],
                   ),
               ],
             ),
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -439,9 +478,13 @@ class _SuccessOverlay extends StatelessWidget {
     required this.onNext,
     required this.rule,
     required this.nextFocus,
+    this.stats = const [],
   });
 
   final AnimationController burst;
+
+  /// Карточка результата: время, без подсказок, с первой попытки, рекорд.
+  final List<Widget> stats;
   final VoidCallback onNext;
 
   /// Объяснение задачи законченной фразой: после ответа видно, почему он
@@ -520,6 +563,16 @@ class _SuccessOverlay extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(l.correct, style: font(30, 800)),
+                      if (stats.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Wrap(
+                          key: const Key('stats'),
+                          alignment: WrapAlignment.center,
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: stats,
+                        ),
+                      ],
                       const SizedBox(height: 10),
                       Text(
                         rule,
@@ -584,35 +637,55 @@ class AllDoneDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context);
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      child: Glass(
-        highlight: true,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.emoji_events_rounded,
-              size: 56,
-              color: Palette.amber,
-            ),
-            const SizedBox(height: 12),
-            Text(l.allDone, style: font(24, 800), textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            Text(
-              l.allDoneText,
-              style: font(15, 500, color: Palette.textDim),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            MintButton(
-              label: l.home,
-              autofocus: true,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
+    // Все загадки решены — большой залп на весь экран.
+    return Confetti(
+      fireOnStart: true,
+      count: 150,
+      child: AppDialog(
+      top: const Icon(
+        Icons.emoji_events_rounded,
+        size: 56,
+        color: Palette.amber,
       ),
+      title: l.allDone,
+      text: l.allDoneText,
+      actions: [
+        MintButton(
+          label: l.home,
+          height: 52,
+          autofocus: true,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+    ),
     );
   }
+}
+
+/// Плашка карточки результата: значок и короткая подпись.
+class _Stat extends StatelessWidget {
+  const _Stat(this.icon, this.text, this.color, {this.highlight = false});
+
+  final IconData icon;
+  final String text;
+  final Color color;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: BoxDecoration(
+      color: highlight ? color.withValues(alpha: 0.16) : Palette.surface,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: highlight ? color : Palette.stroke),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 17, color: color),
+        const SizedBox(width: 6),
+        Text(text, style: font(14, 700, color: highlight ? color : Palette.text)),
+      ],
+    ),
+  );
 }
