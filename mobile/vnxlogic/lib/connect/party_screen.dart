@@ -7,6 +7,7 @@ import 'package:vnx_connect/vnx_connect.dart';
 import '../l10n.dart';
 import '../logic/questions.dart';
 import '../logic/session.dart';
+import '../results_scope.dart';
 import '../screens/page.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -35,6 +36,16 @@ int partySecondsFor(Question q, L10n l) =>
 /// Вопрос словами для телефонов: условие и сам вопрос.
 String partyQuestionText(Question q, L10n l) =>
     [for (final line in q.premises) l.t(line), l.t(q.prompt)].join('\n');
+
+/// Вопросы игры: половина обычного теста — темы вперемешку, сложность
+/// растёт. Сначала — вопросы, которых ещё не было ([seen]): несколько игр
+/// подряд без повторов.
+List<Question> partyQuestions(List<String> seen, [math.Random? random]) {
+  final all = TestSession.random(random, seen).questions;
+  return [for (var i = 0; i < all.length; i += 2) all[i]]
+      .take(partyRounds)
+      .toList();
+}
 
 /// Цвета vnxLOGIC для общих частей экрана vnxCONNECT.
 const partyLook = PartyLook(
@@ -123,11 +134,10 @@ class _PartyScreenState extends State<PartyScreen> {
 
   List<Question> _pick() {
     if (widget.questions != null) return widget.questions!;
-    // Половина обычного теста: темы вперемешку, сложность растёт.
-    final all = TestSession.random().questions;
-    return [for (var i = 0; i < all.length; i += 2) all[i]]
-        .take(partyRounds)
-        .toList();
+    final results = ResultsScope.maybeOf(context);
+    final picked = partyQuestions(results?.seen ?? const []);
+    results?.markSeen([for (final q in picked) q.id]);
+    return picked;
   }
 
   @override

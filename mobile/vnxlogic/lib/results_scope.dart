@@ -10,6 +10,8 @@ class ResultsScope extends InheritedNotifier<Results> {
     required super.child,
   }) : super(notifier: results);
 
-  static Results of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ResultsScope>()!.notifier!;
+  static Results of(BuildContext context) => maybeOf(context)!;
+
+  static Results? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ResultsScope>()?.notifier;
 }

@@ -2,7 +2,10 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vnx_connect/deck.dart';
+import 'package:vnxlogic/connect/party_screen.dart';
 import 'package:vnxlogic/host/host.dart';
+import 'package:vnxlogic/logic/bank.dart';
 import 'package:vnxlogic/logic/questions.dart';
 import 'package:vnxlogic/logic/session.dart';
 import 'package:vnxlogic/results.dart';
@@ -133,5 +136,35 @@ void main() {
       Host.instance.haptic(h);
     }
     expect(Category.values.length, 8);
+  });
+
+  test('consecutive games take fresh questions first', () {
+    var seen = <String>[];
+    final shown = <String>{};
+    var repeats = 0;
+    for (var game = 0; game < 5; game++) {
+      final qs = partyQuestions(seen, Random(game));
+      expect(qs, hasLength(partyRounds));
+      repeats += qs.where((q) => shown.contains(q.id)).length;
+      shown.addAll(qs.map((q) => q.id));
+      seen = rememberSeen(seen, qs.map((q) => q.id));
+    }
+    expect(repeats, 0, reason: 'five vnxCONNECT games in a row');
+    // Тесты по 20 вопросов подряд — тоже без повторов, пока хватает банка.
+    seen = [];
+    final asked = <String>{};
+    final runs = bank.length ~/ testLength;
+    expect(runs, greaterThanOrEqualTo(4));
+    for (var run = 0; run < runs; run++) {
+      final qs = TestSession.random(Random(run), seen).questions;
+      expect(qs, hasLength(testLength));
+      expect(
+        qs.where((q) => asked.contains(q.id)),
+        isEmpty,
+        reason: 'run $run',
+      );
+      asked.addAll(qs.map((q) => q.id));
+      seen = rememberSeen(seen, qs.map((q) => q.id));
+    }
   });
 }
