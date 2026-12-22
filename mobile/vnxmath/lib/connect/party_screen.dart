@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:vnx_connect/deck.dart';
 import 'package:vnx_connect/vnx_connect.dart';
 
 import '../l10n.dart';
+import '../progress_scope.dart';
 import '../puzzles/levels.dart';
 import '../puzzles/model.dart';
 import '../screens/page.dart';
@@ -52,6 +54,26 @@ String partyText(Puzzle p, bool ru) {
     _ => null,
   };
   return body == null ? task : '$task\n$body';
+}
+
+/// Загадка в истории vnxCONNECT — по номеру уровня.
+String partyId(Puzzle p) => 'L${levels.indexOf(p) + 1}';
+
+/// Десять загадок из всех уровней: по одной из каждой «десятой» части,
+/// так что сложность растёт от первой к последней. Внутри части — сначала
+/// те, что ещё не выпадали ([seen]): шесть игр подряд без повторов.
+List<Puzzle> partyPuzzles(List<String> seen, [math.Random? random]) {
+  final r = random ?? math.Random();
+  final step = levels.length ~/ partyRounds;
+  return [
+    for (var i = 0; i < partyRounds; i++)
+      freshFirst(
+        levels.sublist(i * step, (i + 1) * step),
+        seen,
+        partyId,
+        r,
+      ).first,
+  ];
 }
 
 /// Цвета vnxMATH для общих частей экрана vnxCONNECT.
@@ -141,14 +163,10 @@ class _PartyScreenState extends State<PartyScreen> {
 
   List<Puzzle> _pick() {
     if (widget.questions != null) return widget.questions!;
-    // Десять загадок из всех уровней: по одной из каждой «десятой» части,
-    // так что сложность растёт от первой к последней.
-    final random = math.Random();
-    final step = levels.length / partyRounds;
-    return [
-      for (var i = 0; i < partyRounds; i++)
-        levels[(i * step).floor() + random.nextInt(step.floor())],
-    ];
+    final progress = ProgressScope.maybeOf(context);
+    final picked = partyPuzzles(progress?.partySeen ?? const []);
+    progress?.markPartySeen([for (final p in picked) partyId(p)]);
+    return picked;
   }
 
   @override

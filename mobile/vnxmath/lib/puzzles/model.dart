@@ -245,12 +245,10 @@ class SequencePuzzle extends Puzzle {
 
   @override
   Tr get task => const Tr(
-      'Числа в ряду идут по одному правилу. Сравни соседние: на сколько или '
-          'во сколько раз меняется следующее? Правило может чередовать два '
-          'шага или складывать соседей. Какое число вместо «?»?',
-      'The numbers follow one rule. Compare neighbours: how much bigger, or '
-          'how many times bigger, is the next one? The rule may alternate two '
-          'steps or add up neighbours. Which number replaces the “?”');
+      'Числа идут по одному правилу. Сравни соседние: на сколько или во '
+          'сколько раз больше следующее? Какое число вместо «?»?',
+      'The numbers follow one rule. Compare neighbours: how much, or how '
+          'many times, bigger is the next one? Which number replaces the “?”');
 
   @override
   Tr get hint => rule.hint;
@@ -388,21 +386,17 @@ class GridPuzzle extends Puzzle {
   Tr get task => byColumns
       ? const Tr(
           'В каждом столбце нижнее число получается из двух верхних по одному '
-              'и тому же правилу. В правиле может быть два действия — например, '
-              'умножить, а потом прибавить. Проверь догадку на первых столбцах. '
-              'Какое число вместо «?»?',
-          'In every column, the bottom number comes from the two above it by '
-              'the same rule. The rule may take two steps — for example, '
-              'multiply and then add. Check your guess on the first columns. '
-              'Which number replaces the “?”')
+              'правилу — бывает, в два действия: умножить и прибавить. Какое '
+              'число вместо «?»?',
+          'In every column, the bottom number comes from the two above by one '
+              'rule — sometimes in two steps: multiply, then add. Which number '
+              'replaces the “?”')
       : const Tr(
-          'В каждой строке третье число получается из двух первых по одному и '
-              'тому же правилу. В правиле может быть два действия — например, '
-              'умножить, а потом прибавить. Проверь догадку на первых строках. '
-              'Какое число вместо «?»?',
-          'In every row, the third number comes from the first two by the same '
-              'rule. The rule may take two steps — for example, multiply and '
-              'then add. Check your guess on the first rows. Which number '
+          'В каждой строке третье число получается из двух первых по одному '
+              'правилу — бывает, в два действия: умножить и прибавить. Какое '
+              'число вместо «?»?',
+          'In every row, the third number comes from the first two by one '
+              'rule — sometimes in two steps: multiply, then add. Which number '
               'replaces the “?”');
 
   @override

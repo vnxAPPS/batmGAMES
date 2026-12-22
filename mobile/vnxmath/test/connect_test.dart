@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vnx_connect/deck.dart';
 import 'package:vnx_connect/vnx_connect.dart';
 import 'package:vnxmath/connect/connect.dart';
 import 'package:vnxmath/connect/join_screen.dart';
@@ -344,4 +346,21 @@ void main() {
       expect(opText('×', true), '×');
     },
   );
+
+  test('six vnxCONNECT games in a row never repeat a riddle', () {
+    var seen = <String>[];
+    final shown = <String>{};
+    for (var game = 0; game < levels.length ~/ partyRounds; game++) {
+      final ps = partyPuzzles(seen, math.Random(game));
+      expect(ps, hasLength(partyRounds));
+      final ids = ps.map(partyId).toList();
+      expect(ids.where(shown.contains), isEmpty, reason: 'game $game');
+      shown.addAll(ids);
+      seen = rememberSeen(seen, ids);
+      // Сложность растёт: каждая следующая — из более дальней части.
+      final order = ps.map(levels.indexOf).toList();
+      expect(order, [...order]..sort());
+    }
+    expect(shown, hasLength(levels.length));
+  });
 }

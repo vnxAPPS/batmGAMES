@@ -1,16 +1,30 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vnx_connect/deck.dart';
 
 /// Прогресс игрока. Хранится только на устройстве.
 class Progress extends ChangeNotifier {
   Progress(this._prefs, this.total)
     : _solved = _read(_prefs, _solvedKey),
       _hinted = _read(_prefs, _hintedKey),
-      _times = _readTimes(_prefs);
+      _times = _readTimes(_prefs),
+      _seen = [...?_prefs.getStringList(_seenKey)];
 
   static const _solvedKey = 'solved';
   static const _hintedKey = 'hinted';
   static const _timesKey = 'times';
+  static const _seenKey = 'party-seen';
+
+  List<String> _seen;
+
+  /// Загадки, которые уже были в vnxCONNECT (номера уровней, от давних к
+  /// свежим): следующая игра берёт сначала невиденные.
+  List<String> get partySeen => List.unmodifiable(_seen);
+
+  Future<void> markPartySeen(Iterable<String> ids) async {
+    _seen = rememberSeen(_seen, ids);
+    await _prefs.setStringList(_seenKey, _seen);
+  }
 
   /// Лучшее время каждого уровня, мс («уровень:мс»).
   final Map<int, int> _times;

@@ -7,6 +7,8 @@ class ProgressScope extends InheritedNotifier<Progress> {
   const ProgressScope({super.key, required Progress progress, required super.child})
     : super(notifier: progress);
 
-  static Progress of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ProgressScope>()!.notifier!;
+  static Progress of(BuildContext context) => maybeOf(context)!;
+
+  static Progress? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ProgressScope>()?.notifier;
 }
