@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -261,6 +262,39 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  }
+
+  // С настоящим шрифтом Manrope, как на телевизоре: названия и подсказки
+  // режимов не обрезаются многоточием ни на одном языке. Экран чуть уже
+  // настоящего (960): на эмуляторе Android TV текст выходит немного шире.
+  for (final locale in const [Locale('en'), Locale('ru'), Locale('tr')]) {
+    testWidgets('mode cards on a TV show whole texts ${locale.languageCode}', (
+      tester,
+    ) async {
+      final font = FontLoader('Manrope')
+        ..addFont(rootBundle.load('assets/fonts/Manrope.ttf'));
+      await font.load();
+      _still(tester);
+      Device.isTv = true;
+      addTearDown(() => Device.isTv = false);
+      _screen(tester, const Size(880, 540));
+      final results = await _results();
+      await tester.pumpWidget(
+        _app(
+          results,
+          HomeScreen(now: () => DateTime(2027, 3, 1)),
+          locale: locale,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final cut = [
+        for (final p in tester.renderObjectList<RenderParagraph>(
+          find.byType(RichText),
+        ))
+          if (p.didExceedMaxLines) p.text.toPlainText(),
+      ];
+      expect(cut, isEmpty);
+    });
   }
 
   testWidgets('on a TV the remote opens the riddle and then a mode', (

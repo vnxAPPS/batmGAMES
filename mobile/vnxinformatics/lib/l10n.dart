@@ -69,17 +69,17 @@ class L10n {
     Mode.computer => _s(
       'Устройство, файлы, папки и диски',
       'Hardware, files, folders and drives',
-      'Donanım, dosyalar, klasörler ve diskler',
+      'Donanım, dosyalar ve diskler',
     ),
     Mode.internet => _s(
-      'Пароли, мошенники, сеть и нейросети',
-      'Passwords, scams, networks and AI',
-      'Parolalar, dolandırıcılar, ağ ve yapay zekâ',
+      'Пароли, мошенники и сеть',
+      'Passwords, scams and networks',
+      'Parolalar, dolandırıcılar, ağ',
     ),
     Mode.phone => _s(
-      'Android и iPhone: батарея, связь, защита',
-      'Android and iPhone: battery, signal, safety',
-      'Android ve iPhone: pil, bağlantı, güvenlik',
+      'Android и iPhone',
+      'Android and iPhone',
+      'Android ve iPhone',
     ),
     Mode.keys => _s(
       'Windows, Mac и браузер',
@@ -89,7 +89,7 @@ class L10n {
     Mode.myths => _s(
       'Цифровые мифы и полезные факты',
       'Digital myths and useful facts',
-      'Dijital yanlışlar ve faydalı gerçekler',
+      'Dijital yanlışlar ve gerçekler',
     ),
   };
 
