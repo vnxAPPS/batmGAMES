@@ -26,9 +26,12 @@ shot() {
   adb exec-out screencap -p > "$OUT/$(printf '%02d' "$n")-$1.png" 2>/dev/null
 }
 
+# Снимок разметки экрана. Старый файл сначала удаляем: если uiautomator не
+# успел (бывает на экране с бегущим таймером), читать прошлый экран нельзя.
 dump() {
+  adb shell rm -f /sdcard/ui.xml > /dev/null 2>&1
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null
+  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null || : > "$OUT/ui.xml"
 }
 
 # Найти на экране элемент, у которого text или content-desc подходит под
@@ -76,9 +79,14 @@ tap() {
   return 1
 }
 
+# Есть ли на экране текст по регулярному выражению; до трёх попыток.
 seen() {
-  dump
-  grep -qE "(text|content-desc)=\"[^\"]*($1)" "$OUT/ui.xml"
+  for _ in 1 2 3; do
+    dump
+    grep -qE "(text|content-desc)=\"[^\"]*($1)" "$OUT/ui.xml" && return 0
+    sleep 2
+  done
+  return 1
 }
 
 summary "## vnxINFORMATICS на эмуляторе"
