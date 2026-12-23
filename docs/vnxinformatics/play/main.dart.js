@@ -83960,15 +83960,15 @@ default:s=null}return s},
 ak6(a){var s,r=this
 switch(a.a){case 0:s=r.aT("\u041f\u043e\u043d\u0435\u043c\u043d\u043e\u0433\u0443 \u0438\u0437 \u0432\u0441\u0435\u0445 \u0440\u0443\u0431\u0440\u0438\u043a","A little from every topic","Her konudan biraz")
 break
-case 1:s=r.aT("\u0423\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u043e, \u0444\u0430\u0439\u043b\u044b, \u043f\u0430\u043f\u043a\u0438 \u0438 \u0434\u0438\u0441\u043a\u0438","Hardware, files, folders and drives","Donan\u0131m, dosyalar, klas\xf6rler ve diskler")
+case 1:s=r.aT("\u0423\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u043e, \u0444\u0430\u0439\u043b\u044b, \u043f\u0430\u043f\u043a\u0438 \u0438 \u0434\u0438\u0441\u043a\u0438","Hardware, files, folders and drives","Donan\u0131m, dosyalar ve diskler")
 break
-case 2:s=r.aT("\u041f\u0430\u0440\u043e\u043b\u0438, \u043c\u043e\u0448\u0435\u043d\u043d\u0438\u043a\u0438, \u0441\u0435\u0442\u044c \u0438 \u043d\u0435\u0439\u0440\u043e\u0441\u0435\u0442\u0438","Passwords, scams, networks and AI","Parolalar, doland\u0131r\u0131c\u0131lar, a\u011f ve yapay zek\xe2")
+case 2:s=r.aT("\u041f\u0430\u0440\u043e\u043b\u0438, \u043c\u043e\u0448\u0435\u043d\u043d\u0438\u043a\u0438 \u0438 \u0441\u0435\u0442\u044c","Passwords, scams and networks","Parolalar, doland\u0131r\u0131c\u0131lar, a\u011f")
 break
-case 3:s=r.aT("Android \u0438 iPhone: \u0431\u0430\u0442\u0430\u0440\u0435\u044f, \u0441\u0432\u044f\u0437\u044c, \u0437\u0430\u0449\u0438\u0442\u0430","Android and iPhone: battery, signal, safety","Android ve iPhone: pil, ba\u011flant\u0131, g\xfcvenlik")
+case 3:s=r.aT("Android \u0438 iPhone","Android and iPhone","Android ve iPhone")
 break
 case 4:s=r.aT("Windows, Mac \u0438 \u0431\u0440\u0430\u0443\u0437\u0435\u0440","Windows, Mac and the browser","Windows, Mac ve taray\u0131c\u0131")
 break
-case 5:s=r.aT("\u0426\u0438\u0444\u0440\u043e\u0432\u044b\u0435 \u043c\u0438\u0444\u044b \u0438 \u043f\u043e\u043b\u0435\u0437\u043d\u044b\u0435 \u0444\u0430\u043a\u0442\u044b","Digital myths and useful facts","Dijital yanl\u0131\u015flar ve faydal\u0131 ger\xe7ekler")
+case 5:s=r.aT("\u0426\u0438\u0444\u0440\u043e\u0432\u044b\u0435 \u043c\u0438\u0444\u044b \u0438 \u043f\u043e\u043b\u0435\u0437\u043d\u044b\u0435 \u0444\u0430\u043a\u0442\u044b","Digital myths and useful facts","Dijital yanl\u0131\u015flar ve ger\xe7ekler")
 break
 default:s=null}return s},
 an1(a,b){var s=this.aT("\u0412\u0435\u0440\u0441\u0438\u044f "+a,"Version "+a,"S\xfcr\xfcm "+a)
