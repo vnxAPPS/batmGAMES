@@ -72,6 +72,10 @@ class L10n {
   /// Пункт настроек «Язык»: по-русски рядом всегда есть «Language» — кто
   /// случайно переключился на незнакомый язык, найдёт дорогу назад.
   String get languageTitle => ru ? 'Язык · Language' : 'Language';
+  String get achievements => ru ? 'Достижения' : 'Achievements';
+  String get achievementsHint => ru
+      ? 'Play Games: значки за решённые загадки'
+      : 'Play Games: badges for solved riddles';
   String systemLanguage(String name) =>
       ru ? 'Как в системе — $name' : 'System — $name';
   String get connectHint => ru

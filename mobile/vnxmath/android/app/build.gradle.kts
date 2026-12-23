@@ -62,3 +62,10 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Сервисы Play Games v2 — только достижения (lib/games.dart). Вход
+    // автоматический, своих данных игра в Google не отправляет: SDK передаёт
+    // Google лишь факт достижения и профиль игрока Play Games.
+    implementation("com.google.android.gms:play-services-games-v2:22.1.0")
+}

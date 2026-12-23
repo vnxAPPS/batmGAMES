@@ -182,12 +182,13 @@ jobs:
           echo "✓ имя пакета $pkg"
 
           # Разрешения — только из списка. INTERNET нужен vnxCONNECT, чтобы
-          # экран игры принимал телефоны из домашней Wi-Fi-сети; в интернет
-          # игра не ходит (шаг «Без исходящих подключений» в тестах). Новое
-          # разрешение — повод обновить анкету безопасности данных и
-          # политику конфиденциальности.
+          # экран игры принимал телефоны из домашней Wi-Fi-сети, и SDK Play
+          # Games (достижения). Сам код игры в интернет не ходит (шаг «Без
+          # исходящих подключений» в тестах). ACCESS_NETWORK_STATE добавляет
+          # SDK Play Games. Новое разрешение — повод обновить анкету
+          # безопасности данных и политику конфиденциальности.
           perms=$("$aapt2" dump permissions "$apk" | sed -nE "s/.*name='([^']+)'.*/\1/p" | sort)
-          extra=$(printf '%s\n' "$perms" | grep -vxE "android\.permission\.INTERNET|$APP_ID\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" || true)
+          extra=$(printf '%s\n' "$perms" | grep -vxE "android\.permission\.INTERNET|android\.permission\.ACCESS_NETWORK_STATE|$APP_ID\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" || true)
           if [ -n "$extra" ]; then
             echo "::error::Новые разрешения в APK: $extra — обновить анкету безопасности данных."
             exit 1

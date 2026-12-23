@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Сервисы Play Games: идентификатор проекта vnxapps-vnxmath из Play Console
+     («Получить ресурсы»). Идентификаторы достижений — в lib/games.dart. -->
+<resources>
+    <string name="game_services_project_id" translatable="false">854935763363</string>
+</resources>
