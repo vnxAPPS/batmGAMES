@@ -8,8 +8,10 @@ https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxlogic-apk/vnxLOGIC
 **AAB для Google Play Console (загрузить в выпуск теста):**
 https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxlogic-apk/vnxLOGIC-play.aab
 
-- Версия 0.8.0, сборка 511833 (22 декабря 2026), имя пакета
+- Версия 0.8.0, сборка 512264 (22 декабря 2026, из `main`), имя пакета
   `com.vnxapps.logic`, подписано ключом загрузки vnxAPPS.
+- В сборке 512264 по сравнению с 511833: QR-код в лобби vnxCONNECT на
+  16 px меньше — карточка с адресом в рамке целиком на экране ТВ.
 - Новое в 0.8.0:
   - В vnxCONNECT на ответ 40 секунд, на длинный вопрос — 50 (если
     ответили все — итог сразу).
@@ -61,8 +63,8 @@ https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxlogic-apk/vnxLOGIC
   x86_64), Android 7.0 или новее. Ставится поверх прошлой тестовой версии.
   Версию из Google Play придётся ставить после удаления этой: у Google своя
   подпись.
-- SHA-256 APK: `249d2df4625359990b632380a4e410ad0ef1b3b7a6b328b64582c10c2c010a34`
-- SHA-256 AAB: `b63b32ee59fa1445812ca5b1f844537860a222a953381807f9bdf6909425513c`
+- SHA-256 APK: `7c37c3e167d66aefea1eed97966d97debcc8ec5908685cd45d09b89fe7c2061f`
+- SHA-256 AAB: `fd081a68c805e2c2147d469be64121bf76fe3bd8bd2a7a6a36a364b0da0163aa`
 
 Для игры компанией (vnxCONNECT) на телефоны ничего ставить не нужно: они
 открывают страницу с приставки по QR-коду обычной камерой, в том же Wi-Fi,
