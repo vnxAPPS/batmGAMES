@@ -1,18 +1,55 @@
 # vnxMATH в Google Play: что куда вписать
 
 Всё ниже — готовый текст для Play Console. Ответы анкет основаны на коде:
-в приложении нет ни сети, ни рекламы, ни аналитики, ни аккаунтов.
+в приложении нет рекламы, аналитики и своих аккаунтов; с 0.5 в Android-версии
+есть необязательные достижения Google Play Games (их ведёт Google).
 
 ## Создание приложения
 
 | Поле | Значение |
 |---|---|
-| Название (до 30 символов) | `vnxMATH: числовые загадки` |
-| Язык по умолчанию | Русский |
+| Название (до 30 символов) | en-US: `vnxMATH: number riddles`, ru-RU: `vnxMATH: числовые загадки`, tr-TR: `vnxMATH: sayı bilmeceleri` |
+| Язык по умолчанию | **Английский (en-US)** — стандарт серии с 0.6.0 (раньше был русский). Переводы страницы: русский (ru-RU) и турецкий (tr-TR). Игра сама на трёх языках |
 | Приложение или игра | **Игра** |
 | Платное или бесплатное | Бесплатное |
 
+**Как сменить язык по умолчанию в Play Console:** «Привлечение пользователей
+→ Страница приложения → Страницы приложения → Стандартная страница
+приложения» → «Управление переводами» → «Изменить язык по умолчанию» →
+English (United States) – en-US. Русская страница при этом остаётся
+переводом. Затем заполнить английскую страницу текстами ниже и добавить
+перевод tr-TR.
+
 ## Основная страница (Магазин → Основная информация)
+
+### English (en-US) — основная
+
+**Short description** (80):
+
+> Number puzzles: spot the pattern and replace the “?” with the right number
+
+**Full description:**
+
+> vnxMATH — number puzzles that train logic and attention.
+>
+> Every level hides a pattern. Crack it and type the number that replaces
+> the question mark.
+>
+> • 60 levels from easy to hard
+> • Five kinds of puzzles: number sequences, sum pyramids, shape equations,
+>   grids and triangles
+> • A hint on every level if you get stuck
+> • vnxCONNECT: play together — the riddle on the TV, answers from phones.
+>   Same Wi-Fi, nothing to install on the phones
+> • In English, Russian and Turkish
+> • No ads and no in-app purchases
+> • Works offline
+> • The game itself collects no data
+>
+> Great for anyone who loves puzzles: five minutes on the go or a whole
+> evening.
+
+### Русский (ru-RU)
 
 **Краткое описание** (до 80 символов):
 
@@ -31,18 +68,53 @@
 > • Подсказка на каждом уровне, если застрял
 > • vnxCONNECT: играйте компанией — загадка на экране телевизора, ответы
 >   с телефонов. Нужен общий Wi-Fi, на телефоны ничего ставить не нужно
+> • На русском, английском и турецком
 > • Без рекламы и покупок внутри
 > • Работает без интернета
-> • Не собирает никаких данных
+> • Сама игра не собирает никаких данных
 >
 > Подходит всем, кто любит задачки: на пять минут в дороге или на вечер.
 
-**Картинки:**
-- значок 512×512 — `store/icon-512.png`;
-- обложка 1024×500 — `store/feature-1024x500.png`;
-- скриншоты телефона — `store/screenshots/1-home.png` … `5-levels.png`
-  (1080×1920). Свежие снимки после изменений в игре — в артефакте `screens-…`
-  запуска `vnxmath-android`.
+### Türkçe (tr-TR)
+
+**Kısa açıklama** (80):
+
+> Sayı bulmacaları: kuralı bul ve “?” yerine doğru sayıyı yaz
+
+**Tam açıklama:**
+
+> vnxMATH — mantığı ve dikkati geliştiren sayı bulmacaları.
+>
+> Her seviyede gizli bir kural var. Onu çöz ve soru işaretinin yerine gelen
+> sayıyı yaz.
+>
+> • Kolaydan zora 60 seviye
+> • Beş tür bulmaca: sayı dizileri, toplam piramitleri, şekilli denklemler,
+>   tablolar ve üçgenler
+> • Takılırsan her seviyede ipucu
+> • vnxCONNECT: hep birlikte oyna — bilmece televizyonda, cevaplar
+>   telefonlardan. Aynı Wi-Fi yeterli, telefonlara bir şey kurmaya gerek yok
+> • Türkçe, İngilizce ve Rusça
+> • Reklam ve uygulama içi satın alma yok
+> • İnternetsiz çalışır
+> • Oyunun kendisi hiçbir veri toplamaz
+>
+> Bulmaca seven herkes için: yolda beş dakika ya da bütün bir akşam.
+
+**Картинки** (PNG без прозрачности, нужные размеры; значок и обложку Play
+сам скругляет):
+
+| Что | en-US (основная страница) | ru-RU | tr-TR |
+|---|---|---|---|
+| Значок 512×512 | `store/icon-512.png` — один на все языки | — | — |
+| Обложка 1024×500 | `store/feature-1024x500.png` | `store/feature-1024x500-ru.png` | `store/feature-1024x500-tr.png` |
+| Скриншоты телефона 1080×1920 (6 шт., с подписью) | `store/screenshots/en/` | `store/screenshots/ru/` | `store/screenshots/tr/` |
+| Баннер Android TV 1280×720 | `store/tv-banner-1280x720.png` — один на все | — | — |
+| Скриншоты ТВ 1920×1080 | `store/tv/en/` (4 шт.) | `store/tv/ru/` (4 шт.) | `store/tv/tr/` (5 шт.) |
+
+Скриншоты телефона собирает `tool/make_store_screens.py <снимки> <язык>` из
+артефакта `screens-…` (на ветке с окончанием «-store» CI снимает эмуляторы на
+трёх языках). Скриншоты ТВ — снимки эмулятора ТВ без подписей.
 
 **Категория:** Игры → Головоломки. **Теги:** логика, математика.
 
@@ -74,20 +146,27 @@ Google «Для всей семьи»: проверка дольше и стро
 
 ### Безопасность данных
 
+**До версии 0.4 включительно:** данных нет — «Собирает или передаёт ли
+приложение пользовательские данные?» → **Нет**.
+
+**С версии 0.5 (достижения Google Play Games)** анкету надо пройти заново
+*до* загрузки 0.5 в Play. Данные собирает SDK Play Games (Google), а по
+правилам Play данные SDK считаются данными приложения. Ответы — по
+странице Google «Prepare for Google Play's data disclosure requirements»
+для Play Games (developer.android.com/games/pgs/data-collection):
+
 | Вопрос | Ответ |
 |---|---|
-| Собирает или передаёт ли приложение пользовательские данные? | **Нет** |
-| Все ли данные шифруются при передаче? | вопрос не появится: данных нет |
-| Можно ли запросить удаление данных? | вопрос не появится |
+| Собирает или передаёт ли приложение данные? | **Да** |
+| Все ли данные шифруются при передаче? | **Да** (HTTPS) |
+| Можно ли запросить удаление данных? | **Да**: профиль Play Games или аккаунт Google |
+| Личная информация → Идентификаторы пользователя | собираются (игровой профиль Play Games); **не передаются**; цель — функции приложения; необязательно |
+| Действия в приложении → Другие действия | собираются (открытые достижения); **не передаются**; цель — функции приложения; необязательно |
+| Сведения о работе приложения → Журналы сбоев, Диагностика | собираются SDK; **не передаются**; цель — аналитика; необязательно |
 
-Основание: прогресс игры хранится только на устройстве. С версии 0.3
-(vnxCONNECT) в APK есть разрешение INTERNET — только чтобы экран игры
-принимал телефоны из домашней Wi-Fi-сети; имена и ответы игроков живут в
-памяти до конца игры и никуда не уходят. CI на каждой сборке проверяет
-список разрешений и что в коде нет исходящих подключений, кроме проверки
-экрана по частному адресу домашней сети. Ответ «Нет» остаётся верным, но
-при обновлении до 0.3 анкету стоит пройти заново и обновить политику
-конфиденциальности (новый текст — `docs/vnxmath/privacy.html`).
+«Не передаются»: Google здесь — поставщик сервиса Play Games, а не третья
+сторона, которой мы отдаём данные. «Необязательно»: без Play Games игра
+работает. Решение по анкете остаётся за владельцем аккаунта.
 
 ## Политика конфиденциальности
 

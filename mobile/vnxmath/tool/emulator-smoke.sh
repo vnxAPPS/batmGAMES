@@ -8,10 +8,13 @@
 # принят или в logcat есть падение приложения.
 #
 # Запуск: bash apps/vnxmath/tool/emulator-smoke.sh <путь к APK>
+# Язык приложения — VNX_LOCALE (по умолчанию ru-RU; ещё en-US и tr-TR —
+# для скриншотов страниц Play на этих языках).
 set -u
 
 APK=${1:?нужен путь к APK}
 OUT=smoke
+LOCALE=${VNX_LOCALE:-ru-RU}
 PKG=com.vnxapps.math
 ACTIVITY=com.vnxapps.vnxmath.MainActivity
 mkdir -p "$OUT"
@@ -25,9 +28,12 @@ shot() {
   adb exec-out screencap -p > "$OUT/$(printf '%02d' "$n")-$1.png" 2>/dev/null
 }
 
+# Снимок разметки экрана. Старый файл сначала удаляем: если uiautomator не
+# успел (бывает на экране с бегущим таймером), читать прошлый экран нельзя.
 dump() {
+  adb shell rm -f /sdcard/ui.xml > /dev/null 2>&1
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null
+  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null || : > "$OUT/ui.xml"
 }
 
 # Нажать элемент, у которого text или content-desc подходит под регулярное
@@ -71,9 +77,14 @@ PY
   return 1
 }
 
+# Есть ли на экране текст по регулярному выражению; до трёх попыток.
 seen() {
-  dump
-  grep -qE "(text|content-desc)=\"[^\"]*($1)" "$OUT/ui.xml"
+  for _ in 1 2 3; do
+    dump
+    grep -qE "(text|content-desc)=\"[^\"]*($1)" "$OUT/ui.xml" && return 0
+    sleep 2
+  done
+  return 1
 }
 
 summary "## vnxMATH на эмуляторе"
@@ -89,21 +100,28 @@ adb shell settings put system screen_off_timeout 600000
 # Русский язык только для приложения (Android 13+): смена языка всей системы
 # перезапускает её и ломает действие эмулятора. Не вышло — снимки будут на
 # английском, проверки понимают оба языка.
-adb shell cmd locale set-app-locales "$PKG" --locales ru-RU > /dev/null 2>&1 || true
+adb shell cmd locale set-app-locales "$PKG" --locales "$LOCALE" > /dev/null 2>&1 || true
 adb logcat -c
 adb shell am start -W -n "$PKG/$ACTIVITY" > "$OUT/start.txt" 2>&1
 sleep 10
 shot home
 
-if seen 'Играть'; then summary "- язык интерфейса: русский"; else summary "- язык интерфейса: английский"; fi
+if seen 'Играть'; then summary "- язык интерфейса: русский"
+elif seen 'Oyna'; then summary "- язык интерфейса: турецкий"
+else summary "- язык интерфейса: английский"; fi
+case $LOCALE in
+  ru-*) seen 'Играть' || { echo "::error::Интерфейс не на русском ($LOCALE)."; fail=1; } ;;
+  tr-*) seen 'Oyna' || { echo "::error::Интерфейс не на турецком ($LOCALE)."; fail=1; } ;;
+  en-*) seen 'Play' || { echo "::error::Интерфейс не на английском ($LOCALE)."; fail=1; } ;;
+esac
 
-tap 'Играть|Play' && sleep 2 && shot level1
+tap 'Играть|Play|Oyna' && sleep 2 && shot level1
 tap '1' exact
 tap '0' exact
 shot typed
-tap 'Проверить|Check'
+tap 'Проверить|Check|Kontrol et'
 sleep 3
-if seen 'Верно!|Correct!'; then
+if seen 'Верно!|Correct!|Doğru!'; then
   summary "- первый уровень пройден: ответ 10 принят"
   shot correct
 else
@@ -112,11 +130,11 @@ else
   fail=1
 fi
 
-tap 'Дальше|Next' && sleep 2 && shot level2
-tap 'Подсказка|Hint' && sleep 1 && shot hint
+tap 'Дальше|Next|Devam' && sleep 2 && shot level2
+tap 'Подсказка|Hint|İpucu' && sleep 1 && shot hint
 adb shell input keyevent 4
 sleep 2
-tap 'Уровни|Levels' && sleep 2 && shot levels
+tap 'Уровни|Levels|Seviyeler' && sleep 2 && shot levels
 adb shell input keyevent 4
 sleep 1
 

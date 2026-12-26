@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'device.dart';
+import 'games.dart';
 import 'host/host.dart';
 import 'language.dart';
 import 'progress.dart';
@@ -34,6 +37,9 @@ Future<void> main() async {
   final progress = Progress(prefs, levels.length);
   // В batmGAMES подтягиваем прогресс из облака Telegram; в приложении — ничего.
   await Host.instance.attach(progress);
+  // Play Games (Android): достижения догоняют прогресс в фоне, запуск игры
+  // этого не ждёт.
+  unawaited(playGames.attach(progress));
   runApp(
     VnxMathApp(
       progress: progress,
@@ -88,7 +94,7 @@ class VnxMathApp extends StatelessWidget {
     locale: locale,
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
-    supportedLocales: const [Locale('en'), Locale('ru')],
+    supportedLocales: const [Locale('en'), Locale('ru'), Locale('tr')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     shortcuts: shortcuts,
     navigatorObservers: [Host.instance.navigatorObserver],

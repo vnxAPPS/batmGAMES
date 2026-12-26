@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../connect/connect.dart';
 import '../device.dart';
+import '../games.dart';
 import '../l10n.dart';
 import '../language.dart';
+import '../progress_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'language_screen.dart';
@@ -50,6 +53,31 @@ class SettingsScreen extends StatelessWidget {
                 style: font(15, 500, color: Palette.textDim),
               ),
             ),
+          // Достижения Play Games — только в приложении для Android и не на
+          // телевизоре: там нет экрана достижений Google.
+          if (!kIsWeb &&
+              defaultTargetPlatform == TargetPlatform.android &&
+              !Device.isTv) ...[
+            const SizedBox(height: 14),
+            LinkCard(
+              key: const Key('achievements'),
+              title: l.achievements,
+              subtitle: l.achievementsHint,
+              leading: const Icon(
+                Icons.emoji_events_rounded,
+                color: Palette.amber,
+                size: 30,
+              ),
+              onTap: () async {
+                final progress = ProgressScope.of(context);
+                if (!playGames.signedIn.value && !await playGames.signIn()) {
+                  return;
+                }
+                await playGames.sync(progress);
+                await playGames.show();
+              },
+            ),
+          ],
           // Язык — отдельный пункт со значком глобуса: его узнают на любом
           // языке, а в подписи рядом всегда есть «Language».
           if (LanguageScope.maybeOf(context) case final language?) ...[

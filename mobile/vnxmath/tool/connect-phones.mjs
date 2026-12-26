@@ -49,7 +49,13 @@ const timer = setTimeout(() => {
   process.exit(1);
 }, 180000);
 try {
-  const [a, b] = await Promise.all([phone('Аня', 7, 700), phone('Боря', 12, 300)]);
+  // Имена игроков — по языку прогона (VNX_LOCALE), чтобы скриншоты ТВ для
+  // страниц Play на английском и турецком не были с русскими именами.
+  const [n1, n2] = {
+    en: ['Anna', 'Ben'],
+    tr: ['Ayşe', 'Emre'],
+  }[(process.env.VNX_LOCALE ?? 'ru').slice(0, 2)] ?? ['Аня', 'Боря'];
+  const [a, b] = await Promise.all([phone(n1, 7, 700), phone(n2, 12, 300)]);
   clearTimeout(timer);
   if (a.right !== b.right) throw new Error('телефоны видят разный ответ');
   if (!a.host && !b.host) throw new Error('ни один телефон не ведущий');

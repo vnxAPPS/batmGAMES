@@ -272,7 +272,7 @@ class _ShapesView extends StatelessWidget {
                       // проекторе читался как «+».
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 9),
-                        child: Text(opText(t.op!, L10n.of(context).ru),
+                        child: Text(opText(t.op!, L10n.of(context).lang),
                             style: font(34, 800, color: Palette.mintLight)),
                       ),
                   ],

@@ -33,6 +33,12 @@
 - `Progress.reset()` достижения не отзывает: Google этого не позволяет, и так
   честнее для игрока.
 
+## Идентификаторы (Play Console, «Получить ресурсы»)
+
+Проект Play Games `vnxapps-vnxmath`, идентификатор приложения
+`854935763363` (`android/app/src/main/res/values/games-ids.xml`).
+Идентификаторы достижений — в `lib/games.dart` (`AchievementIds`).
+
 ## Как завести в Play Console
 
 «Сервисы Play Games» → «Достижения» → «Добавить достижение», по одному на

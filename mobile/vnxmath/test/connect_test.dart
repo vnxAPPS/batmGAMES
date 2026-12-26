@@ -335,15 +335,15 @@ void main() {
     'phones get the riddle in words; division reads as a colon in Russian',
     () {
       final grid = levels.whereType<GridPuzzle>().first;
-      expect(partyText(grid, true), contains('\n'));
+      expect(partyText(grid, Lang.ru), contains('\n'));
       final seq = levels.whereType<SequencePuzzle>().first;
-      expect(partyText(seq, false), endsWith('2, 4, 6, 8, ?'));
+      expect(partyText(seq, Lang.en), endsWith('2, 4, 6, 8, ?'));
       final div = levels.whereType<ShapesPuzzle>().firstWhere(
         (p) => p.equations.any((e) => e.left.any((t) => t.op == '÷')),
       );
-      expect(partyText(div, true), contains('▲ : ●'));
-      expect(partyText(div, false), contains('▲ ÷ ●'));
-      expect(opText('×', true), '×');
+      expect(partyText(div, Lang.ru), contains('▲ : ●'));
+      expect(partyText(div, Lang.en), contains('▲ ÷ ●'));
+      expect(opText('×', Lang.ru), '×');
     },
   );
 

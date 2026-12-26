@@ -182,12 +182,13 @@ jobs:
           echo "✓ имя пакета $pkg"
 
           # Разрешения — только из списка. INTERNET нужен vnxCONNECT, чтобы
-          # экран игры принимал телефоны из домашней Wi-Fi-сети; в интернет
-          # игра не ходит (шаг «Без исходящих подключений» в тестах). Новое
-          # разрешение — повод обновить анкету безопасности данных и
-          # политику конфиденциальности.
+          # экран игры принимал телефоны из домашней Wi-Fi-сети, и SDK Play
+          # Games (достижения). Сам код игры в интернет не ходит (шаг «Без
+          # исходящих подключений» в тестах). ACCESS_NETWORK_STATE добавляет
+          # SDK Play Games. Новое разрешение — повод обновить анкету
+          # безопасности данных и политику конфиденциальности.
           perms=$("$aapt2" dump permissions "$apk" | sed -nE "s/.*name='([^']+)'.*/\1/p" | sort)
-          extra=$(printf '%s\n' "$perms" | grep -vxE "android\.permission\.INTERNET|$APP_ID\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" || true)
+          extra=$(printf '%s\n' "$perms" | grep -vxE "android\.permission\.INTERNET|android\.permission\.ACCESS_NETWORK_STATE|$APP_ID\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" || true)
           if [ -n "$extra" ]; then
             echo "::error::Новые разрешения в APK: $extra — обновить анкету безопасности данных."
             exit 1
@@ -235,11 +236,19 @@ jobs:
           path: dist-math/
           retention-days: 30
 
+  # Скриншоты для Play: обычно только по-русски. На ветке с окончанием
+  # «-store» (например claude/vnxmath-store) — ещё на английском и турецком,
+  # для страниц en-US и tr-TR; у этих прогонов в имени задачи и артефакта
+  # есть язык.
   smoke:
-    name: Эмулятор и скриншоты
+    name: ${{ matrix.locale == 'ru-RU' && 'Эмулятор и скриншоты' || format('Эмулятор и скриншоты {0}', matrix.locale) }}
     needs: [build]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: ${{ fromJSON(endsWith(github.ref_name, '-store') && '["ru-RU","en-US","tr-TR"]' || '["ru-RU"]') }}
     defaults:
       run:
         working-directory: .
@@ -269,19 +278,25 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash mobile/vnxmath/tool/emulator-smoke.sh dist-math/vnxMATH.apk
+        env:
+          VNX_LOCALE: ${{ matrix.locale }}
 
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: screens-${{ needs.build.outputs.artifact }}
+          name: screens-${{ needs.build.outputs.artifact }}${{ matrix.locale != 'ru-RU' && format('-{0}', matrix.locale) || '' }}
           path: smoke/
           retention-days: 30
 
   smoke-tv:
-    name: Android TV и пульт
+    name: ${{ matrix.locale == 'ru-RU' && 'Android TV и пульт' || format('Android TV и пульт {0}', matrix.locale) }}
     needs: [build]
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: ${{ fromJSON(endsWith(github.ref_name, '-store') && '["ru-RU","en-US","tr-TR"]' || '["ru-RU"]') }}
     defaults:
       run:
         working-directory: .
@@ -316,10 +331,12 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash mobile/vnxmath/tool/emulator-smoke-tv.sh dist-math/vnxMATH.apk
+        env:
+          VNX_LOCALE: ${{ matrix.locale }}
 
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: screens-tv-${{ needs.build.outputs.artifact }}
+          name: screens-tv-${{ needs.build.outputs.artifact }}${{ matrix.locale != 'ru-RU' && format('-{0}', matrix.locale) || '' }}
           path: smoke-tv/
           retention-days: 30

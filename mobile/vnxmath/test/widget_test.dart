@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vnxmath/main.dart';
@@ -103,10 +104,13 @@ void main() {
     expect(progress.isUnlocked(3), isFalse);
   });
 
-  // Каждый уровень на маленьком и большом экране: переполнение раскладки
-  // в тестах — ошибка, так что вылезающая за край задача здесь упадёт.
+  // Каждый уровень на маленьком и большом экране и на каждом языке:
+  // переполнение раскладки в тестах — ошибка, так что вылезающая за край
+  // задача здесь упадёт. Турецкие фразы обычно длиннее английских.
+  for (final locale in const [Locale('en'), Locale('ru'), Locale('tr')]) {
   for (final size in const [Size(320, 640), Size(360, 760), Size(430, 932)]) {
-    testWidgets('все уровни помещаются на экране ${size.width}×${size.height}',
+    testWidgets('все уровни помещаются на экране ${size.width}×${size.height} '
+        '${locale.languageCode}',
         (tester) async {
       _still(tester);
       tester.view.physicalSize = size * 3;
@@ -118,6 +122,9 @@ void main() {
           progress: progress,
           child: MaterialApp(
             theme: buildTheme(),
+            locale: locale,
+            supportedLocales: const [Locale('en'), Locale('ru'), Locale('tr')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: PuzzleScreen(key: ValueKey(i), level: i),
           ),
         ));
@@ -129,4 +136,15 @@ void main() {
       }
     });
   }
+  }
+
+  testWidgets('турецкий интерфейс', (tester) async {
+    _still(tester);
+    tester.platformDispatcher.localesTestValue = const [Locale('tr')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tester.pumpWidget(VnxMathApp(progress: await _progress()));
+    await tester.pumpAndSettle();
+    expect(find.text('Oyna'), findsOneWidget);
+    expect(find.text('Matematik bilmeceleri'), findsOneWidget);
+  });
 }
