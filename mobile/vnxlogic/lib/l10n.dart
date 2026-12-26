@@ -30,12 +30,12 @@ class L10n {
 
   String get tagline => _s(
     'Логика на четырёх законах',
-    'Logic on four laws',
+    'Logic built on four laws',
     'Dört ilkeye dayalı mantık',
   );
   String get subtitle => _s(
     'Четыре закона логики, рыцари и лжецы. Учись рассуждать безошибочно',
-    'The four laws of logic, knights and knaves. Learn to reason without flaws',
+    'The four laws of logic, knights and knaves. Learn to reason without mistakes',
     'Mantığın dört ilkesi, şövalyeler ve yalancılar. Hatasız akıl yürütmeyi öğren',
   );
   String get takeTest => _s('Пройти тест', 'Take the test', 'Teste başla');
@@ -82,7 +82,7 @@ class L10n {
   String get wrong => _s('Неверно', 'Incorrect', 'Yanlış');
   String get wrongHint => _s(
     'Подумай ещё раз — или посмотри правильный ответ с разбором.',
-    'Think it over again, or see the right answer explained.',
+    'Think again, or see the right answer with an explanation.',
     'Bir daha düşün — ya da açıklamalı doğru cevaba bak.',
   );
   String get tryAgain =>
@@ -91,7 +91,7 @@ class L10n {
   String get toResult => _s('К результату', 'See the result', 'Sonuca git');
   String get firstTryCounts => _s(
     'Очки — за ответы с первой попытки',
-    'Points count first attempts only',
+    'Only first attempts earn points',
     'Puanlar yalnızca ilk denemedeki cevaplar için',
   );
   String get why => _s('Почему так', 'Why', 'Neden');
@@ -161,7 +161,7 @@ class L10n {
       _s('Как в системе — $name', 'System — $name', 'Sistem dili — $name');
   String get connectHint => _s(
     'Игра с друзьями: телефоны — пульты, вопрос на экране',
-    'Play with friends: phones are controllers, the question is on screen',
+    'Play with friends: phones are the controllers, the question is on the screen',
     'Arkadaşlarla oyna: telefonlar kumanda, soru ekranda',
   );
   String get connectWebOnly => _s(
@@ -176,7 +176,7 @@ class L10n {
   );
   String get connectNoWifi => _s(
     'Нет домашней сети. Подключите это устройство к Wi-Fi — к той же сети, что и телефоны.',
-    'No home network. Connect this device to Wi-Fi, the same network as the phones.',
+    'No home network. Connect this device to the same Wi-Fi as the phones.',
     'Ev ağı yok. Bu cihazı Wi-Fi’a bağla — telefonlarla aynı ağa.',
   );
   String get retry => _s('Повторить', 'Retry', 'Tekrar dene');
@@ -184,22 +184,22 @@ class L10n {
       _s('Как подключиться', 'How to join', 'Nasıl katılınır');
   String get connectStep1 => _s(
     '1. Телефоны — в той же Wi-Fi-сети, что и этот экран. VPN на телефонах выключите.',
-    '1. Phones on the same Wi-Fi as this screen. Turn off VPN on the phones.',
+    '1. Connect the phones to the same Wi-Fi as this screen and turn off any VPN on them.',
     '1. Telefonlar bu ekranla aynı Wi-Fi ağında olsun. Telefonlarda VPN’i kapat.',
   );
   String get connectStep2 => _s(
     '2. Наведите обычную камеру телефона на QR-код и нажмите на ссылку — или наберите адрес в браузере. Приложение на телефон ставить не нужно.',
-    '2. Point the regular phone camera at the QR code and tap the link, or type the address in a browser. No app needed on the phone.',
+    '2. Point the phone’s camera at the QR code and tap the link, or type the address into a browser. No app needed.',
     '2. Telefonun normal kamerasını QR koda tut ve bağlantıya dokun ya da adresi tarayıcıya yaz. Telefona uygulama kurmak gerekmez.',
   );
   String get connectStep3 => _s(
     '3. На телефоне введите имя и нажмите «Играть» — игрок появится здесь.',
-    '3. On the phone, enter a name and tap “Play”: the player shows up here.',
+    '3. On the phone, enter a name and tap “Play” — the player appears here.',
     '3. Telefonda adını yaz ve “Oyna”ya dokun: oyuncu burada görünür.',
   );
   String get connectStep4 => _s(
     '4. Когда все на месте, ведущий ★ (кто подключился первым) нажимает «Начать игру» на своём телефоне — или «ОК» на пульте.',
-    '4. When everyone is here, the host ★ (whoever joined first) taps “Start the game” on their phone, or press OK on the remote.',
+    '4. When everyone is in, the host ★ (whoever joined first) taps “Start the game” on their phone — or press OK on the remote.',
     '4. Herkes gelince yönetici ★ (ilk bağlanan) telefonundan “Oyunu başlat”a dokunur ya da kumandada OK’e basılır.',
   );
   String hostStarts(String name) => _s(
@@ -222,7 +222,7 @@ class L10n {
   );
   String get noRequestsHint => _s(
     'Телефон пишет, что сайт недоступен, а это число не растёт? Значит, запрос до экрана не дошёл: выключите VPN на телефоне, проверьте, что телефон в этой же сети (не гостевой), попробуйте другой браузер.',
-    'The phone says the site can’t be reached and this number doesn’t grow? Then the request never got to this screen: turn off VPN on the phone, check that it is on this same network (not a guest one), try another browser.',
+    'The phone says the site can’t be reached and this number doesn’t go up? Then the request never reached this screen: turn off the VPN on the phone, make sure it is on the same network (not a guest one), or try another browser.',
     'Telefon siteye ulaşılamadığını söylüyor ve bu sayı artmıyor mu? O zaman istek bu ekrana ulaşmadı: telefonda VPN’i kapat, telefonun aynı ağda (misafir ağında değil) olduğunu kontrol et, başka bir tarayıcı dene.',
   );
   String get connectUnverified => _s(
@@ -286,7 +286,7 @@ class L10n {
       _s('Вернуться в игру', 'Back to the game', 'Oyuna geri dön');
   String get rejoinText => _s(
     'Вышли из игры случайно? Наведите камеру телефона на код и введите то же имя — вернётесь со своими очками. С того же телефона вход будет сам.',
-    'Left the game by accident? Point the phone camera at the code and enter the same name to come back with your points. From the same phone you get back in automatically.',
+    'Left the game by accident? Point the phone’s camera at the code and enter the same name to come back with your points. On the same phone, you rejoin automatically.',
     'Oyundan yanlışlıkla mı çıktın? Telefon kamerasını koda tut ve aynı adı yaz: puanlarınla geri dönersin. Aynı telefondan giriş kendiliğinden olur.',
   );
   String get joinLast =>
@@ -381,17 +381,17 @@ class L10n {
     ),
     Category.contradiction => _s(
       'Могут ли оба быть истинны',
-      'Can both be true',
+      'Can both be true?',
       'İkisi birlikte doğru olabilir mi',
     ),
     Category.excludedMiddle => _s(
       'Отрицание и третьего не дано',
-      'Negation, no third option',
+      'Negation: no third option',
       'Değilleme, üçüncüsü yok',
     ),
     Category.sufficientReason => _s(
       'Следует ли вывод',
-      'Does it follow',
+      'Does it follow?',
       'Sonuç çıkıyor mu',
     ),
     Category.follows => _s(
@@ -406,7 +406,7 @@ class L10n {
     ),
     Category.knights => _s(
       'Кто говорит правду',
-      'Who tells the truth',
+      'Who tells the truth?',
       'Kim doğru söylüyor',
     ),
     Category.author => _s(
