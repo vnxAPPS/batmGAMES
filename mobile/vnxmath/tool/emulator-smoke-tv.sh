@@ -6,10 +6,13 @@
 # страницы приложения (раздел Android TV в Google Play).
 #
 # Запуск: bash mobile/vnxmath/tool/emulator-smoke-tv.sh <путь к APK>
+# Язык приложения — VNX_LOCALE (по умолчанию ru-RU; ещё en-US и tr-TR —
+# для скриншотов страниц Play на этих языках).
 set -u
 
 APK=${1:?нужен путь к APK}
 OUT=smoke-tv
+LOCALE=${VNX_LOCALE:-ru-RU}
 PKG=com.vnxapps.math
 ACTIVITY=com.vnxapps.vnxmath.MainActivity
 mkdir -p "$OUT"
@@ -23,9 +26,12 @@ shot() {
   adb exec-out screencap -p > "$OUT/tv-$(printf '%02d' "$n")-$1.png" 2>/dev/null
 }
 
+# Снимок разметки экрана. Старый файл сначала удаляем: если uiautomator не
+# успел (бывает на экране с бегущим таймером), читать прошлый экран нельзя.
 dump() {
+  adb shell rm -f /sdcard/ui.xml > /dev/null 2>&1
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null
+  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null || : > "$OUT/ui.xml"
 }
 
 seen() {
@@ -91,11 +97,11 @@ else
 fi
 
 adb shell settings put system screen_off_timeout 600000
-adb shell cmd locale set-app-locales "$PKG" --locales ru-RU > /dev/null 2>&1 || true
+adb shell cmd locale set-app-locales "$PKG" --locales "$LOCALE" > /dev/null 2>&1 || true
 adb logcat -c
 adb shell am start -W -a android.intent.action.MAIN \
   -c android.intent.category.LEANBACK_LAUNCHER -n "$PKG/$ACTIVITY" > "$OUT/start.txt" 2>&1
-if ! wait_for 'Играть|Play'; then
+if ! wait_for 'Играть|Play|Oyna'; then
   echo "::error::Главный экран не открылся."
   shot no-home
   fail=1
@@ -118,11 +124,18 @@ else
   echo "::error::Экран не горизонтальный: $size"
   fail=1
 fi
-if seen 'Играть'; then summary "- язык интерфейса: русский"; else summary "- язык интерфейса: английский"; fi
+if seen 'Играть'; then summary "- язык интерфейса: русский"
+elif seen 'Oyna'; then summary "- язык интерфейса: турецкий"
+else summary "- язык интерфейса: английский"; fi
+case $LOCALE in
+  ru-*) seen 'Играть' || { echo "::error::Интерфейс не на русском ($LOCALE)."; fail=1; } ;;
+  tr-*) seen 'Oyna' || { echo "::error::Интерфейс не на турецком ($LOCALE)."; fail=1; } ;;
+  en-*) seen 'Play' || { echo "::error::Интерфейс не на английском ($LOCALE)."; fail=1; } ;;
+esac
 
 # «Играть» выбрано сразу — «ОК».
 key 23
-if wait_for 'Уровень 1|Level 1'; then
+if wait_for 'Уровень 1|Level 1|Seviye 1'; then
   summary "- «ОК» на «Играть»: открылся первый уровень"
 else
   echo "::error::«ОК» пульта не открыл первый уровень."
@@ -147,7 +160,7 @@ else
   summary "- рамка фокуса видна и ходит за стрелками"
 fi
 key 23
-if wait_for 'Верно!|Correct!'; then
+if wait_for 'Верно!|Correct!|Doğru!'; then
   summary "- первый уровень пройден одним пультом"
   shot correct
 else
@@ -158,7 +171,7 @@ fi
 
 # Фокус уже на «Дальше».
 key 23
-if wait_for 'Уровень 2|Level 2'; then
+if wait_for 'Уровень 2|Level 2|Seviye 2'; then
   summary "- «Дальше» выбрано само: второй уровень"
   shot level2
 else
@@ -172,7 +185,7 @@ key 4
 sleep 1
 key 20
 key 23
-if wait_for 'Уровни|Levels'; then
+if wait_for 'Уровни|Levels|Seviyeler'; then
   shot levels
   summary "- список уровней открывается с пульта"
 else
@@ -185,10 +198,10 @@ key 4
 # серверу внутри приложения через проброс порта и вписывают числа, «ОК» на
 # пульте начинает игру, ведущий переходит ко второй загадке с телефона.
 sleep 1
-if tap_ui 'Настройки|Settings' && wait_for 'vnxCONNECT'; then
+if tap_ui 'Настройки|Settings|Ayarlar' && wait_for 'vnxCONNECT'; then
   tap_ui 'vnxCONNECT'
   # Пока телефонов нет, кнопка пишет «Ждём игроков…».
-  if wait_for 'Ждём игроков|Waiting for players'; then
+  if wait_for 'Ждём игроков|Waiting for players|Oyuncular bekleniyor'; then
     summary "- vnxCONNECT: QR-код и адрес для телефонов на экране"
     shot connect-lobby
     adb forward tcp:55555 tcp:55555 > /dev/null
@@ -200,16 +213,21 @@ if tap_ui 'Настройки|Settings' && wait_for 'vnxCONNECT'; then
     fi
     node mobile/vnxmath/tool/connect-phones.mjs 55555 > "$OUT/phones.log" 2>&1 &
     phones=$!
-    if wait_for 'Боря' && wait_for 'Аня'; then
+    case $LOCALE in
+      en-*) p1=Anna p2=Ben ;;
+      tr-*) p1='Ayşe' p2=Emre ;;
+      *) p1='Аня' p2='Боря' ;;
+    esac
+    if wait_for "$p2" && wait_for "$p1"; then
       summary "- два телефона в лобби"
       shot connect-players
       key 23
-      if wait_for 'Загадка 1 из|Riddle 1 of'; then
+      if wait_for 'Загадка 1 из|Riddle 1 of|Bilmece 1 /'; then
         shot connect-riddle
-        if wait_for 'Первым верно|First correct|Никто не ответил|Nobody got'; then
+        if wait_for 'Первым верно|First correct|Никто не ответил|Nobody got|İlk doğru|Kimse doğru'; then
           summary "- «ОК» на пульте начал игру, числа с телефонов приняты, итог раунда"
           shot connect-result
-          if wait_for 'Загадка 2 из|Riddle 2 of'; then
+          if wait_for 'Загадка 2 из|Riddle 2 of|Bilmece 2 /'; then
             summary "- ведущий перешёл ко второй загадке со своего телефона"
             shot connect-riddle2
           else
