@@ -143,9 +143,9 @@ def store():
 # (её видят все страны без своего перевода), русская и турецкая — для
 # переводов страницы.
 FEATURE_TEXT = {
-    "en": ("Math riddles", "60 levels · no ads · works offline"),
-    "ru": ("Математические загадки", "60 уровней · без рекламы · без интернета"),
-    "tr": ("Matematik bilmeceleri", "60 seviye · reklam yok · internetsiz çalışır"),
+    "en": ("Math riddles", "100 levels · riddle of the day · no ads"),
+    "ru": ("Математические загадки", "100 уровней · загадка дня · без рекламы"),
+    "tr": ("Matematik bilmeceleri", "100 seviye · günün bilmecesi · reklam yok"),
 }
 
 

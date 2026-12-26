@@ -49,11 +49,44 @@ class L10n {
   String get next => _s('Дальше', 'Next', 'Devam');
   String get allDone =>
       _s('Все уровни решены!', 'All levels solved!', 'Bütün seviyeler çözüldü!');
-  String get allDoneText => _s(
-    'Ты прошёл все 60 загадок. Новые уровни уже в работе.',
-    'You have solved all 60 riddles. New levels are on the way.',
-    '60 bilmecenin hepsini çözdün. Yeni seviyeler yolda.',
+  String allDoneText(int total) => _s(
+    'Все $total загадок решены! А загадка дня — новая каждый день.',
+    'All $total riddles solved! And the riddle of the day is new every day.',
+    '$total bilmecenin hepsi çözüldü! Günün bilmecesi ise her gün yenileniyor.',
   );
+
+  // Загадка дня — стандарт серии, как в vnxINFORMATICS.
+  String get daily => _s('Загадка дня', 'Riddle of the day', 'Günün bilmecesi');
+  String dailyNumber(int n) => _s(
+    'Загадка дня №$n',
+    'Riddle of the day #$n',
+    'Günün bilmecesi #$n',
+  );
+  String get dailyNew => _s(
+    'Новая загадка каждый день',
+    'A new riddle every day',
+    'Her gün yeni bir bilmece',
+  );
+  String get dailySolved => _s(
+    'Разгадана! Завтра будет новая',
+    'Solved! A new one comes tomorrow',
+    'Çözüldü! Yarın yenisi gelecek',
+  );
+  String get dailyMissed => _s(
+    'Сегодня с ответом. Завтра будет новая',
+    'Answer shown today. A new one comes tomorrow',
+    'Bugün cevaba bakıldı. Yarın yenisi gelecek',
+  );
+  String streak(int n) =>
+      _s('Дней подряд: $n', 'Day streak: $n', 'Üst üste $n gün');
+  String get done => _s('Готово', 'Done', 'Tamam');
+
+  /// «Версия 0.7.0 · сборка 520000» — что именно установлено.
+  String versionLine(String version, String build) {
+    final v = _s('Версия $version', 'Version $version', 'Sürüm $version');
+    if (build.isEmpty) return v;
+    return '$v · ${_s('сборка', 'build', 'derleme')} $build';
+  }
   String get home => _s('На главную', 'Home', 'Ana sayfa');
   String get locked => _s(
     'Сначала реши предыдущий уровень',

@@ -115,6 +115,18 @@ case $LOCALE in
   en-*) seen 'Play' || { echo "::error::Интерфейс не на английском ($LOCALE)."; fail=1; } ;;
 esac
 
+# Загадка дня: карточка на главной открывает загадку, «Назад» — обратно.
+if tap 'Загадка дня|Riddle of the day|Günün bilmecesi' && sleep 2 &&
+  seen 'Проверить|Check|Kontrol et'; then
+  summary "- загадка дня открывается с главной"
+  shot daily
+else
+  echo "::error::Загадка дня не открылась."
+  fail=1
+fi
+adb shell input keyevent 4
+sleep 2
+
 tap 'Играть|Play|Oyna' && sleep 2 && shot level1
 tap '1' exact
 tap '0' exact

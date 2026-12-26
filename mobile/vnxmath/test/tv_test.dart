@@ -6,6 +6,7 @@ import 'package:vnxmath/device.dart';
 import 'package:vnxmath/main.dart';
 import 'package:vnxmath/progress.dart';
 import 'package:vnxmath/progress_scope.dart';
+import 'package:vnxmath/puzzles/daily.dart';
 import 'package:vnxmath/puzzles/levels.dart';
 import 'package:vnxmath/puzzles/model.dart';
 import 'package:vnxmath/screens/puzzle_screen.dart';
@@ -107,7 +108,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    // Первым выбрано «Играть», «ОК» пульта его нажимает.
+    // Первой выбрана загадка дня; стрелка вниз — «Играть», «ОК» его нажимает.
+    expect(_focused(tester, find.byKey(const Key('daily'))), isTrue);
+    await _press(tester, LogicalKeyboardKey.arrowDown);
     expect(_focused(tester, find.byKey(const Key('play'))), isTrue);
     await _press(tester, LogicalKeyboardKey.select);
     expect(find.text('Level 1'), findsOneWidget);
@@ -159,6 +162,8 @@ void main() {
     });
     await tester.pumpWidget(VnxMathApp(progress: progress, tv: true));
     await tester.pumpAndSettle();
+    // Загадка дня → «Продолжить» → «Уровни».
+    await _press(tester, LogicalKeyboardKey.arrowDown);
     await _press(tester, LogicalKeyboardKey.arrowDown);
     expect(_focused(tester, find.byKey(const Key('levels'))), isTrue);
     await _press(tester, LogicalKeyboardKey.select);
@@ -232,4 +237,29 @@ void main() {
       },
     );
   }
+
+  testWidgets('телевизор: загадка дня открывается «ОК», после неё — «Играть»', (
+    tester,
+  ) async {
+    _still(tester);
+    _tv(tester, overscan: true);
+    final progress = await _progress();
+    await tester.pumpWidget(VnxMathApp(progress: progress, tv: true));
+    await tester.pumpAndSettle();
+    await _press(tester, LogicalKeyboardKey.select);
+    expect(find.textContaining('Riddle of the day #'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    // «Назад» пульта — системный возврат.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Play'), findsOneWidget);
+
+    // Загадка уже пройдена сегодня — с пульта первым выбрано «Играть».
+    final day = Daily.dayNumber(DateTime.now());
+    await progress.recordDaily(day, right: true);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(VnxMathApp(progress: progress, tv: true));
+    await tester.pumpAndSettle();
+    expect(_focused(tester, find.byKey(const Key('play'))), isTrue);
+  });
 }

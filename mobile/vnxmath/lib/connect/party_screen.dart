@@ -23,12 +23,13 @@ import 'rejoin.dart';
 const partyRounds = 10;
 const partySeconds = 45;
 
-/// Секунды на загадку по её месту среди уровней: первая треть — 45,
-/// вторая — 60, последняя — 75.
+/// Секунды на загадку по номеру уровня: 1–20 — 45, 21–40 — 60, с 41-го —
+/// 75. Граница — по номеру, а не по доле списка: с новыми уровнями трудные
+/// загадки не должны получать меньше времени, чем раньше.
 int partySecondsFor(Puzzle p) {
   final i = levels.indexOf(p);
-  if (i < 0 || i < levels.length ~/ 3) return partySeconds;
-  return i < levels.length * 2 ~/ 3 ? 60 : 75;
+  if (i < 0 || i < 20) return partySeconds;
+  return i < 40 ? 60 : 75;
 }
 
 /// Подсказка — правило загадки — открывается, когда прошла половина

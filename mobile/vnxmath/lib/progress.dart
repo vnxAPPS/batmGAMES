@@ -8,12 +8,50 @@ class Progress extends ChangeNotifier {
     : _solved = _read(_prefs, _solvedKey),
       _hinted = _read(_prefs, _hintedKey),
       _times = _readTimes(_prefs),
-      _seen = [...?_prefs.getStringList(_seenKey)];
+      _seen = [...?_prefs.getStringList(_seenKey)],
+      _dailyDay = _prefs.getInt(_dailyDayKey),
+      _dailyRight = _prefs.getBool(_dailyRightKey) ?? false,
+      _streak = _prefs.getInt(_streakKey) ?? 0;
 
   static const _solvedKey = 'solved';
   static const _hintedKey = 'hinted';
   static const _timesKey = 'times';
   static const _seenKey = 'party-seen';
+  static const _dailyDayKey = 'daily-day';
+  static const _dailyRightKey = 'daily-right';
+  static const _streakKey = 'daily-streak';
+
+  int? _dailyDay;
+  bool _dailyRight;
+  int _streak;
+
+  /// Загадка этого дня уже пройдена — разгадана сама или с показанным
+  /// ответом.
+  bool dailyDone(int day) => _dailyDay == day;
+
+  /// Последняя пройденная загадка дня разгадана без показанного ответа.
+  bool get dailyRight => _dailyRight;
+
+  /// Дней подряд с разгаданной загадкой. Серия жива, если разгадана
+  /// сегодняшняя или вчерашняя.
+  int streakOn(int day) {
+    if (_dailyDay == null || !_dailyRight) return 0;
+    return (_dailyDay == day || _dailyDay == day - 1) ? _streak : 0;
+  }
+
+  /// Записать загадку дня: засчитывается один раз в день. [right] — без
+  /// показанного ответа (подсказка с правилом серию не рвёт).
+  Future<void> recordDaily(int day, {required bool right}) async {
+    if (_dailyDay == day) return;
+    final continues = _dailyDay == day - 1 && _dailyRight;
+    _streak = right ? (continues ? _streak + 1 : 1) : 0;
+    _dailyDay = day;
+    _dailyRight = right;
+    notifyListeners();
+    await _prefs.setInt(_dailyDayKey, day);
+    await _prefs.setBool(_dailyRightKey, right);
+    await _prefs.setInt(_streakKey, _streak);
+  }
 
   List<String> _seen;
 

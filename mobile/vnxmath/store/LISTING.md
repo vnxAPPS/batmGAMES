@@ -35,7 +35,8 @@ English (United States) – en-US. Русская страница при это
 > Every level hides a pattern. Crack it and type the number that replaces
 > the question mark.
 >
-> • 60 levels from easy to hard
+> • 100 levels from easy to hard
+> • A new riddle of the day, every day — keep your day streak going
 > • Five kinds of puzzles: number sequences, sum pyramids, shape equations,
 >   grids and triangles
 > • A hint on every level if you get stuck
@@ -62,7 +63,8 @@ English (United States) – en-US. Русская страница при это
 > На каждом уровне спрятана закономерность. Разгадай её и впиши число вместо
 > знака вопроса.
 >
-> • 60 уровней от простых к сложным
+> • 100 уровней от простых к сложным
+> • Загадка дня — новая каждый день; считай, сколько дней подряд
 > • Пять видов задач: числовые ряды, пирамиды сумм, уравнения с фигурами,
 >   таблицы и треугольники
 > • Подсказка на каждом уровне, если застрял
@@ -88,7 +90,8 @@ English (United States) – en-US. Русская страница при это
 > Her seviyede gizli bir kural var. Onu çöz ve soru işaretinin yerine gelen
 > sayıyı yaz.
 >
-> • Kolaydan zora 60 seviye
+> • Kolaydan zora 100 seviye
+> • Her gün yeni bir günün bilmecesi — kaç gün üst üste çözdüğünü say
 > • Beş tür bulmaca: sayı dizileri, toplam piramitleri, şekilli denklemler,
 >   tablolar ve üçgenler
 > • Takılırsan her seviyede ipucu
@@ -108,7 +111,7 @@ English (United States) – en-US. Русская страница при это
 |---|---|---|---|
 | Значок 512×512 | `store/icon-512.png` — один на все языки | — | — |
 | Обложка 1024×500 | `store/feature-1024x500.png` | `store/feature-1024x500-ru.png` | `store/feature-1024x500-tr.png` |
-| Скриншоты телефона 1080×1920 (6 шт., с подписью) | `store/screenshots/en/` | `store/screenshots/ru/` | `store/screenshots/tr/` |
+| Скриншоты телефона 1080×1920 (7 шт., с подписью) | `store/screenshots/en/` | `store/screenshots/ru/` | `store/screenshots/tr/` |
 | Баннер Android TV 1280×720 | `store/tv-banner-1280x720.png` — один на все | — | — |
 | Скриншоты ТВ 1920×1080 | `store/tv/en/` (4 шт.) | `store/tv/ru/` (4 шт.) | `store/tv/tr/` (5 шт.) |
 

@@ -133,7 +133,21 @@ case $LOCALE in
   en-*) seen 'Play' || { echo "::error::Интерфейс не на английском ($LOCALE)."; fail=1; } ;;
 esac
 
-# «Играть» выбрано сразу — «ОК».
+# Первой выбрана загадка дня — «ОК» её открывает, «Назад» возвращает.
+key 23
+if wait_for 'Проверить|Check|Kontrol et'; then
+  summary "- «ОК» на загадке дня: загадка открылась"
+  shot daily
+else
+  echo "::error::«ОК» пульта не открыл загадку дня."
+  shot no-daily
+  fail=1
+fi
+key 4
+sleep 1
+
+# Стрелка вниз — «Играть», «ОК».
+key 20
 key 23
 if wait_for 'Уровень 1|Level 1|Seviye 1'; then
   summary "- «ОК» на «Играть»: открылся первый уровень"
@@ -153,7 +167,7 @@ key 20 20 20
 key 22 22
 shot check-focused
 # Рамка фокуса переехала с «1» на «Проверить» — снимки обязаны отличаться.
-if cmp -s "$OUT/tv-03-typed.png" "$OUT/tv-04-check-focused.png"; then
+if cmp -s "$OUT"/tv-*-typed.png "$OUT"/tv-*-check-focused.png; then
   echo "::error::После стрелок экран не изменился: рамки фокуса не видно."
   fail=1
 else

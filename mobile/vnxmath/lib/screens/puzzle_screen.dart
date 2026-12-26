@@ -7,7 +7,9 @@ import 'package:flutter/services.dart';
 import '../host/host.dart';
 import '../l10n.dart';
 import '../progress_scope.dart';
+import '../puzzles/daily.dart';
 import '../puzzles/levels.dart';
+import '../puzzles/model.dart';
 import '../theme.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/common.dart';
@@ -15,9 +17,13 @@ import '../widgets/confetti.dart';
 import '../widgets/puzzle_views.dart';
 
 class PuzzleScreen extends StatefulWidget {
-  const PuzzleScreen({super.key, required this.level});
+  const PuzzleScreen({super.key, required this.level}) : day = null;
+
+  /// «Загадка дня» с номером [day]: не уровень, а одна загадка на сегодня.
+  const PuzzleScreen.daily({super.key, required int this.day}) : level = -1;
 
   final int level;
+  final int? day;
 
   @override
   State<PuzzleScreen> createState() => _PuzzleScreenState();
@@ -42,6 +48,14 @@ class _PuzzleScreenState extends State<PuzzleScreen>
 
   /// Каждый решённый уровень — залп конфетти.
   int _cheers = 0;
+
+  /// Серия дней подряд после разгаданной загадки дня.
+  int _streak = 0;
+
+  Puzzle get _puzzle => switch (widget.day) {
+    final day? => Daily.puzzleFor(day),
+    null => levels[widget.level],
+  };
 
   late final AnimationController _shake = AnimationController(
     vsync: this,
@@ -114,13 +128,28 @@ class _PuzzleScreenState extends State<PuzzleScreen>
 
   Future<void> _check() async {
     if (_input.isEmpty || _solved) return;
-    final puzzle = levels[widget.level];
+    final puzzle = _puzzle;
     final progress = ProgressScope.of(context);
     final l = L10n.of(context);
     if (int.tryParse(_input) == puzzle.answer) {
       Host.instance.haptic(Haptic.correct);
       _watch.stop();
       final ms = _watch.elapsedMilliseconds;
+      if (widget.day case final day?) {
+        // Загадка дня: засчитывается раз в день, рекордов по времени нет.
+        setState(() {
+          _solved = true;
+          _ms = ms;
+          _cheers++;
+        });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _nextFocus.requestFocus();
+        });
+        _burst.forward(from: 0);
+        await progress.recordDaily(day, right: !_answer);
+        if (mounted) setState(() => _streak = progress.streakOn(day));
+        return;
+      }
       final before = progress.bestMs(widget.level);
       setState(() {
         _solved = true;
@@ -148,6 +177,10 @@ class _PuzzleScreenState extends State<PuzzleScreen>
   }
 
   void _next() {
+    if (widget.day != null) {
+      Navigator.of(context).pop();
+      return;
+    }
     final nextLevel = widget.level + 1;
     if (nextLevel >= levels.length) {
       Navigator.of(context).pop();
@@ -175,7 +208,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context);
-    final puzzle = levels[widget.level];
+    final puzzle = _puzzle;
     final header = Row(
       children: [
         RoundIconButton(
@@ -184,7 +217,10 @@ class _PuzzleScreenState extends State<PuzzleScreen>
         ),
         Expanded(
           child: Text(
-            l.level(widget.level + 1),
+            switch (widget.day) {
+              final day? => l.dailyNumber(day),
+              null => l.level(widget.level + 1),
+            },
             textAlign: TextAlign.center,
             style: font(20, 800),
           ),
@@ -323,7 +359,11 @@ class _PuzzleScreenState extends State<PuzzleScreen>
                     onNext: _next,
                     rule: puzzle.explanation.of(l.lang),
                     nextFocus: _nextFocus,
+                    nextLabel: widget.day == null ? l.next : l.done,
                     stats: [
+                      if (_streak > 0)
+                        _Stat(Icons.local_fire_department_rounded,
+                            l.streak(_streak), Palette.amber, highlight: true),
                       if (_ms case final ms?)
                         _Stat(Icons.timer_outlined, l.clock(ms), Palette.mintLight),
                       if (!_hint && !_answer)
@@ -349,7 +389,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
 
   Widget _hintPanel(L10n l) {
     if (!_hint) return const SizedBox(width: double.infinity);
-    final puzzle = levels[widget.level];
+    final puzzle = _puzzle;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Glass(
@@ -478,8 +518,12 @@ class _SuccessOverlay extends StatelessWidget {
     required this.onNext,
     required this.rule,
     required this.nextFocus,
+    required this.nextLabel,
     this.stats = const [],
   });
+
+  /// «Дальше» после уровня, «Готово» после загадки дня.
+  final String nextLabel;
 
   final AnimationController burst;
 
@@ -583,7 +627,7 @@ class _SuccessOverlay extends StatelessWidget {
                       const SizedBox(height: 22),
                       MintButton(
                         key: const Key('next'),
-                        label: l.next,
+                        label: nextLabel,
                         icon: Icons.arrow_forward_rounded,
                         onPressed: onNext,
                         focusNode: nextFocus,
@@ -648,7 +692,7 @@ class AllDoneDialog extends StatelessWidget {
         color: Palette.amber,
       ),
       title: l.allDone,
-      text: l.allDoneText,
+      text: l.allDoneText(levels.length),
       actions: [
         MintButton(
           label: l.home,

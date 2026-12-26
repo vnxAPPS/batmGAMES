@@ -322,7 +322,9 @@ void main() {
 
   test('riddles get more time the harder they are', () {
     expect(partySecondsFor(levels.first), 45);
+    expect(partySecondsFor(levels[19]), 45);
     expect(partySecondsFor(levels[25]), 60);
+    expect(partySecondsFor(levels[40]), 75);
     expect(partySecondsFor(levels.last), 75);
     // Ряд 1, 2, 5, 14, 41 — тот, на который всем не хватило времени.
     final hard = levels.firstWhere(
@@ -347,7 +349,7 @@ void main() {
     },
   );
 
-  test('six vnxCONNECT games in a row never repeat a riddle', () {
+  test('ten vnxCONNECT games in a row never repeat a riddle', () {
     var seen = <String>[];
     final shown = <String>{};
     for (var game = 0; game < levels.length ~/ partyRounds; game++) {
