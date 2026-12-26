@@ -1,18 +1,40 @@
 // Модель задач vnxMATH.
 //
 // Каждая задача хранит видимые данные, правило и ответ. Правило — объект с
-// функцией и подсказкой на двух языках, поэтому тесты проверяют каждую
+// функцией и подсказкой на трёх языках, поэтому тесты проверяют каждую
 // задачу исполнением правила: видимые примеры должны ему подчиняться, а ответ
 // должен из него следовать (test/levels_test.dart).
 
-/// Строка на двух языках интерфейса.
+/// Языки игры: русский, английский, турецкий — стандарт серии vnxAPPS.
+enum Lang {
+  ru,
+  en,
+  tr;
+
+  /// Код языка из системы или настроек; всё незнакомое — английский.
+  static Lang fromCode(String code) => switch (code) {
+    'ru' => Lang.ru,
+    'tr' => Lang.tr,
+    _ => Lang.en,
+  };
+}
+
+/// Строка на трёх языках интерфейса.
 class Tr {
-  const Tr(this.ru, this.en);
+  const Tr(this.ru, this.en, this.tr);
 
   final String ru;
   final String en;
+  final String tr;
 
-  String of(bool ru) => ru ? this.ru : en;
+  String of(Lang lang) => switch (lang) {
+    Lang.ru => ru,
+    Lang.en => en,
+    Lang.tr => tr,
+  };
+
+  /// Все переводы — для проверок «ни одна строка не пуста».
+  List<String> get all => [ru, en, tr];
 }
 
 String _signed(int k) => k >= 0 ? '+$k' : '−${-k}';
@@ -46,6 +68,7 @@ sealed class Puzzle {
   Tr get solution => Tr(
     '${hint.ru}. Ответ: $answer',
     '${hint.en}. Answer: $answer',
+    '${hint.tr}. Cevap: $answer',
   );
 }
 
@@ -74,9 +97,11 @@ class AddRule extends SeqRule {
   @override
   Tr get hint => k >= 0
       ? Tr('Каждое число больше предыдущего на $k',
-          'Each number is $k more than the one before')
+          'Each number is $k more than the one before',
+          'Her sayı bir öncekinden $k fazla')
       : Tr('Каждое число меньше предыдущего на ${-k}',
-          'Each number is ${-k} less than the one before');
+          'Each number is ${-k} less than the one before',
+          'Her sayı bir öncekinden ${-k} eksik');
 }
 
 class MulRule extends SeqRule {
@@ -89,7 +114,8 @@ class MulRule extends SeqRule {
 
   @override
   Tr get hint => Tr('Каждое число ${_timesRu(k)} больше предыдущего',
-      'Each number is $k times the one before');
+      'Each number is $k times the one before',
+      'Her sayı bir öncekinin $k katı');
 }
 
 /// Шаг растёт: +first, +(first+inc), +(first+2·inc)…
@@ -106,7 +132,8 @@ class GrowingAddRule extends SeqRule {
   Tr get hint {
     final steps = [for (var i = 0; i < 3; i++) _signed(first + inc * i)];
     return Tr('Шаг каждый раз растёт: ${steps.join(', ')} и так далее',
-        'The step grows each time: ${steps.join(', ')} and so on');
+        'The step grows each time: ${steps.join(', ')} and so on',
+        'Adım her seferinde büyüyor: ${steps.join(', ')} ve böyle devam ediyor');
   }
 }
 
@@ -121,7 +148,8 @@ class FibRule extends SeqRule {
 
   @override
   Tr get hint => const Tr('Каждое число — сумма двух предыдущих',
-      'Each number is the sum of the two before it');
+      'Each number is the sum of the two before it',
+      'Her sayı, önceki iki sayının toplamı');
 }
 
 class SquareRule extends SeqRule {
@@ -136,7 +164,8 @@ class SquareRule extends SeqRule {
   @override
   Tr get hint => const Tr(
       'Это числа, умноженные сами на себя: 1×1, 2×2, 3×3 и так далее',
-      'These are numbers multiplied by themselves: 1×1, 2×2, 3×3 and so on');
+      'These are numbers multiplied by themselves: 1×1, 2×2, 3×3 and so on',
+      'Bunlar kendisiyle çarpılan sayılar: 1×1, 2×2, 3×3 ve böyle devam ediyor');
 }
 
 class CubeRule extends SeqRule {
@@ -153,7 +182,8 @@ class CubeRule extends SeqRule {
 
   @override
   Tr get hint => const Tr('Это кубы чисел: 1×1×1, 2×2×2, 3×3×3 и так далее',
-      'These are cubes: 1×1×1, 2×2×2, 3×3×3 and so on');
+      'These are cubes: 1×1×1, 2×2×2, 3×3×3 and so on',
+      'Bunlar sayıların küpleri: 1×1×1, 2×2×2, 3×3×3 ve böyle devam ediyor');
 }
 
 class PrimeRule extends SeqRule {
@@ -181,7 +211,8 @@ class PrimeRule extends SeqRule {
 
   @override
   Tr get hint => const Tr('Это простые числа: они делятся только на 1 и на себя',
-      'These are primes: divisible only by 1 and themselves');
+      'These are primes: divisible only by 1 and themselves',
+      'Bunlar asal sayılar: yalnızca 1’e ve kendilerine bölünürler');
 }
 
 /// Умножить на m и прибавить a.
@@ -197,9 +228,11 @@ class MulAddRule extends SeqRule {
   @override
   Tr get hint => a >= 0
       ? Tr('Умножь предыдущее на $m и прибавь $a',
-          'Multiply the previous one by $m and add $a')
+          'Multiply the previous one by $m and add $a',
+          'Öncekini $m ile çarp ve $a ekle')
       : Tr('Умножь предыдущее на $m и вычти ${-a}',
-          'Multiply the previous one by $m and subtract ${-a}');
+          'Multiply the previous one by $m and subtract ${-a}',
+          'Öncekini $m ile çarp ve ${-a} çıkar');
 }
 
 /// Шаг ряда: умножить или прибавить.
@@ -230,7 +263,8 @@ class CycleRule extends SeqRule {
   Tr get hint {
     final s = steps.join(', ');
     return Tr('Действия чередуются: $s, и снова по кругу',
-        'The steps alternate: $s, and round again');
+        'The steps alternate: $s, and round again',
+        'İşlemler sırayla değişiyor: $s, sonra yeniden baştan');
   }
 }
 
@@ -248,7 +282,9 @@ class SequencePuzzle extends Puzzle {
       'Числа идут по одному правилу. Сравни соседние: на сколько или во '
           'сколько раз больше следующее? Какое число вместо «?»?',
       'The numbers follow one rule. Compare neighbours: how much, or how '
-          'many times, bigger is the next one? Which number replaces the “?”');
+          'many times, bigger is the next one? Which number replaces the “?”',
+      'Sayılar tek bir kurala göre ilerliyor. Komşu sayıları karşılaştır: sonraki '
+          'sayı kaç fazla ya da kaç kat büyük? “?” yerine hangi sayı gelir?');
 
   @override
   Tr get hint => rule.hint;
@@ -266,33 +302,33 @@ class TriRule {
 class TriRules {
   static final sum = TriRule((t, l, r) => t + l + r,
       const Tr('В центре — сумма трёх чисел по углам',
-          'The center is the sum of the three corners'));
+          'The center is the sum of the three corners', 'Ortadaki sayı, köşelerdeki üç sayının toplamı'));
   static final lrTimesT = TriRule((t, l, r) => (l + r) * t,
       const Tr('Сложи нижние числа и умножь на верхнее',
-          'Add the bottom numbers and multiply by the top one'));
+          'Add the bottom numbers and multiply by the top one', 'Alttaki sayıları topla ve üstteki sayıyla çarp'));
   static final lrMinusT = TriRule((t, l, r) => l * r - t,
       const Tr('Перемножь нижние числа и вычти верхнее',
-          'Multiply the bottom numbers and subtract the top one'));
+          'Multiply the bottom numbers and subtract the top one', 'Alttaki sayıları çarp ve üstteki sayıyı çıkar'));
   static final tlPlusR = TriRule((t, l, r) => t * l + r,
       const Tr('Умножь верхнее на левое и прибавь правое',
-          'Multiply the top by the left and add the right'));
+          'Multiply the top by the left and add the right', 'Üstteki sayıyı soldakiyle çarp ve sağdakini ekle'));
   static final tMinusLTimesR = TriRule((t, l, r) => (t - l) * r,
       const Tr('Из верхнего вычти левое и умножь на правое',
-          'Subtract the left from the top and multiply by the right'));
+          'Subtract the left from the top and multiply by the right', 'Üstteki sayıdan soldakini çıkar ve sağdakiyle çarp'));
   static final tPlusLR = TriRule((t, l, r) => t + l * r,
       const Tr('Перемножь нижние числа и прибавь верхнее',
-          'Multiply the bottom numbers and add the top one'));
+          'Multiply the bottom numbers and add the top one', 'Alttaki sayıları çarp ve üstteki sayıyı ekle'));
   static final product = TriRule((t, l, r) => t * l * r,
-      const Tr('Перемножь все три числа', 'Multiply all three numbers'));
+      const Tr('Перемножь все три числа', 'Multiply all three numbers', 'Üç sayıyı da çarp'));
   static final sumTimes2 = TriRule((t, l, r) => (t + l + r) * 2,
       const Tr('Сложи все три числа и удвой сумму',
-          'Add all three numbers and double the sum'));
+          'Add all three numbers and double the sum', 'Üç sayıyı topla ve toplamı iki katına çıkar'));
   static final tSqMinus = TriRule((t, l, r) => t * t - l - r,
       const Tr('Умножь верхнее само на себя и вычти нижние',
-          'Square the top number and subtract the bottom ones'));
+          'Square the top number and subtract the bottom ones', 'Üstteki sayıyı kendisiyle çarp ve alttakileri çıkar'));
   static final lrMinus2t = TriRule((t, l, r) => l * r - 2 * t,
       const Tr('Перемножь нижние числа и вычти удвоенное верхнее',
-          'Multiply the bottom numbers and subtract twice the top'));
+          'Multiply the bottom numbers and subtract twice the top', 'Alttaki sayıları çarp ve üstteki sayının iki katını çıkar'));
 
   static final all = [
     sum, lrTimesT, lrMinusT, tlPlusR, tMinusLTimesR,
@@ -324,7 +360,9 @@ class TrianglePuzzle extends Puzzle {
       'Число в центре каждого треугольника получается из трёх чисел по углам — '
           'везде по одному правилу. Какое число вместо «?»?',
       'The number in the middle of each triangle comes from its three corner '
-          'numbers by the same rule. Which number replaces the “?”');
+          'numbers by the same rule. Which number replaces the “?”',
+      'Her üçgenin ortasındaki sayı, köşelerdeki üç sayıdan hep aynı kuralla '
+          'elde edilir. “?” yerine hangi sayı gelir?');
 
   @override
   Tr get hint => rule.hint;
@@ -342,28 +380,28 @@ class GridRule {
 class GridRules {
   static final add = GridRule((a, b) => a + b,
       const Tr('Третье число — сумма первых двух',
-          'The third number is the sum of the first two'));
+          'The third number is the sum of the first two', 'Üçüncü sayı, ilk ikisinin toplamı'));
   static final mul = GridRule((a, b) => a * b,
       const Tr('Третье число — произведение первых двух',
-          'The third number is the product of the first two'));
+          'The third number is the product of the first two', 'Üçüncü sayı, ilk ikisinin çarpımı'));
   static final sub = GridRule((a, b) => a - b,
       const Tr('Из первого числа вычти второе',
-          'Subtract the second number from the first'));
+          'Subtract the second number from the first', 'Birinci sayıdan ikinciyi çıkar'));
   static final mulMinus1 = GridRule((a, b) => a * b - 1,
       const Tr('Перемножь первые два числа и вычти 1',
-          'Multiply the first two numbers and subtract 1'));
+          'Multiply the first two numbers and subtract 1', 'İlk iki sayıyı çarp ve 1 çıkar'));
   static final sum2x = GridRule((a, b) => (a + b) * 2,
       const Tr('Сложи первые два числа и удвой',
-          'Add the first two numbers and double it'));
+          'Add the first two numbers and double it', 'İlk iki sayıyı topla ve iki katına çıkar'));
   static final sqPlus = GridRule((a, b) => a * a + b,
       const Tr('Умножь первое число само на себя и прибавь второе',
-          'Square the first number and add the second'));
+          'Square the first number and add the second', 'Birinci sayıyı kendisiyle çarp ve ikinciyi ekle'));
   static final mulPlusB = GridRule((a, b) => a * b + b,
       const Tr('Перемножь первые два числа и прибавь второе',
-          'Multiply the first two numbers and add the second'));
+          'Multiply the first two numbers and add the second', 'İlk iki sayıyı çarp ve ikinciyi ekle'));
   static final mulMinusBoth = GridRule((a, b) => a * b - a - b,
       const Tr('Перемножь первые два числа и вычти их оба',
-          'Multiply the first two numbers and subtract both of them'));
+          'Multiply the first two numbers and subtract both of them', 'İlk iki sayıyı çarp ve ikisini de çıkar'));
 
   static final all = [
     add, mul, sub, mulMinus1, sum2x, sqPlus, mulPlusB, mulMinusBoth,
@@ -390,21 +428,29 @@ class GridPuzzle extends Puzzle {
               'число вместо «?»?',
           'In every column, the bottom number comes from the two above by one '
               'rule — sometimes in two steps: multiply, then add. Which number '
-              'replaces the “?”')
+              'replaces the “?”',
+          'Her sütunda en alttaki sayı, üstteki iki sayıdan tek bir kuralla elde '
+              'edilir — bazen iki adımda: önce çarp, sonra ekle. “?” yerine '
+              'hangi sayı gelir?')
       : const Tr(
           'В каждой строке третье число получается из двух первых по одному '
               'правилу — бывает, в два действия: умножить и прибавить. Какое '
               'число вместо «?»?',
           'In every row, the third number comes from the first two by one '
               'rule — sometimes in two steps: multiply, then add. Which number '
-              'replaces the “?”');
+              'replaces the “?”',
+          'Her satırda üçüncü sayı, ilk iki sayıdan tek bir kuralla elde edilir '
+              '— bazen iki adımda: önce çarp, sonra ekle. “?” yerine hangi sayı '
+              'gelir?');
 
   @override
   Tr get hint => byColumns
       ? Tr('${rule.hint.ru} — в каждом столбце сверху вниз',
-          '${rule.hint.en}, in each column from top to bottom')
+          '${rule.hint.en}, in each column from top to bottom',
+          '${rule.hint.tr}: her sütunda yukarıdan aşağıya')
       : Tr('${rule.hint.ru} — в каждой строке',
-          '${rule.hint.en}, in each row');
+          '${rule.hint.en}, in each row',
+          '${rule.hint.tr}: her satırda');
 }
 
 // --- Уравнения с фигурами --------------------------------------------------
@@ -424,9 +470,9 @@ class Token {
 
 /// Знак или фигура словами. Деление по-русски — двоеточие, как в школе:
 /// «÷» на экране издалека легко спутать с «+».
-String tokenText(Token t, bool ru) {
+String tokenText(Token t, Lang lang) {
   if (t.number != null) return '${t.number}';
-  if (t.op != null) return opText(t.op!, ru);
+  if (t.op != null) return opText(t.op!, lang);
   return switch (t.shape!) {
     Shape.triangle => '▲',
     Shape.circle => '●',
@@ -435,8 +481,10 @@ String tokenText(Token t, bool ru) {
   };
 }
 
-/// Знак действия на языке игры: деление — «:» по-русски, «÷» по-английски.
-String opText(String op, bool ru) => op == '÷' && ru ? ':' : op;
+/// Знак действия на языке игры: деление — «:» по-русски, как в школе;
+/// по-английски и по-турецки — «÷».
+String opText(String op, Lang lang) =>
+    op == '÷' && lang == Lang.ru ? ':' : op;
 
 class Equation {
   const Equation(this.left, this.right);
@@ -549,7 +597,9 @@ class ShapesPuzzle extends Puzzle {
       'Каждая фигура означает число: одинаковые фигуры — одинаковые числа. '
           'Узнай их и реши последнюю строку.',
       'Each shape stands for a number: the same shape, the same number. '
-          'Work them out and solve the last line.');
+          'Work them out and solve the last line.',
+      'Her şekil bir sayıyı gösterir: aynı şekiller aynı sayılardır. '
+          'Onları bul ve son satırı çöz.');
 
   @override
   Tr get hint => _hint;
@@ -562,10 +612,11 @@ class ShapesPuzzle extends Puzzle {
   }
 
   @override
-  Tr get explanation => Tr('Решение: $_values', 'Solution: $_values');
+  Tr get explanation => Tr('Решение: $_values', 'Solution: $_values', 'Çözüm: $_values');
 
   @override
-  Tr get solution => Tr('$_values. Ответ: $answer', '$_values. Answer: $answer');
+  Tr get solution => Tr('$_values. Ответ: $answer', '$_values. Answer: $answer',
+      '$_values. Cevap: $answer');
 }
 
 // --- Пирамида сумм ---------------------------------------------------------
@@ -604,11 +655,15 @@ class PyramidPuzzle extends Puzzle {
   Tr get task => const Tr(
       'Каждый блок равен сумме двух блоков прямо под ним. Какое число вместо «?»?',
       'Each block is the sum of the two blocks right below it. '
-          'Which number replaces the “?”');
+          'Which number replaces the “?”',
+      'Her blok, hemen altındaki iki bloğun toplamıdır. “?” yerine hangi sayı '
+          'gelir?');
 
   @override
   Tr get hint => const Tr(
       'Сложи два соседних блока — получится блок над ними. Иди снизу вверх',
       'Add two neighbouring blocks to get the block above them. '
-          'Work from the bottom up');
+          'Work from the bottom up',
+      'Yan yana iki bloğu topla: üstlerindeki bloğu bulursun. Aşağıdan '
+          'yukarı doğru ilerle');
 }

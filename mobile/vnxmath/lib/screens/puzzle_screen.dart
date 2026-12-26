@@ -213,7 +213,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
             children: [
               // Задание — в одном месте и одним стилем у всех типов задач.
               Text(
-                puzzle.task.of(l.ru),
+                puzzle.task.of(l.lang),
                 key: const Key('task'),
                 textAlign: TextAlign.center,
                 style: font(15, 600, color: Palette.textDim),
@@ -321,7 +321,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
                   _SuccessOverlay(
                     burst: _burst,
                     onNext: _next,
-                    rule: puzzle.explanation.of(l.ru),
+                    rule: puzzle.explanation.of(l.lang),
                     nextFocus: _nextFocus,
                     stats: [
                       if (_ms case final ms?)
@@ -361,7 +361,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                (_answer ? puzzle.solution : puzzle.hint).of(l.ru),
+                (_answer ? puzzle.solution : puzzle.hint).of(l.lang),
                 style: font(15, 600),
               ),
             ),

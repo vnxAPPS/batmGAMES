@@ -36,8 +36,8 @@ int partySecondsFor(Puzzle p) {
 bool partyHintDue(int total, int left) => left <= total ~/ 2;
 
 /// Загадка словами для телефонов: условие и, где можно, сама задача.
-String partyText(Puzzle p, bool ru) {
-  final task = p.task.of(ru);
+String partyText(Puzzle p, Lang lang) {
+  final task = p.task.of(lang);
   final body = switch (p) {
     SequencePuzzle(:final items) => [
       for (final n in items) n?.toString() ?? '?',
@@ -48,7 +48,7 @@ String partyText(Puzzle p, bool ru) {
     ].join('\n'),
     ShapesPuzzle(:final equations) => [
       for (final e in equations)
-        '${e.left.map((t) => tokenText(t, ru)).join(' ')} = '
+        '${e.left.map((t) => tokenText(t, lang)).join(' ')} = '
             '${e.right ?? '?'}',
     ].join('\n'),
     _ => null,
@@ -274,15 +274,15 @@ class _PartyScreenState extends State<PartyScreen> {
     _stopAutoNext();
     final q = _questions[_room.round];
     // Ответ — число вместо «?»: телефоны вводят его, вариантов нет.
-    final ru = L10n.of(context).ru;
-    _room.ask(PartyQuestion.number(q.answer, text: partyText(q, ru)));
+    final lang = L10n.of(context).lang;
+    _room.ask(PartyQuestion.number(q.answer, text: partyText(q, lang)));
     final total = partySecondsFor(q);
     _left = total;
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() => _left -= 1);
-      if (partyHintDue(total, _left)) _room.showHint(q.hint.of(ru));
+      if (partyHintDue(total, _left)) _room.showHint(q.hint.of(lang));
       if (_left <= 0) _reveal();
     });
   }
@@ -587,7 +587,7 @@ class _PartyScreenState extends State<PartyScreen> {
                 const SizedBox(height: 10),
                 _Scores(room: _room, points: r.points),
                 const SizedBox(height: 12),
-                Text(_q.solution.of(l.ru), style: font(15, 500)),
+                Text(_q.solution.of(l.lang), style: font(15, 500)),
               ],
             ),
           ),
@@ -801,7 +801,7 @@ class _RiddleView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            puzzle.task.of(l.ru),
+            puzzle.task.of(l.lang),
             textAlign: TextAlign.center,
             style: font(17, 700),
           ),

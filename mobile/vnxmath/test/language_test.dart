@@ -13,10 +13,9 @@ void _still(WidgetTester tester) {
 }
 
 void main() {
-  test('system language: Russian → Russian, else English (Turkish later)', () {
+  test('system language: Russian, Turkish or English for the rest', () {
     expect(AppLanguage.systemCode(const [Locale('ru', 'RU')]), 'ru');
-    // Турецкого в vnxMATH пока нет — английский.
-    expect(AppLanguage.systemCode(const [Locale('tr', 'TR')]), 'en');
+    expect(AppLanguage.systemCode(const [Locale('tr', 'TR')]), 'tr');
     expect(AppLanguage.systemCode(const [Locale('de'), Locale('ru')]), 'ru');
     expect(AppLanguage.systemCode(const [Locale('de', 'DE')]), 'en');
     expect(AppLanguage.systemCode(const []), 'en');

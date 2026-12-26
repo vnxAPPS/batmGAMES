@@ -94,7 +94,7 @@ class VnxMathApp extends StatelessWidget {
     locale: locale,
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
-    supportedLocales: const [Locale('en'), Locale('ru')],
+    supportedLocales: const [Locale('en'), Locale('ru'), Locale('tr')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     shortcuts: shortcuts,
     navigatorObservers: [Host.instance.navigatorObserver],
