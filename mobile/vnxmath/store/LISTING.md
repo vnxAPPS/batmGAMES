@@ -110,7 +110,7 @@ English (United States) – en-US. Русская страница при это
 | Обложка 1024×500 | `store/feature-1024x500.png` | `store/feature-1024x500-ru.png` | `store/feature-1024x500-tr.png` |
 | Скриншоты телефона 1080×1920 (6 шт., с подписью) | `store/screenshots/en/` | `store/screenshots/ru/` | `store/screenshots/tr/` |
 | Баннер Android TV 1280×720 | `store/tv-banner-1280x720.png` — один на все | — | — |
-| Скриншоты ТВ 1920×1080 (5 шт.) | `store/tv/en/` | `store/tv/ru/` | `store/tv/tr/` |
+| Скриншоты ТВ 1920×1080 | `store/tv/en/` (4 шт.) | `store/tv/ru/` (4 шт.) | `store/tv/tr/` (5 шт.) |
 
 Скриншоты телефона собирает `tool/make_store_screens.py <снимки> <язык>` из
 артефакта `screens-…` (на ветке с окончанием «-store» CI снимает эмуляторы на
