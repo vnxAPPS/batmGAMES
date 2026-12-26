@@ -213,6 +213,33 @@ void main() {
     }
   });
 
+  testWidgets('телевизор: загадки дня и их объяснения помещаются', (
+    tester,
+  ) async {
+    _still(tester);
+    _tv(tester, overscan: true);
+    final progress = await _progress();
+    for (var d = 1; d <= 40; d++) {
+      final p = Daily.puzzleFor(d);
+      await tester.pumpWidget(
+        ProgressScope(
+          progress: progress,
+          child: MaterialApp(
+            theme: buildTheme(),
+            home: PuzzleScreen.daily(key: ValueKey(d), day: d),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: 'день $d');
+      await _typeKeys(tester, '${p.answer}');
+      await tester.tap(find.byKey(const Key('check')));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull, reason: 'день $d, «Верно!»');
+      expect(find.text(p.explanation.en), findsOneWidget, reason: 'день $d');
+    }
+  });
+
   for (final size in const [Size(320, 640), Size(430, 932)]) {
     testWidgets(
       'телефон ${size.width}×${size.height}: карточка «Верно!» помещается '
