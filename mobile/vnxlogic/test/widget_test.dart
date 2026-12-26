@@ -87,7 +87,7 @@ void main() {
     final results = await _results();
     await tester.pumpWidget(VnxLogicApp(results: results));
     await tester.pumpAndSettle();
-    expect(find.text('Logic on four laws'), findsOneWidget);
+    expect(find.text('Logic built on four laws'), findsOneWidget);
     expect(find.text('Not taken yet'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('take-test')));
@@ -185,7 +185,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('leave')));
     await tester.pumpAndSettle();
-    expect(find.text('Logic on four laws'), findsOneWidget);
+    expect(find.text('Logic built on four laws'), findsOneWidget);
     expect(results.testsTaken, 0);
   });
 

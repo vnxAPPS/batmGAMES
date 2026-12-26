@@ -61,7 +61,7 @@
 > vnxLOGIC — logic for people who love to think.
 >
 > Four laws that every piece of reasoning rests on: identity,
-> non-contradiction, excluded middle and sufficient reason. Each rubric has a
+> non-contradiction, excluded middle and sufficient reason. Each topic has a
 > short lesson and puzzles with detailed explanations.
 >
 > Never studied logic? Start with the textbook: six short chapters in plain
@@ -123,12 +123,25 @@
 Не писать «IQ», «научный тест интеллекта» и подобное: это непроверенное
 утверждение, правила Google Play о вводящих в заблуждение заявлениях.
 
-**Картинки:**
-- значок 512×512 — `store/icon-512.png`;
-- обложка 1024×500 — `store/feature-1024x500.png`;
-- баннер Android TV 1280×720 — `store/tv-banner-1280x720.png`;
-- скриншоты телефона и ТВ — артефакты `screens-…` и `screens-tv-…` запуска
-  `vnxlogic-android`.
+**Картинки** (всё уже по требованиям Play: PNG без прозрачности, нужные
+размеры; значок и обложку Play сам скругляет):
+
+| Что | en-US (основная страница) | ru-RU | tr-TR |
+|---|---|---|---|
+| Значок 512×512 | `store/icon-512.png` — один на все языки | — | — |
+| Обложка 1024×500 | `store/feature-1024x500.png` | `store/feature-1024x500-ru.png` | `store/feature-1024x500-tr.png` |
+| Скриншоты телефона 1080×1920 (нужно 2–8) | `store/screenshots/en/` (7 шт.) | `store/screenshots/ru/` (7 шт.) | `store/screenshots/tr/` (7 шт.) |
+| Баннер Android TV 1280×720 | `store/tv-banner-1280x720.png` — без текста на языке, один на все | — | — |
+| Скриншоты ТВ 1920×1080 | `store/tv/en/` (5 шт.) | `store/tv/ru/` (5 шт.) | `store/tv/tr/` (5 шт.) |
+
+Баннер и скриншоты ТВ нужны, только когда включим Android TV. Скриншоты
+отобраны из прогона CI на эмуляторах (сборка 512264, vnxLOGIC 0.8.0):
+главная, вопрос, верный ответ с разбором, учебник, глава, урок,
+тренировка; на ТВ — главная, вопрос, ответ, лобби и вопрос vnxCONNECT.
+Английские и турецкие сняты так же, прогоном CI на ветке
+`claude/vnxlogic-store` (сборка 517364): на ветке с окончанием «-store»
+эмуляторы идут на трёх языках, игроки vnxCONNECT — Anna и Ben, Ayşe и
+Emre.
 
 **Категория:** Игры → Головоломки (или Образование → Обучение). **Теги:** логика, философия, головоломки.
 

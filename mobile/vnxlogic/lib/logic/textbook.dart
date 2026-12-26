@@ -150,7 +150,7 @@ const textbook = <Chapter>[
       Block.text(
         Tr(
           'Каждому закону в тренировке посвящена своя рубрика: урок и задачи с разбором.',
-          'Each law has its own rubric in Practice: a lesson and puzzles with explanations.',
+          'Each law has its own topic in Practice: a lesson and puzzles with explanations.',
           'Her ilkenin Alıştırma’da kendi bölümü var: bir ders ve açıklamalı bulmacalar.',
         ),
       ),

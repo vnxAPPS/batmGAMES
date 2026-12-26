@@ -8,10 +8,13 @@
 # результата или в logcat есть падение приложения.
 #
 # Запуск: bash mobile/vnxlogic/tool/emulator-smoke.sh <путь к APK>
+# Язык приложения — VNX_LOCALE (по умолчанию ru-RU; ещё en-US и tr-TR —
+# для скриншотов страниц Play на этих языках).
 set -u
 
 APK=${1:?нужен путь к APK}
 OUT=smoke
+LOCALE=${VNX_LOCALE:-ru-RU}
 PKG=com.vnxapps.logic
 ACTIVITY=com.vnxapps.vnxlogic.MainActivity
 mkdir -p "$OUT"
@@ -25,9 +28,12 @@ shot() {
   adb exec-out screencap -p > "$OUT/$(printf '%02d' "$n")-$1.png" 2>/dev/null
 }
 
+# Снимок разметки экрана. Старый файл сначала удаляем: если uiautomator не
+# успел (бывает на экране с бегущим таймером), читать прошлый экран нельзя.
 dump() {
+  adb shell rm -f /sdcard/ui.xml > /dev/null 2>&1
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null
+  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null || : > "$OUT/ui.xml"
 }
 
 # Найти на экране элемент, у которого text или content-desc подходит под
@@ -75,9 +81,14 @@ tap() {
   return 1
 }
 
+# Есть ли на экране текст по регулярному выражению; до трёх попыток.
 seen() {
-  dump
-  grep -qE "(text|content-desc)=\"[^\"]*($1)" "$OUT/ui.xml"
+  for _ in 1 2 3; do
+    dump
+    grep -qE "(text|content-desc)=\"[^\"]*($1)" "$OUT/ui.xml" && return 0
+    sleep 2
+  done
+  return 1
 }
 
 summary "## vnxLOGIC на эмуляторе"
@@ -90,15 +101,22 @@ fi
 summary "- установка: ок"
 
 adb shell settings put system screen_off_timeout 600000
-adb shell cmd locale set-app-locales "$PKG" --locales ru-RU > /dev/null 2>&1 || true
+adb shell cmd locale set-app-locales "$PKG" --locales "$LOCALE" > /dev/null 2>&1 || true
 adb logcat -c
 adb shell am start -W -n "$PKG/$ACTIVITY" > "$OUT/start.txt" 2>&1
 sleep 10
 shot home
 
-if seen 'Пройти тест'; then summary "- язык интерфейса: русский"; else summary "- язык интерфейса: английский"; fi
+if seen 'Пройти тест'; then summary "- язык интерфейса: русский"
+elif seen 'Teste başla'; then summary "- язык интерфейса: турецкий"
+else summary "- язык интерфейса: английский"; fi
+case $LOCALE in
+  ru-*) seen 'Пройти тест' || { echo "::error::Интерфейс не на русском ($LOCALE)."; fail=1; } ;;
+  tr-*) seen 'Teste başla' || { echo "::error::Интерфейс не на турецком ($LOCALE)."; fail=1; } ;;
+  en-*) seen 'Take the test' || { echo "::error::Интерфейс не на английском ($LOCALE)."; fail=1; } ;;
+esac
 
-tap 'Пройти тест|Take the test' && sleep 2 && shot test-first
+tap 'Пройти тест|Take the test|Teste başla' && sleep 2 && shot test-first
 # Отвечаем первым вариантом. После ответа сразу «Верно!» с разбором или
 # «Неверно» — тогда «Показать ответ»; потом «Дальше». Один снимок экрана на
 # шаг: что есть на экране, то и нажимаем, пока не появится результат.
@@ -106,10 +124,10 @@ taps=0
 feedback=0
 for _ in $(seq 1 90); do
   dump
-  r=$(find_ui 'Твой результат|Your result' \
-    '^(Дальше|Next|К результату|See the result)' \
-    '^(Показать ответ|Show answer)' \
-    '^(Вариант|Option) 1(:|$)')
+  r=$(find_ui 'Твой результат|Your result|Sonucun' \
+    '^(Дальше|Next|К результату|See the result|Devam|Sonuca git)' \
+    '^(Показать ответ|Show answer|Cevabı göster)' \
+    '^(Вариант|Option|Seçenek) 1(:|$)')
   [ -z "$r" ] && { sleep 2; continue; }
   step=${r%% *}
   [ "$step" = 0 ] && break
@@ -120,7 +138,7 @@ for _ in $(seq 1 90); do
     taps=$((taps + 1))
     sleep 1
     if [ $feedback = 0 ]; then
-      if seen 'Верно!|Correct!|Неверно|Incorrect'; then
+      if seen 'Верно!|Correct!|Неверно|Incorrect|Doğru!|Yanlış'; then
         summary "- после ответа сразу «Верно» или «Неверно»"
         feedback=1
         shot test-feedback
@@ -138,7 +156,7 @@ if [ $feedback = 0 ]; then
   fail=1
 fi
 sleep 2
-if seen 'Твой результат|Your result'; then
+if seen 'Твой результат|Your result|Sonucun'; then
   summary "- тест пройден до конца: результат показан (нажатий: $taps)"
   shot result
 else
@@ -147,32 +165,32 @@ else
   fail=1
 fi
 # Порядок рубрик в тесте случайный: первым в разборе может быть любая.
-tap '^1\. (Закон|Исключ|Достаточ|Что следует|Правила силлогизма|Рыцари|Вопросы автора|Law|Non-|Excluded|Sufficient|What follows|Syllogism|Knights|Author)' && sleep 2 && shot review
+tap '^1\. (Закон|Исключ|Достаточ|Что следует|Правила силлогизма|Рыцари|Вопросы автора|Law|Non-|Excluded|Sufficient|What follows|Syllogism|Knights|Author|Özdeşlik|Çelişmezlik|Üçüncü|Yeter sebep|Ne çıkar|Kıyas|Şövalyeler|Yazarın)' && sleep 2 && shot review
 adb shell input keyevent 4
 sleep 2
 shot home-best
 
 # Учебник для новичков: оглавление и глава о четырёх законах.
-tap 'Учебник логики|Logic textbook' && sleep 2 && shot textbook
-tap 'Четыре закона логики|The four laws of logic' && sleep 2 && shot chapter-laws
+tap 'Учебник логики|Logic textbook|Mantık ders kitabı' && sleep 2 && shot textbook
+tap 'Четыре закона логики|The four laws of logic|Mantığın dört ilkesi' && sleep 2 && shot chapter-laws
 adb shell input keyevent 4
 sleep 1
 adb shell input keyevent 4
 sleep 2
 
 # Первая рубрика всегда на экране; рыцари могут оказаться ниже края.
-tap 'Тренировка|Practice' && sleep 2 && shot training
-tap 'Закон тождества|Law of identity' && sleep 2 && shot lesson
-tap 'К задачам|To the puzzles' && sleep 2 && shot identity
-tap '^(Вариант|Option) 1(:|$)'
+tap 'Тренировка|Practice|Alıştırma' && sleep 2 && shot training
+tap 'Закон тождества|Law of identity|Özdeşlik ilkesi' && sleep 2 && shot lesson
+tap 'К задачам|To the puzzles|Bulmacalara' && sleep 2 && shot identity
+tap '^(Вариант|Option|Seçenek) 1(:|$)'
 sleep 2
-if seen 'Верно!|Correct!'; then
+if seen 'Верно!|Correct!|Doğru!'; then
   summary "- тренировка: верный ответ — «Верно!» и разбор"
   shot correct
-elif seen 'Неверно|Incorrect'; then
+elif seen 'Неверно|Incorrect|Yanlış'; then
   summary "- тренировка: неверный ответ — «Неверно», можно ещё раз или показать ответ"
   shot incorrect
-  tap '^(Показать ответ|Show answer)' && sleep 2 && shot answer-shown
+  tap '^(Показать ответ|Show answer|Cevabı göster)' && sleep 2 && shot answer-shown
 else
   echo "::error::В тренировке после ответа нет «Верно» или «Неверно»."
   shot no-feedback
