@@ -82,8 +82,9 @@ https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxlogic-apk/vnxLOGIC
 - скриншоты телефона 1080×1920 — `phone-screenshots-en-US/`,
   `phone-screenshots-ru-RU/`, `phone-screenshots-tr-TR/` (по 7 шт.);
 - баннер Android TV 1280×720 и скриншоты ТВ 1920×1080 —
-  `tv-banner-1280x720.png`, `tv-screenshots-ru-RU/`, `tv-screenshots-tr-TR/`
+  `tv-banner-1280x720.png`, `tv-screenshots-en-US/`, `tv-screenshots-ru-RU/`,
+  `tv-screenshots-tr-TR/`
   (по 5 шт.).
 
 Сняты на эмуляторах в CI со сборки 0.8.0 (512264), PNG без прозрачности.
-Английские скриншоты ТВ добавятся сюда же.
+Все скриншоты — на трёх языках.

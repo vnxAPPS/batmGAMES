@@ -17,8 +17,8 @@ vnxLOGIC — картинки для Google Play Console
 
 Android TV — только когда добавим тип устройства Android TV:
   Баннер (один на все языки) ... tv-banner-1280x720.png
-  Скриншоты ТВ ................. tv-screenshots-ru-RU/, tv-screenshots-tr-TR/
-                                  (английские ТВ — добавятся)
+  Скриншоты ТВ ................. tv-screenshots-en-US/, tv-screenshots-ru-RU/,
+                                  tv-screenshots-tr-TR/ (по 5 шт.)
 
 Скриншоты планшетов и Chromebook не обязательны.
 Все файлы — PNG без прозрачности, размеры по требованиям Play.
