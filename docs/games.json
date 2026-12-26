@@ -141,6 +141,23 @@
       "badge": "new"
     },
     {
+      "slug": "sysadmin",
+      "type": "app",
+      "status": "live",
+      "url": "sysadmin/play/",
+      "title": { "ru": "Симулятор сисадмина", "en": "Sysadmin Simulator" },
+      "description": {
+        "ru": "Офис, сервер, звонки и консоль Linux: выживи три дня админом. Нужна клавиатура.",
+        "en": "An office, a server, phone calls and a Linux console: survive three days as the admin. Needs a keyboard."
+      },
+      "emoji": "🖥",
+      "icon": "sysadmin/logo.png",
+      "color": "#2FA08A",
+      "category": "puzzle",
+      "badge": "new",
+      "studio": "Ксан · порт Timur Seyidov"
+    },
+    {
       "slug": "fnf-beat",
       "type": "module",
       "status": "soon",
