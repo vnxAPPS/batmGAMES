@@ -136,8 +136,27 @@ def store():
     mark = logo(300)
     icon.alpha_composite(mark, (106, 106))
     icon.convert("RGB").save(STORE / "icon-512.png")
+    features()
 
-    # Обложка 1024×500.
+
+# Обложка 1024×500 на каждый язык страницы в Play: английская — основная
+# (её видят все страны без своего перевода), русская и турецкая — для
+# переводов страницы.
+FEATURE_TEXT = {
+    "en": ("Math riddles", "60 levels · no ads · works offline"),
+    "ru": ("Математические загадки", "60 уровней · без рекламы · без интернета"),
+    "tr": ("Matematik bilmeceleri", "60 seviye · reklam yok · internetsiz çalışır"),
+}
+
+
+def features():
+    STORE.mkdir(exist_ok=True)
+    for lang, (title, line) in FEATURE_TEXT.items():
+        name = "feature-1024x500.png" if lang == "en" else f"feature-1024x500-{lang}.png"
+        feature(title, line).save(STORE / name)
+
+
+def feature(title, line):
     w, h = 1024, 500
     fg = vgradient(w, h, NAVY_TOP, NAVY_BOTTOM).convert("RGBA")
     glow(fg, (180, 90), 300, MINT, 70)
@@ -149,9 +168,15 @@ def store():
     d.text((x, 200), "vnx", font=font(96, 500), fill=DIM, anchor="ls")
     vnx_w = d.textlength("vnx", font=font(96, 500))
     d.text((x + vnx_w, 200), "MATH", font=font(96, 800), fill=MINT, anchor="ls")
-    d.text((x, 270), "Математические загадки", font=font(40, 700), fill=TEXT, anchor="ls")
-    d.text((x, 325), "60 уровней · без рекламы · без интернета", font=font(26, 600), fill=DIM, anchor="ls")
-    fg.convert("RGB").save(STORE / "feature-1024x500.png")
+    # Строки не длиннее правого поля: шрифт уменьшается, пока не влезет.
+    def fit(text, size, weight):
+        while d.textlength(text, font=font(size, weight)) > w - x - 40:
+            size -= 1
+        return font(size, weight)
+
+    d.text((x, 270), title, font=fit(title, 40, 700), fill=TEXT, anchor="ls")
+    d.text((x, 325), line, font=fit(line, 26, 600), fill=DIM, anchor="ls")
+    return fg.convert("RGB")
 
 
 def tv():
@@ -220,9 +245,12 @@ def ios():
 if __name__ == "__main__":
     import sys
 
-    # «tv» — только баннеры телевизора, остальные картинки не трогаем.
+    # «tv» — только баннеры телевизора, «features» — только обложки Play,
+    # остальные картинки не трогаем.
     if sys.argv[1:] == ["tv"]:
         tv()
+    elif sys.argv[1:] == ["features"]:
+        features()
     elif sys.argv[1:] == ["ios"]:
         ios()
     else:
