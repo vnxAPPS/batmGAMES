@@ -73,18 +73,17 @@ VPN на телефоне выключен.
 **Всё одним архивом:**
 https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxlogic-apk/vnxLOGIC-play.zip
 
-То же по файлам — в папке `store/`, что куда загружать — в
-`store/README.txt`:
+То же по файлам — в папке `store/`. В начале имени каждого файла — язык
+страницы, куда его загружать (`en-US`, `ru-RU`, `tr-TR`; `ALL` — один на
+все языки), что куда — в `store/README.txt`:
 
-- значок 512×512 — `icon-512.png`;
-- обложка 1024×500 на каждый язык страницы — `feature-en-US.png`,
-  `feature-ru-RU.png`, `feature-tr-TR.png`;
-- скриншоты телефона 1080×1920 — `phone-screenshots-en-US/`,
-  `phone-screenshots-ru-RU/`, `phone-screenshots-tr-TR/` (по 7 шт.);
+- значок 512×512 — `ALL-icon-512.png`;
+- обложка 1024×500 — `en-US-feature.png`, `ru-RU-feature.png`,
+  `tr-TR-feature.png`;
+- скриншоты телефона 1080×1920 — `en-US-phone/`, `ru-RU-phone/`,
+  `tr-TR-phone/` (по 7 шт.);
 - баннер Android TV 1280×720 и скриншоты ТВ 1920×1080 —
-  `tv-banner-1280x720.png`, `tv-screenshots-en-US/`, `tv-screenshots-ru-RU/`,
-  `tv-screenshots-tr-TR/`
+  `ALL-tv-banner-1280x720.png`, `en-US-tv/`, `ru-RU-tv/`, `tr-TR-tv/`
   (по 5 шт.).
 
-Сняты на эмуляторах в CI со сборки 0.8.0 (512264), PNG без прозрачности.
-Все скриншоты — на трёх языках.
+Сняты на эмуляторах в CI со сборки 0.8.0, PNG без прозрачности.
