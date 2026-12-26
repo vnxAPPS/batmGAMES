@@ -6,10 +6,13 @@
 # страницы приложения (раздел Android TV в Google Play).
 #
 # Запуск: bash mobile/vnxlogic/tool/emulator-smoke-tv.sh <путь к APK>
+# Язык приложения — VNX_LOCALE (по умолчанию ru-RU; ещё en-US и tr-TR —
+# для скриншотов страниц Play на этих языках).
 set -u
 
 APK=${1:?нужен путь к APK}
 OUT=smoke-tv
+LOCALE=${VNX_LOCALE:-ru-RU}
 PKG=com.vnxapps.logic
 ACTIVITY=com.vnxapps.vnxlogic.MainActivity
 mkdir -p "$OUT"
@@ -23,9 +26,12 @@ shot() {
   adb exec-out screencap -p > "$OUT/tv-$(printf '%02d' "$n")-$1.png" 2>/dev/null
 }
 
+# Снимок разметки экрана. Старый файл сначала удаляем: если uiautomator не
+# успел (бывает на экране с бегущим таймером), читать прошлый экран нельзя.
 dump() {
+  adb shell rm -f /sdcard/ui.xml > /dev/null 2>&1
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null
+  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null || : > "$OUT/ui.xml"
 }
 
 seen() {
@@ -90,11 +96,11 @@ else
 fi
 
 adb shell settings put system screen_off_timeout 600000
-adb shell cmd locale set-app-locales "$PKG" --locales ru-RU > /dev/null 2>&1 || true
+adb shell cmd locale set-app-locales "$PKG" --locales "$LOCALE" > /dev/null 2>&1 || true
 adb logcat -c
 adb shell am start -W -a android.intent.action.MAIN \
   -c android.intent.category.LEANBACK_LAUNCHER -n "$PKG/$ACTIVITY" > "$OUT/start.txt" 2>&1
-if ! wait_for 'Пройти тест|Take the test'; then
+if ! wait_for 'Пройти тест|Take the test|Teste başla'; then
   echo "::error::Главный экран не открылся."
   shot no-home
   fail=1
@@ -117,11 +123,18 @@ else
   echo "::error::Экран не горизонтальный: $size"
   fail=1
 fi
-if seen 'Пройти тест'; then summary "- язык интерфейса: русский"; else summary "- язык интерфейса: английский"; fi
+if seen 'Пройти тест'; then summary "- язык интерфейса: русский"
+elif seen 'Teste başla'; then summary "- язык интерфейса: турецкий"
+else summary "- язык интерфейса: английский"; fi
+case $LOCALE in
+  ru-*) seen 'Пройти тест' || { echo "::error::Интерфейс не на русском ($LOCALE)."; fail=1; } ;;
+  tr-*) seen 'Teste başla' || { echo "::error::Интерфейс не на турецком ($LOCALE)."; fail=1; } ;;
+  en-*) seen 'Take the test' || { echo "::error::Интерфейс не на английском ($LOCALE)."; fail=1; } ;;
+esac
 
 # «Пройти тест» выбрано сразу — «ОК».
 key 23
-if wait_for 'Вопрос 1 из|Question 1 of'; then
+if wait_for 'Вопрос 1 из|Question 1 of|Soru 1 /'; then
   summary "- «ОК» на «Пройти тест»: открылся первый вопрос"
   shot question1
 else
@@ -137,14 +150,14 @@ key 23
 sleep 2
 # Сразу ответ. Верно — фокус на «Дальше». Неверно — на «Попробовать ещё
 # раз»; вниз — «Показать ответ», «ОК» — разбор, фокус на «Дальше».
-if wait_for 'Верно!|Correct!|Неверно|Incorrect'; then
+if wait_for 'Верно!|Correct!|Неверно|Incorrect|Doğru!|Yanlış'; then
   summary "- ответ пультом: сразу «Верно» или «Неверно»"
   shot feedback
-  if ! seen 'Верно!|Correct!'; then
-    if seen 'Попробовать ещё раз|Try again'; then key 20; fi
+  if ! seen 'Верно!|Correct!|Doğru!'; then
+    if seen 'Попробовать ещё раз|Try again|Bir daha dene'; then key 20; fi
     key 23
     sleep 1
-    if wait_for 'Верный ответ|Right answer'; then
+    if wait_for 'Верный ответ|Right answer|Doğru cevap'; then
       summary "- «Показать ответ» с пульта: ответ и разбор"
       shot answer-shown
     else
@@ -158,7 +171,7 @@ else
   shot no-feedback
   fail=1
 fi
-if wait_for 'Вопрос 2 из|Question 2 of'; then
+if wait_for 'Вопрос 2 из|Question 2 of|Soru 2 /'; then
   summary "- «Дальше» с пульта: второй вопрос"
   shot question2
 else
@@ -169,7 +182,7 @@ fi
 
 # «Назад» спрашивает, выйти ли; «Остаться» выбрано, вниз — «Выйти».
 key 4
-if wait_for 'Выйти из теста|Leave the test'; then
+if wait_for 'Выйти из теста|Leave the test|Testten çıkılsın'; then
   summary "- «Назад» в тесте спрашивает подтверждение"
   shot leave
   key 20
@@ -178,10 +191,10 @@ else
   echo "::error::Нет вопроса перед выходом из теста."
   fail=1
 fi
-if wait_for 'Пройти тест|Take the test'; then
+if wait_for 'Пройти тест|Take the test|Teste başla'; then
   key 20
   key 23
-  if wait_for 'Закон тождества|Law of identity'; then
+  if wait_for 'Закон тождества|Law of identity|Özdeşlik ilkesi'; then
     summary "- тренировка открывается с пульта"
     shot training
   else
@@ -195,10 +208,10 @@ sleep 2
 # vnxCONNECT: «Настройки» → vnxCONNECT. Два «телефона» подключаются к
 # серверу внутри приложения через проброс порта, «ОК» на пульте начинает
 # игру, телефоны отвечают, телевизор показывает итог раунда.
-if tap_ui 'Настройки|Settings' && wait_for 'vnxCONNECT'; then
+if tap_ui 'Настройки|Settings|Ayarlar' && wait_for 'vnxCONNECT'; then
   tap_ui 'vnxCONNECT'
   # Пока телефонов нет, кнопка пишет «Ждём игроков…».
-  if wait_for 'Ждём игроков|Waiting for players'; then
+  if wait_for 'Ждём игроков|Waiting for players|Oyuncular bekleniyor'; then
     summary "- vnxCONNECT: QR-код и адрес для телефонов на экране"
     shot connect-lobby
     adb forward tcp:55555 tcp:55555 > /dev/null
@@ -210,17 +223,22 @@ if tap_ui 'Настройки|Settings' && wait_for 'vnxCONNECT'; then
     fi
     node mobile/vnxlogic/tool/connect-phones.mjs 55555 > "$OUT/phones.log" 2>&1 &
     phones=$!
-    if wait_for 'Боря' && wait_for 'Аня'; then
+    case $LOCALE in
+      en-*) p1=Anna p2=Ben ;;
+      tr-*) p1='Ayşe' p2=Emre ;;
+      *) p1='Аня' p2='Боря' ;;
+    esac
+    if wait_for "$p2" && wait_for "$p1"; then
       summary "- два телефона в лобби"
       shot connect-players
       key 23
-      if wait_for 'Вопрос 1 из|Question 1 of'; then
+      if wait_for 'Вопрос 1 из|Question 1 of|Soru 1 /'; then
         shot connect-question
-        if wait_for 'Первым верно|First correct|Никто не ответил|Nobody got'; then
+        if wait_for 'Первым верно|First correct|Никто не ответил|Nobody got|İlk doğru|Kimse doğru'; then
           summary "- «ОК» на пульте начал игру, ответы с телефонов приняты, итог раунда"
           shot connect-result
           # Ведущий жмёт «Дальше» на телефоне — пульт не нужен.
-          if wait_for 'Вопрос 2 из|Question 2 of'; then
+          if wait_for 'Вопрос 2 из|Question 2 of|Soru 2 /'; then
             summary "- ведущий перешёл ко второму вопросу со своего телефона"
             shot connect-question2
           else
@@ -260,7 +278,7 @@ fi
 # побольше встаёт поверх новой как «обновление»).
 key 4
 sleep 2
-if tap_ui 'О приложении|About' && wait_for 'Версия [0-9]|Version [0-9]'; then
+if tap_ui 'О приложении|About|Uygulama hakkında' && wait_for 'Версия [0-9]|Version [0-9]|Sürüm [0-9]'; then
   ver=$(grep -oE '(Версия|Version) [0-9][^"]*' "$OUT/ui.xml" | head -1)
   summary "- «О приложении»: $ver"
   shot about

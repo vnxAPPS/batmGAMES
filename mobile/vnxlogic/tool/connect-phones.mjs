@@ -5,7 +5,12 @@
 // Нужен Node 22 (WebSocket).
 // Запуск: node connect-phones.mjs [порт]
 const port = process.argv[2] ?? '55555';
-const names = ['Аня', 'Боря'];
+// Имена игроков — по языку прогона (VNX_LOCALE), чтобы скриншоты ТВ для
+// страниц Play на английском и турецком не были с русскими именами.
+const names = {
+  en: ['Anna', 'Ben'],
+  tr: ['Ayşe', 'Emre'],
+}[(process.env.VNX_LOCALE ?? 'ru').slice(0, 2)] ?? ['Аня', 'Боря'];
 
 function phone(name, option, delay) {
   return new Promise((resolve, reject) => {
