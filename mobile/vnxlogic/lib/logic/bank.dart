@@ -1566,7 +1566,7 @@ const _knights = <Question>[
     ],
     explanation: Tr(
       'Если бы Боря был рыцарем, рыцарем была бы и Аня — но она называет его лжецом. Значит, Боря лжёт, а Аня сказала правду.',
-      'If Boris were a knight, Anna would be one too — yet she calls him a knave. So Boris lies and Anna told the truth.',
+      'If Boris were a knight, Anna would be one too — yet she calls him a knave. So Boris lies, and Anna tells the truth.',
       'Burak şövalye olsaydı Ayşe de şövalye olurdu — oysa Ayşe ona yalancı diyor. Demek ki Burak yalan söylüyor, Ayşe doğruyu söyledi.',
     ),
   ),
@@ -1589,7 +1589,7 @@ const _knights = <Question>[
     ],
     explanation: Tr(
       'Рыцарь не назовёт себя лжецом, значит, Аня лжёт. Тогда «мы оба лжецы» — ложь, и Боря рыцарь.',
-      'A knight never calls himself a knave, so Anna lies. Then “we are both knaves” is false, and Boris is a knight.',
+      'A knight would never call herself a knave, so Anna lies. Then “Boris and I are both knaves” is false — and since Anna is a knave, Boris is a knight.',
       'Bir şövalye kendine asla yalancı demez, demek ki Ayşe yalan söylüyor. O zaman “ikimiz de yalancıyız” yanlış ve Burak bir şövalye.',
     ),
   ),
@@ -1612,7 +1612,7 @@ const _knights = <Question>[
     ],
     explanation: Tr(
       'Если Аня лжёт, её слова были бы правдой — противоречие. Значит, Аня рыцарь, и лжец среди них — Боря.',
-      'If Anna lied, her words would be true — a contradiction. So Anna is a knight, and the knave is Boris.',
+      'If Anna were a knave, her words would be true — a contradiction. So Anna is a knight, and the knave is Boris.',
       'Ayşe yalan söyleseydi sözleri doğru olurdu — çelişki. Demek ki Ayşe şövalye, yalancı ise Burak.',
     ),
   ),
@@ -1628,7 +1628,7 @@ const _knights = <Question>[
         SameKind(0, 1),
         Tr(
           'Аня: «Мы с Борей одного типа».',
-          'Anna: “Boris and I are the same kind.”',
+          'Anna: “Boris and I are of the same kind.”',
           'Ayşe: “Burak’la aynı türdeniz.”',
         ),
       ),
@@ -1692,7 +1692,7 @@ const _knights = <Question>[
         SameKind(0, 1),
         Tr(
           'Аня: «Мы с Борей одного типа».',
-          'Anna: “Boris and I are the same kind.”',
+          'Anna: “Boris and I are of the same kind.”',
           'Ayşe: “Burak’la aynı türdeniz.”',
         ),
       ),
@@ -1708,7 +1708,7 @@ const _knights = <Question>[
     ],
     explanation: Tr(
       'Если Аня лжёт, то они разного типа, и Боря — рыцарь; но рыцарь не назвал бы лжеца рыцарем. Значит, Аня рыцарь, а Боря одного с ней типа.',
-      'If Anna lied, they would differ and Boris would be a knight; but a knight would not call a knave a knight. So Anna is a knight, and Boris is her kind.',
+      'If Anna lied, they would differ and Boris would be a knight; but a knight would not call a knave a knight. So Anna is a knight, and Boris, being of the same kind, is one too.',
       'Ayşe yalan söyleseydi farklı türden olurlardı ve Burak şövalye olurdu; ama bir şövalye bir yalancıya şövalye demez. Demek ki Ayşe şövalye, Burak da onunla aynı türden.',
     ),
   ),
@@ -1754,7 +1754,7 @@ const _knights = <Question>[
     ],
     explanation: Tr(
       'Вика заодно с Аней, Боря против. Если Аня рыцарь, то рыцарь и Вика — но Аня назвала Вику лжецом. Значит, Аня и Вика лгут, а Боря прав.',
-      'Vika backs Anna, Boris opposes her. If Anna were a knight, so would Vika be — but Anna called Vika a knave. So Anna and Vika lie, and Boris is right.',
+      'Vika backs Anna; Boris opposes her. If Anna were a knight, Vika would be one too — but Anna called Vika a knave. So Anna and Vika lie, and Boris tells the truth.',
       'Ceren Ayşe’yi destekliyor, Burak ona karşı çıkıyor. Ayşe şövalye olsaydı Ceren de şövalye olurdu — ama Ayşe Ceren’e yalancı dedi. Demek ki Ayşe ile Ceren yalan söylüyor, Burak haklı.',
     ),
   ),
@@ -1778,7 +1778,7 @@ const _knights = <Question>[
         SameKind(0, 2),
         Tr(
           'Боря: «Аня и Вика одного типа».',
-          'Boris: “Anna and Vika are the same kind.”',
+          'Boris: “Anna and Vika are of the same kind.”',
           'Burak: “Ayşe ile Ceren aynı türden.”',
         ),
       ),
@@ -1852,7 +1852,7 @@ const _knights = <Question>[
     ],
     explanation: Tr(
       'Аня и Вика разного типа, поэтому обе рыцарями быть не могут — Боря солгал. Вика назвала его лжецом и сказала правду, значит, она рыцарь, а Аня лжёт.',
-      'Anna and Vika are of different kinds, so they cannot both be knights — Boris lied. Vika called him a knave and told the truth, so she is a knight and Anna lies.',
+      'Anna calls Vika a knave, so the two are of different kinds and cannot both be knights — Boris lied. Vika called him a knave and told the truth, so she is a knight and Anna lies.',
       'Ayşe ile Ceren farklı türden, bu yüzden ikisi birden şövalye olamaz — Burak yalan söyledi. Ceren ona yalancı dedi ve doğruyu söyledi; demek ki Ceren şövalye, Ayşe yalan söylüyor.',
     ),
   ),
@@ -1901,7 +1901,7 @@ const _knights = <Question>[
     ],
     explanation: Tr(
       'Лжец не может сказать «среди нас есть лжец» — это была бы правда. Значит, Аня рыцарь. Тогда Вика солгала, а Боря, ручаясь за Вику, тоже лжёт.',
-      'A knave cannot say “one of us is a knave” — that would be true. So Anna is a knight. Then Vika lied, and Boris, vouching for Vika, lies too.',
+      'A knave cannot say “at least one of us is a knave” — from a knave, that would be true. So Anna is a knight. Then Vika lied, and Boris, vouching for Vika, lies too.',
       'Bir yalancı “birimiz yalancı” diyemez — bu doğru olurdu. Demek ki Ayşe şövalye. O zaman Ceren yalan söyledi, Ceren’e kefil olan Burak da yalan söylüyor.',
     ),
   ),
