@@ -72774,15 +72774,12 @@ return A.aqL(B.a5,A.an4(new A.bI(B.Jf,A.bA(p.c,o,o,o,A.bK(n*0.42,800,l),o),o),B.
 A.U7.prototype={
 I(a){return A.q1(new A.ajt(this))}}
 A.ajt.prototype={
-$2(a,b){var s,r,q,p,o,n,m,l=this.a,k=l.c.a,j=k.length
-j=j<=5?j:4
-s=Math.min(68,(b.b-(j-1)*12)/j)
-r=A.a([],t.p)
-for(q=k.length,l=l.d,p=0;p<k.length;k.length===q||(0,A.p)(k),++p){o=k[p]
-n=o==null
-if(n)m=l.length===0?"?":l
-else m=A.i(o)
-r.push(new A.iw(m,n,s,!0,!1,null))}return A.ady(B.lU,r,null,12,12)},
+$2(a,b){var s,r,q,p,o,n=this.a,m=n.c.a,l=m.length,k=l<=5||(b.b-(l-1)*12)/l>=52?l:4,j=Math.min(68,(b.b-(k-1)*12)/k),i=A.a([],t.p)
+for(s=m.length,n=n.d,r=0;r<m.length;m.length===s||(0,A.p)(m),++r){q=m[r]
+p=q==null
+if(p)o=n.length===0?"?":n
+else o=A.i(q)
+i.push(new A.iw(o,p,j,!0,!1,null))}return A.ady(B.lU,i,null,12,12)},
 $S:485}
 A.T2.prototype={
 I(a){return A.q1(new A.aie(this))},
