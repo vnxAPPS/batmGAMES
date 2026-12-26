@@ -135,7 +135,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('How to join'), findsOneWidget);
-      expect(find.textContaining('4. When everyone is here'), findsOneWidget);
+      expect(find.textContaining('4. When everyone is in'), findsOneWidget);
       expect(find.byKey(const Key('unverified')), findsNothing);
       expect(find.text('Players: 0 of 8'), findsOneWidget);
       expect(find.text('Waiting for players…'), findsOneWidget);
