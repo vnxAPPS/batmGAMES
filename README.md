@@ -79,10 +79,11 @@ https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxlogic-apk/vnxLOGIC
 - значок 512×512 — `icon-512.png`;
 - обложка 1024×500 на каждый язык страницы — `feature-en-US.png`,
   `feature-ru-RU.png`, `feature-tr-TR.png`;
-- скриншоты телефона 1080×1920 — `phone-screenshots/` (7 шт., пока
-  русские);
+- скриншоты телефона 1080×1920 — `phone-screenshots-en-US/`,
+  `phone-screenshots-ru-RU/`, `phone-screenshots-tr-TR/` (по 7 шт.);
 - баннер Android TV 1280×720 и скриншоты ТВ 1920×1080 —
-  `tv-banner-1280x720.png`, `tv-screenshots/` (5 шт., пока русские).
+  `tv-banner-1280x720.png`, `tv-screenshots-ru-RU/`, `tv-screenshots-tr-TR/`
+  (по 5 шт.).
 
 Сняты на эмуляторах в CI со сборки 0.8.0 (512264), PNG без прозрачности.
-Английские и турецкие скриншоты добавятся сюда же.
+Английские скриншоты ТВ добавятся сюда же.
