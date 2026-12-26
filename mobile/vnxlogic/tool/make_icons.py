@@ -152,7 +152,7 @@ def store():
 # (её видят все страны без своего перевода), русская и турецкая — для
 # переводов страницы.
 FEATURE_TEXT = {
-    "en": ("Logic on four laws", "textbook · syllogisms · knights and knaves"),
+    "en": ("Logic built on four laws", "textbook · syllogisms · knights and knaves"),
     "ru": ("Логика на четырёх законах", "учебник · силлогизмы · рыцари и лжецы"),
     "tr": ("Dört ilkeye dayalı mantık", "ders kitabı · kıyaslar · şövalyeler ve yalancılar"),
 }

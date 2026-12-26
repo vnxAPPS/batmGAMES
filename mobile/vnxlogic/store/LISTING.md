@@ -61,7 +61,7 @@
 > vnxLOGIC — logic for people who love to think.
 >
 > Four laws that every piece of reasoning rests on: identity,
-> non-contradiction, excluded middle and sufficient reason. Each rubric has a
+> non-contradiction, excluded middle and sufficient reason. Each topic has a
 > short lesson and puzzles with detailed explanations.
 >
 > Never studied logic? Start with the textbook: six short chapters in plain
