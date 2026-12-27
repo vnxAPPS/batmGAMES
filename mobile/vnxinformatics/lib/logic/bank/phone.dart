@@ -977,9 +977,9 @@ const phone = <Question>[
       ),
     ],
     why: Tr(
-      "Наведите камеру на код, и появится ссылка. Прежде чем открыть её, посмотрите на адрес. Так же гости подключаются к вечеринкам vnxCONNECT.",
-      "Point the camera at the code and a link appears. Check the address before opening it. That is also how guests join vnxCONNECT parties.",
-      "Kamerayı koda doğrultun, bir bağlantı çıkar. Açmadan önce adrese bakın. Misafirler vnxCONNECT partilerine de böyle katılır.",
+      "Наведите камеру на код, и появится ссылка. Прежде чем открыть её, посмотрите на адрес. Так же гости подключаются к вечеринкам vnxAIRconnect.",
+      "Point the camera at the code and a link appears. Check the address before opening it. That is also how guests join vnxAIRconnect parties.",
+      "Kamerayı koda doğrultun, bir bağlantı çıkar. Açmadan önce adrese bakın. Misafirler vnxAIRconnect partilerine de böyle katılır.",
     ),
   ),
   Question.odd(

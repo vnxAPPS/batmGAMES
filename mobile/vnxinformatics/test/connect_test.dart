@@ -65,19 +65,19 @@ void _size(WidgetTester tester, Size size) {
 }
 
 void main() {
-  testWidgets('vnxCONNECT is hidden in settings, one tap from the home gear', (
+  testWidgets('vnxAIRconnect is hidden in settings, one tap from the home gear', (
     tester,
   ) async {
     _still(tester);
     _size(tester, const Size(411, 731));
     await tester.pumpWidget(await _app(const HomeScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('vnxCONNECT'), findsNothing, reason: 'hidden by default');
+    expect(find.text('vnxAIRconnect'), findsNothing, reason: 'hidden by default');
     await tester.tap(find.byKey(const Key('settings')));
     await tester.pumpAndSettle();
     expect(connectAvailable, isTrue, reason: 'tests run where dart:io is');
     expect(find.byKey(const Key('vnxconnect')), findsOneWidget);
-    expect(find.text('vnxCONNECT'), findsOneWidget);
+    expect(find.text('vnxAIRconnect'), findsOneWidget);
 
     // На телефоне — не второй QR-код, а вход в игру на телевизоре.
     await tester.tap(find.byKey(const Key('vnxconnect')));
@@ -418,7 +418,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(lastScreenKey), '192.168.31.213:55555');
 
-      // Вышли из игры, снова открыли vnxCONNECT: одна кнопка — и обратно.
+      // Вышли из игры, снова открыли vnxAIRconnect: одна кнопка — и обратно.
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
         ResultsScope(

@@ -14,7 +14,7 @@ bool isPrivateIPv4(String ip) {
 /// Порт экрана, если в адресе его нет.
 const defaultScreenPort = 55555;
 
-/// Адрес экрана vnxCONNECT, как его набрали на телефоне: «192.168.31.213:55555»,
+/// Адрес экрана vnxAIRconnect, как его набрали на телефоне: «192.168.31.213:55555»,
 /// «http://192.168.31.213:55555/» или без порта. `null` — это не адрес
 /// в домашней сети.
 ({String ip, int port})? parseScreenAddress(String text) {
@@ -29,7 +29,7 @@ const defaultScreenPort = 55555;
   return (ip: ip, port: port);
 }
 
-/// Спросить экран vnxCONNECT по адресу в домашней сети, кто отвечает на
+/// Спросить экран vnxAIRconnect по адресу в домашней сети, кто отвечает на
 /// [port]. Это единственное исходящее подключение пакета, и оно только
 /// внутри дома: адрес обязан быть частным (192.168…, 10…, 172.16–31…) или
 /// своим (127.0.0.1) — в интернет так не выйти. Возвращает ответ экрана или
@@ -60,6 +60,6 @@ Future<String?> lanCheck(String ip, int port) async {
 
 bool _allowed(String ip) => ip == '127.0.0.1' || isPrivateIPv4(ip);
 
-/// Отвечает ли по этому адресу экран vnxCONNECT (любой запуск).
+/// Отвечает ли по этому адресу экран vnxAIRconnect (любой запуск).
 Future<bool> isScreen(String ip, int port) async =>
     (await lanCheck(ip, port))?.contains('vnxc-ok') ?? false;

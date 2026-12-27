@@ -7,7 +7,7 @@ import 'room.dart';
 /// Шрифт игры: размер, толщина, цвет — как `font()` в каждой игре серии.
 typedef PartyFont = TextStyle Function(double size, int weight, {Color color});
 
-/// Цвета и шрифт игры для общих частей экрана vnxCONNECT: у каждой игры
+/// Цвета и шрифт игры для общих частей экрана vnxAIRconnect: у каждой игры
 /// свой акцент (vnxLOGIC — фиолетовый, vnxMATH — мятный, vnxBIOLOGY —
 /// зелёный), а вид таблицы и адреса — один на всю серию.
 class PartyLook {

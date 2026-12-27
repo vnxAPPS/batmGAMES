@@ -7,7 +7,7 @@ import '../screens/page.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
-/// Адрес экрана vnxCONNECT, как его набрали: «192.168.31.213:55555»,
+/// Адрес экрана vnxAIRconnect, как его набрали: «192.168.31.213:55555»,
 /// «http://192.168.31.213:55555/» или без порта (тогда 55555). Только
 /// домашняя сеть. Копия `parseScreenAddress` из пакета vnx_connect: сам
 /// пакет в веб-сборку не попадает (в нём сервер на dart:io).
@@ -27,7 +27,7 @@ import '../widgets/common.dart';
   return (ip: m[1]!, port: port);
 }
 
-/// vnxCONNECT в веб-версии на batmGAMES. Сервер в браузере не запустить,
+/// vnxAIRconnect в веб-версии на batmGAMES. Сервер в браузере не запустить,
 /// поэтому игру ведёт телевизор с приложением, а этот телефон — пульт.
 /// Главное для iPhone, где приложения пока нет: камера iPhone сама читает
 /// QR-код с телевизора и открывает пульт в Safari. Отсюда — тот же путь
@@ -112,7 +112,7 @@ class _WebJoinScreenState extends State<WebJoinScreen> {
       _Status.failed => (l.joinNoBrowser(_url), Palette.amber),
     };
     return PageFrame(
-      title: 'vnxCONNECT',
+      title: 'vnxAIRconnect',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
