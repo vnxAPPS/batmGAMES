@@ -40,7 +40,7 @@ English (United States) – en-US. Русская страница при это
 > • Five kinds of puzzles: number sequences, sum pyramids, shape equations,
 >   grids and triangles
 > • A hint on every level if you get stuck
-> • vnxCONNECT: play together — the riddle on the TV, answers from phones.
+> • vnxAIRconnect: play together — the riddle on the TV, answers from phones.
 >   Same Wi-Fi, nothing to install on the phones
 > • In English, Russian and Turkish
 > • No ads and no in-app purchases
@@ -68,7 +68,7 @@ English (United States) – en-US. Русская страница при это
 > • Пять видов задач: числовые ряды, пирамиды сумм, уравнения с фигурами,
 >   таблицы и треугольники
 > • Подсказка на каждом уровне, если застрял
-> • vnxCONNECT: играйте компанией — загадка на экране телевизора, ответы
+> • vnxAIRconnect: играйте компанией — загадка на экране телевизора, ответы
 >   с телефонов. Нужен общий Wi-Fi, на телефоны ничего ставить не нужно
 > • На русском, английском и турецком
 > • Без рекламы и покупок внутри
@@ -95,7 +95,7 @@ English (United States) – en-US. Русская страница при это
 > • Beş tür bulmaca: sayı dizileri, toplam piramitleri, şekilli denklemler,
 >   tablolar ve üçgenler
 > • Takılırsan her seviyede ipucu
-> • vnxCONNECT: hep birlikte oyna — bilmece televizyonda, cevaplar
+> • vnxAIRconnect: hep birlikte oyna — bilmece televizyonda, cevaplar
 >   telefonlardan. Aynı Wi-Fi yeterli, telefonlara bir şey kurmaya gerek yok
 > • Türkçe, İngilizce ve Rusça
 > • Reklam ve uygulama içi satın alma yok
@@ -182,7 +182,7 @@ Google «Для всей семьи»: проверка дольше и стро
 >
 > Приложение работает без интернета, не содержит рекламы, аналитики и
 > сторонних сервисов отслеживания, не требует регистрации. Функция
-> vnxCONNECT на время игры принимает телефоны из вашей домашней Wi-Fi-сети;
+> vnxAIRconnect на время игры принимает телефоны из вашей домашней Wi-Fi-сети;
 > имена и ответы игроков хранятся только в памяти устройства до конца игры.
 >
 > Прогресс игры (какие уровни решены) хранится только на вашем устройстве и

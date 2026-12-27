@@ -47,7 +47,7 @@ List<Question> partyQuestions(List<String> seen, [math.Random? random]) {
       .toList();
 }
 
-/// Цвета vnxLOGIC для общих частей экрана vnxCONNECT.
+/// Цвета vnxLOGIC для общих частей экрана vnxAIRconnect.
 const partyLook = PartyLook(
   font: font,
   accent: Palette.accent,
@@ -99,7 +99,7 @@ class PartyController {
   Future<void> stop() => host.stop();
 }
 
-/// vnxCONNECT в vnxLOGIC: вопрос на экране, ответы с телефонов, побеждает
+/// vnxAIRconnect в vnxLOGIC: вопрос на экране, ответы с телефонов, побеждает
 /// тот, кто чаще первым отвечает верно. После каждого вопроса — разбор.
 class PartyScreen extends StatefulWidget {
   const PartyScreen({super.key, this.controller, this.questions});
@@ -318,7 +318,7 @@ class _PartyScreenState extends State<PartyScreen> {
       trigger: _cheers,
       count: 130,
       child: PageFrame(
-        title: 'vnxCONNECT · vnxLOGIC',
+        title: 'vnxAIRconnect · vnxLOGIC',
         maxWidth: 1120,
         // Всю игру в углу — адрес и QR: кто случайно вышел, вернётся.
         trailing: _url != null && _room.phase != RoomPhase.lobby

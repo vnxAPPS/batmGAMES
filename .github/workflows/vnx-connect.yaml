@@ -1,4 +1,4 @@
-# vnxCONNECT — игра на экране, телефоны — пульты через домашний Wi-Fi
+# vnxAIRconnect — игра на экране, телефоны — пульты через домашний Wi-Fi
 # (mobile/vnx_connect). Комната и очки, сервер с настоящими WebSocket-
 # телефонами на loopback, страница-пульт, QR-код.
 name: vnx-connect

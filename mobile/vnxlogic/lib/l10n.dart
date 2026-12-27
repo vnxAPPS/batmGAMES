@@ -165,9 +165,9 @@ class L10n {
     'Arkadaşlarla oyna: telefonlar kumanda, soru ekranda',
   );
   String get connectWebOnly => _s(
-    'vnxCONNECT работает в приложении на телевизоре, планшете или телефоне.',
-    'vnxCONNECT works in the app on a TV, tablet or phone.',
-    'vnxCONNECT televizyon, tablet ya da telefondaki uygulamada çalışır.',
+    'vnxAIRconnect работает в приложении на телевизоре, планшете или телефоне.',
+    'vnxAIRconnect works in the app on a TV, tablet or phone.',
+    'vnxAIRconnect televizyon, tablet ya da telefondaki uygulamada çalışır.',
   );
   String get connectStarting => _s(
     'Запускаем игру в домашней сети…',
@@ -231,13 +231,13 @@ class L10n {
     'Bu ekran ağdaki kendi adresini doğrulayamadı: telefonlar bağlanamayabilir.',
   );
 
-  // vnxCONNECT на телефоне: присоединиться к игре на телевизоре.
+  // vnxAIRconnect на телефоне: присоединиться к игре на телевизоре.
   String get joinTitle =>
       _s('Играть с телефона', 'Play from your phone', 'Telefondan oyna');
   String get joinIntro => _s(
-    'Вопросы показывает телевизор или планшет: откройте там vnxLOGIC → ⚙ Настройки → vnxCONNECT. На экране появится QR-код.',
-    'The questions are shown on a TV or tablet: open vnxLOGIC there → ⚙ Settings → vnxCONNECT. A QR code appears on the screen.',
-    'Sorular televizyonda ya da tablette görünür: orada vnxLOGIC → ⚙ Ayarlar → vnxCONNECT’i aç. Ekranda bir QR kod belirir.',
+    'Вопросы показывает телевизор или планшет: откройте там vnxLOGIC → ⚙ Настройки → vnxAIRconnect. На экране появится QR-код.',
+    'The questions are shown on a TV or tablet: open vnxLOGIC there → ⚙ Settings → vnxAIRconnect. A QR code appears on the screen.',
+    'Sorular televizyonda ya da tablette görünür: orada vnxLOGIC → ⚙ Ayarlar → vnxAIRconnect’i aç. Ekranda bir QR kod belirir.',
   );
   String get openCamera =>
       _s('Открыть камеру', 'Open the camera', 'Kamerayı aç');
@@ -268,9 +268,9 @@ class L10n {
     'Adres ekrandaki gibi görünür: 192.168.31.213:55555.',
   );
   String joinUnreachable(String address) => _s(
-    'Телефон не достучался до экрана $address. Чаще всего мешает VPN на телефоне — выключите его. Ещё проверьте: телефон в той же Wi-Fi-сети (не гостевой), на экране открыт vnxCONNECT, адрес совпадает.',
-    'The phone couldn’t reach the screen at $address. Most often a VPN on the phone is in the way: turn it off. Also check that the phone is on the same Wi-Fi (not a guest one), vnxCONNECT is open on the screen and the address matches.',
-    'Telefon $address adresindeki ekrana ulaşamadı. Çoğu zaman telefondaki VPN engel olur: kapat. Ayrıca telefonun aynı Wi-Fi ağında (misafir ağında değil) olduğunu, ekranda vnxCONNECT’in açık olduğunu ve adresin aynı olduğunu kontrol et.',
+    'Телефон не достучался до экрана $address. Чаще всего мешает VPN на телефоне — выключите его. Ещё проверьте: телефон в той же Wi-Fi-сети (не гостевой), на экране открыт vnxAIRconnect, адрес совпадает.',
+    'The phone couldn’t reach the screen at $address. Most often a VPN on the phone is in the way: turn it off. Also check that the phone is on the same Wi-Fi (not a guest one), vnxAIRconnect is open on the screen and the address matches.',
+    'Telefon $address adresindeki ekrana ulaşamadı. Çoğu zaman telefondaki VPN engel olur: kapat. Ayrıca telefonun aynı Wi-Fi ağında (misafir ağında değil) olduğunu, ekranda vnxAIRconnect’in açık olduğunu ve adresin aynı olduğunu kontrol et.',
   );
   String get joinOpening => _s(
     'Связь есть — открываем пульт в браузере.',
@@ -307,7 +307,7 @@ class L10n {
   );
   String get startGame => _s('Начать игру', 'Start the game', 'Oyunu başlat');
 
-  /// Имя игрока, который не ввёл своё (vnxCONNECT).
+  /// Имя игрока, который не ввёл своё (vnxAIRconnect).
   String playerN(int n) => _s('Игрок $n', 'Player $n', 'Oyuncu $n');
   String roundOf(int i, int n) =>
       _s('Вопрос $i из $n', 'Question $i of $n', 'Soru $i / $n');

@@ -35,7 +35,7 @@ class QuestionView extends StatelessWidget {
   /// с пульта).
   final FocusNode? firstFocus;
 
-  /// Буквы A–D цветами пульта vnxCONNECT: так игроки сверяют экран и телефон.
+  /// Буквы A–D цветами пульта vnxAIRconnect: так игроки сверяют экран и телефон.
   final bool lettered;
 
   OptionState _state(int i) {

@@ -62,7 +62,7 @@ void main() {
     final body = await res.transform(utf8.decoder).join();
     expect(res.statusCode, 200);
     expect(res.headers.contentType?.mimeType, 'text/html');
-    expect(body, contains('vnx<b>CONNECT</b>'));
+    expect(body, contains('vnx<b>AIR</b>connect'));
     expect(body, isNot(contains('http')), reason: 'no outside files');
     final missing = await (await client.get('127.0.0.1', port, '/x')).close();
     expect(missing.statusCode, 404);

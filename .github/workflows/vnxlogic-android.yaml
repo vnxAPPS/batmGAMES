@@ -48,7 +48,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       # Обещание «приложение само в интернет не ходит»: в коде игры и
-      # vnxCONNECT нет исходящих подключений, только сервер для телефонов.
+      # vnxAIRconnect нет исходящих подключений, только сервер для телефонов.
       # Единственное исключение — lanCheck (vnx_connect/lib/src/lan_check.dart):
       # проверка экрана в домашней сети, которая пускает только на частные
       # адреса и 127.0.0.1.
@@ -189,7 +189,7 @@ jobs:
           [ "$pkg" = "$APP_ID" ] || { echo "::error::Имя пакета $pkg, ожидалось $APP_ID"; exit 1; }
           echo "✓ имя пакета $pkg"
 
-          # Разрешения — только из списка. INTERNET нужен vnxCONNECT, чтобы
+          # Разрешения — только из списка. INTERNET нужен vnxAIRconnect, чтобы
           # экран игры принимал телефоны из домашней Wi-Fi-сети; в интернет
           # игра не ходит (это проверяет шаг «Без исходящих подключений» в
           # тестах). Новое разрешение — повод обновить анкету
@@ -321,7 +321,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # Node 22 со встроенным WebSocket: «телефоны» для проверки vnxCONNECT.
+      # Node 22 со встроенным WebSocket: «телефоны» для проверки vnxAIRconnect.
       - uses: actions/setup-node@v4
         with:
           node-version: 22

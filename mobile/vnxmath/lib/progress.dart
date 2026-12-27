@@ -55,7 +55,7 @@ class Progress extends ChangeNotifier {
 
   List<String> _seen;
 
-  /// Загадки, которые уже были в vnxCONNECT (номера уровней, от давних к
+  /// Загадки, которые уже были в vnxAIRconnect (номера уровней, от давних к
   /// свежим): следующая игра берёт сначала невиденные.
   List<String> get partySeen => List.unmodifiable(_seen);
 

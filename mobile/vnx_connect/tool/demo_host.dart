@@ -1,4 +1,4 @@
-// Демо vnxCONNECT без телевизора: сервер на этом компьютере, телефоны в той
+// Демо vnxAIRconnect без телевизора: сервер на этом компьютере, телефоны в той
 // же Wi-Fi-сети открывают адрес и играют три вопроса-примера. Игру ведёт
 // ведущий — кто подключился первым — кнопками на своём телефоне; итог
 // раунда сам сменяется следующим вопросом через 15 секунд.
@@ -27,7 +27,7 @@ Future<void> main(List<String> args) async {
   final port = await host.start(loopbackOnly: args.contains('--loopback'));
   final ips = await ConnectHost.lanAddresses();
   stdout.writeln(
-    'vnxCONNECT: http://${ips.isEmpty ? '127.0.0.1' : ips.first}:$port/',
+    'vnxAIRconnect: http://${ips.isEmpty ? '127.0.0.1' : ips.first}:$port/',
   );
   final room = host.room;
   Timer? auto;
