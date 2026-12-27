@@ -72497,7 +72497,7 @@ s.aX$=null
 s.aN()}}
 A.qT.prototype={
 I(a){var s,r,q,p=null,o=new A.fr(A.hB(A.ip(a).gbA())),n=o.b9("\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438","Settings","Ayarlar"),m=t.p,l=A.a([],m)
-l.push(new A.ih(A.bA(o.b9("vnxCONNECT \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0432 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0438 \u043d\u0430 \u0442\u0435\u043b\u0435\u0432\u0438\u0437\u043e\u0440\u0435, \u043f\u043b\u0430\u043d\u0448\u0435\u0442\u0435 \u0438\u043b\u0438 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0435.","vnxCONNECT works in the app on a TV, tablet or phone.","vnxCONNECT televizyon, tablet ya da telefondaki uygulamada \xe7al\u0131\u015f\u0131r."),B.a9d,p,p,A.bK(15,500,B.aP),p),B.J6,28,!1,p))
+l.push(new A.ih(A.bA(o.b9("vnxAIRconnect \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0432 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0438 \u043d\u0430 \u0442\u0435\u043b\u0435\u0432\u0438\u0437\u043e\u0440\u0435, \u043f\u043b\u0430\u043d\u0448\u0435\u0442\u0435 \u0438\u043b\u0438 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0435.","vnxAIRconnect works in the app on a TV, tablet or phone.","vnxAIRconnect televizyon, tablet ya da telefondaki uygulamada \xe7al\u0131\u015f\u0131r."),B.a9d,p,p,A.bK(15,500,B.aP),p),B.J6,28,!1,p))
 s=A.ast(a)
 if(s!=null){r=o.b9("\u042f\u0437\u044b\u043a \xb7 Language","Language","Dil \xb7 Language")
 q=s.b
