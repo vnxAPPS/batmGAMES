@@ -8,10 +8,15 @@ https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxlogic-apk/vnxLOGIC
 **AAB для Google Play Console (загрузить в выпуск теста):**
 https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxlogic-apk/vnxLOGIC-play.aab
 
-- Версия 0.8.1, сборка 517541 (26 декабря 2026, ветка
-  `claude/vnxlogic-store`), имя пакета `com.vnxapps.logic`, подписано ключом
-  загрузки vnxAPPS.
-- Новое в 0.8.1 — естественный английский:
+- Версия 0.8.2, сборка 519288 (27 декабря 2026, ветка
+  `claude/vnxairconnect-store`), имя пакета `com.vnxapps.logic`, подписано
+  ключом загрузки vnxAPPS.
+- Новое в 0.8.2: **vnxCONNECT теперь vnxAIRconnect** — новое имя в
+  настройках, на ТВ и на странице-пульте телефона, на трёх языках. Игра,
+  адрес и порт прежние; вопросы и тексты не менялись. На странице Play
+  поменялись только два скриншота ТВ (лобби и вопрос vnxAIRconnect) и
+  строка описания про игру компанией.
+- Раньше (0.8.1, сборка 517541) — естественный английский:
   - подзаголовок «Logic built on four laws», «Learn to reason without
     mistakes», «Only first attempts earn points»;
   - понятная инструкция vnxCONNECT по-английски;
@@ -72,8 +77,8 @@ https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxlogic-apk/vnxLOGIC
   x86_64), Android 7.0 или новее. Ставится поверх прошлой тестовой версии.
   Версию из Google Play придётся ставить после удаления этой: у Google своя
   подпись.
-- SHA-256 APK: `3910ee4d5cc2b705a757b8f72f4f64a70385492ceafcae9a574da1ba92cdd221`
-- SHA-256 AAB: `13000fd0473e13c71614ff24fed148b67f5e93f661d8a751e3f60051c38a02fd`
+- SHA-256 APK: `03258660864e513e035b81a0f5b6ecb03d678883a092c04ea60c150f5ebe4349`
+- SHA-256 AAB: `2cfd158664422154028ad99aae82a27ef5cc097b665a0b766cc00178f86df01e`
 
 Для игры компанией (vnxCONNECT) на телефоны ничего ставить не нужно: они
 открывают страницу с приставки по QR-коду обычной камерой, в том же Wi-Fi,
