@@ -268,6 +268,79 @@ class CycleRule extends SeqRule {
   }
 }
 
+/// Два ряда через одно: на чётных местах свой шаг, на нечётных — свой.
+class InterleaveRule extends SeqRule {
+  const InterleaveRule(this.even, this.odd);
+
+  /// Шаг ряда на 1-м, 3-м, 5-м… местах и на 2-м, 4-м, 6-м….
+  final int even;
+  final int odd;
+
+  @override
+  int get seeds => 2;
+
+  @override
+  int next(List<int> prev) =>
+      prev[prev.length - 2] + (prev.length.isEven ? even : odd);
+
+  @override
+  Tr get hint => Tr(
+      'Здесь два ряда через одно: в одном шаг ${_signed(even)}, '
+          'в другом ${_signed(odd)}',
+      'Two sequences take turns: one steps ${_signed(even)}, '
+          'the other ${_signed(odd)}',
+      'İki dizi sırayla ilerliyor: birinde adım ${_signed(even)}, '
+          'diğerinde ${_signed(odd)}');
+}
+
+class TribRule extends SeqRule {
+  const TribRule();
+
+  @override
+  int get seeds => 3;
+
+  @override
+  int next(List<int> prev) =>
+      prev[prev.length - 1] + prev[prev.length - 2] + prev[prev.length - 3];
+
+  @override
+  Tr get hint => const Tr('Каждое число — сумма трёх предыдущих',
+      'Each number is the sum of the three before it',
+      'Her sayı, önceki üç sayının toplamı');
+}
+
+/// Множитель растёт: ×first, ×(first+1), ×(first+2)…
+class GrowingMulRule extends SeqRule {
+  const GrowingMulRule(this.first);
+
+  final int first;
+
+  @override
+  int next(List<int> prev) => prev.last * (first + prev.length - 1);
+
+  @override
+  Tr get hint {
+    final steps = [for (var i = 0; i < 3; i++) '×${first + i}'].join(', ');
+    return Tr('Множитель каждый раз растёт: $steps и так далее',
+        'The multiplier grows each time: $steps and so on',
+        'Çarpan her seferinde büyüyor: $steps ve böyle devam ediyor');
+  }
+}
+
+/// Прибавляются квадраты: +1, +4, +9, +16…
+class AddSquaresRule extends SeqRule {
+  const AddSquaresRule();
+
+  @override
+  int next(List<int> prev) => prev.last + prev.length * prev.length;
+
+  @override
+  Tr get hint => const Tr(
+      'Прибавляются числа, умноженные сами на себя: +1, +4, +9, +16 и так далее',
+      'Add the square numbers: +1, +4, +9, +16 and so on',
+      'Kendisiyle çarpılan sayılar ekleniyor: +1, +4, +9, +16 ve böyle devam ediyor');
+}
+
 class SequencePuzzle extends Puzzle {
   const SequencePuzzle(this.items, this.rule, this.answer);
 
@@ -330,9 +403,23 @@ class TriRules {
       const Tr('Перемножь нижние числа и вычти удвоенное верхнее',
           'Multiply the bottom numbers and subtract twice the top', 'Alttaki sayıları çarp ve üstteki sayının iki katını çıkar'));
 
+  static final tlMinusR = TriRule((t, l, r) => t * l - r,
+      const Tr('Умножь верхнее на левое и вычти правое',
+          'Multiply the top by the left and subtract the right', 'Üstteki sayıyı soldakiyle çarp ve sağdakini çıkar'));
+  static final tPlusLTimesR = TriRule((t, l, r) => (t + l) * r,
+      const Tr('Сложи верхнее с левым и умножь на правое',
+          'Add the top and the left, then multiply by the right', 'Üstteki sayıyla soldakini topla ve sağdakiyle çarp'));
+  static final tSqPlus = TriRule((t, l, r) => t * t + l + r,
+      const Tr('Умножь верхнее само на себя и прибавь нижние',
+          'Square the top number and add the bottom ones', 'Üstteki sayıyı kendisiyle çarp ve alttakileri ekle'));
+  static final sumTimesT = TriRule((t, l, r) => (t + l + r) * t,
+      const Tr('Сложи все три числа и умножь на верхнее',
+          'Add all three numbers and multiply by the top one', 'Üç sayıyı topla ve üstteki sayıyla çarp'));
+
   static final all = [
     sum, lrTimesT, lrMinusT, tlPlusR, tMinusLTimesR,
     tPlusLR, product, sumTimes2, tSqMinus, lrMinus2t,
+    tlMinusR, tPlusLTimesR, tSqPlus, sumTimesT,
   ];
 }
 
@@ -403,8 +490,22 @@ class GridRules {
       const Tr('Перемножь первые два числа и вычти их оба',
           'Multiply the first two numbers and subtract both of them', 'İlk iki sayıyı çarp ve ikisini de çıkar'));
 
+  static final sqMinus = GridRule((a, b) => a * a - b,
+      const Tr('Умножь первое число само на себя и вычти второе',
+          'Square the first number and subtract the second', 'Birinci sayıyı kendisiyle çarp ve ikinciyi çıkar'));
+  static final sumSq = GridRule((a, b) => a * a + b * b,
+      const Tr('Умножь каждое из первых двух чисел само на себя и сложи',
+          'Square each of the first two numbers and add them', 'İlk iki sayının her birini kendisiyle çarp ve topla'));
+  static final mulPlusA = GridRule((a, b) => a * b + a,
+      const Tr('Перемножь первые два числа и прибавь первое',
+          'Multiply the first two numbers and add the first', 'İlk iki sayıyı çarp ve birinciyi ekle'));
+  static final diffTimes2 = GridRule((a, b) => (a - b) * 2,
+      const Tr('Из первого числа вычти второе и удвой',
+          'Subtract the second number from the first and double it', 'Birinci sayıdan ikinciyi çıkar ve iki katına çıkar'));
+
   static final all = [
     add, mul, sub, mulMinus1, sum2x, sqPlus, mulPlusB, mulMinusBoth,
+    sqMinus, sumSq, mulPlusA, diffTimes2,
   ];
 }
 

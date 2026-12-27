@@ -149,7 +149,7 @@ void main() {
       shown.addAll(qs.map((q) => q.id));
       seen = rememberSeen(seen, qs.map((q) => q.id));
     }
-    expect(repeats, 0, reason: 'five vnxCONNECT games in a row');
+    expect(repeats, 0, reason: 'five vnxAIRconnect games in a row');
     // Тесты по 20 вопросов подряд — тоже без повторов, пока хватает банка.
     seen = [];
     final asked = <String>{};

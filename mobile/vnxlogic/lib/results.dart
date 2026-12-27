@@ -29,7 +29,7 @@ class Results extends ChangeNotifier {
   final Set<String> _trained;
   List<String> _seen;
 
-  /// Вопросы, которые уже выпадали в тестах и в vnxCONNECT, от давних к
+  /// Вопросы, которые уже выпадали в тестах и в vnxAIRconnect, от давних к
   /// свежим: следующая игра берёт сначала невиденные.
   List<String> get seen => List.unmodifiable(_seen);
 

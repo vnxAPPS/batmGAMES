@@ -13,9 +13,9 @@
 | `first_step` | Первый шаг / First step | Решите первую загадку / Solve your first riddle | обычное | 5 | `first_step.png` |
 | `warm_up` | Разминка / Warm-up | Решите 10 загадок / Solve 10 riddles | пошаговое, 10 шагов | 10 | `warm_up.png` |
 | `in_rhythm` | В ритме / In the groove | Решите 30 загадок / Solve 30 riddles | пошаговое, 30 шагов | 25 | `in_rhythm.png` |
-| `number_master` | Мастер чисел / Number master | Решите все 60 загадок / Solve all 60 riddles | пошаговое, 60 шагов | 50 | `number_master.png` |
+| `number_master` | Мастер чисел / Number master | Решите все 100 загадок / Solve all 100 riddles | пошаговое, 100 шагов | 50 | `number_master.png` |
 | `own_mind` | Своим умом / On my own | Решите 10 загадок без подсказок / Solve 10 riddles without hints | пошаговое, 10 шагов | 25 | `own_mind.png` |
-| `clean_sheet` | Чистый счёт / Clean sheet | Решите все 60 загадок без единой подсказки / Solve all 60 riddles without a single hint | обычное | 100 | `clean_sheet.png` |
+| `clean_sheet` | Чистый счёт / Clean sheet | Решите все 100 загадок без единой подсказки / Solve all 100 riddles without a single hint | обычное | 100 | `clean_sheet.png` |
 
 Всего 215 очков опыта из 1000 возможных на игру: останется запас на новые
 уровни. Все достижения открытые (не скрытые). Очки кратны 5, как требует Google.
@@ -27,7 +27,7 @@
   догоняет прогресс, даже если человек играл до подключения Play Games.
 - `own_mind`: шаги = число решённых уровней без подсказки
   (`solved − hinted`).
-- `clean_sheet`: все 60 решены и ни один не отмечен `usedHint`.
+- `clean_sheet`: все уровни решены (с 0.7 — 100) и ни один не отмечен `usedHint`.
 - Без входа в Play Games игра работает как сейчас; вызовы к сервисам идут в
   фоне и не мешают игре при ошибке.
 - `Progress.reset()` достижения не отзывает: Google этого не позволяет, и так

@@ -63,4 +63,29 @@ void main() {
       }
     });
   });
+
+  test('загадка дня: раз в день, серия дней подряд', () async {
+    final p = await _progress();
+    expect(p.dailyDone(10), isFalse);
+    expect(p.streakOn(10), 0);
+    await p.recordDaily(10, right: true);
+    expect(p.dailyDone(10), isTrue);
+    expect(p.streakOn(10), 1);
+    // Второй раз за день не считается.
+    await p.recordDaily(10, right: false);
+    expect(p.dailyRight, isTrue);
+    await p.recordDaily(11, right: true);
+    expect(p.streakOn(11), 2);
+    // Назавтра серия ещё видна, через день — прервалась.
+    expect(p.streakOn(12), 2);
+    expect(p.streakOn(13), 0);
+    await p.recordDaily(13, right: true);
+    expect(p.streakOn(13), 1);
+    await p.recordDaily(14, right: false);
+    expect(p.streakOn(14), 0);
+    // Сохраняется на устройстве.
+    final again = Progress(await SharedPreferences.getInstance(), 100);
+    expect(again.dailyDone(14), isTrue);
+    expect(again.dailyRight, isFalse);
+  });
 }

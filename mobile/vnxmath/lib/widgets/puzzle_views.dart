@@ -105,7 +105,10 @@ class _SequenceView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
-      final perRow = p.items.length <= 5 ? p.items.length : 4;
+      // Длинный ряд — в одну строку, если клетки выходят не мельче 52
+      // (телевизор, планшет); на узком экране — по четыре в строке.
+      final n = p.items.length;
+      final perRow = n <= 5 || (c.maxWidth - (n - 1) * 12) / n >= 52 ? n : 4;
       final size = math.min(68.0, (c.maxWidth - (perRow - 1) * 12) / perRow);
       return Wrap(
         alignment: WrapAlignment.center,

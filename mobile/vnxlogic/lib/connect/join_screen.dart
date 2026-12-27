@@ -10,7 +10,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import 'party_screen.dart';
 
-/// vnxCONNECT на телефоне. Вопросы показывает телевизор, телефон — пульт,
+/// vnxAIRconnect на телефоне. Вопросы показывает телевизор, телефон — пульт,
 /// поэтому здесь не второй QR-код, а камера: системная камера сама читает
 /// код с экрана и открывает пульт в браузере. Запасной путь — адрес с
 /// экрана вручную: приложение проверяет, что экран отвечает, и открывает
@@ -27,7 +27,7 @@ class JoinScreen extends StatefulWidget {
   final Future<bool> Function() openCamera;
   final Future<bool> Function(String url) openUrl;
 
-  /// Отвечает ли экран vnxCONNECT по адресу (только домашняя сеть).
+  /// Отвечает ли экран vnxAIRconnect по адресу (только домашняя сеть).
   final Future<bool> Function(String ip, int port) check;
 
   /// Свои адреса в домашней сети: по ним подставляем начало адреса.
@@ -146,7 +146,7 @@ class _JoinScreenState extends State<JoinScreen> {
       _Status.noBrowser => (l.joinNoBrowser('http://$_target'), Palette.amber),
     };
     return PageFrame(
-      title: 'vnxCONNECT',
+      title: 'vnxAIRconnect',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

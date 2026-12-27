@@ -22,7 +22,7 @@ class HomeScreen extends StatelessWidget {
     final l = L10n.of(context);
     final results = ResultsScope.of(context);
     final best = results.best;
-    // Справа вверху: настройки (там vnxCONNECT) и «О приложении».
+    // Справа вверху: настройки (там vnxAIRconnect) и «О приложении».
     final about = Row(
       mainAxisSize: MainAxisSize.min,
       children: [

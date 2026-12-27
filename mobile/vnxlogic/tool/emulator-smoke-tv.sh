@@ -205,17 +205,17 @@ fi
 key 4
 sleep 2
 
-# vnxCONNECT: «Настройки» → vnxCONNECT. Два «телефона» подключаются к
+# vnxAIRconnect: «Настройки» → vnxAIRconnect. Два «телефона» подключаются к
 # серверу внутри приложения через проброс порта, «ОК» на пульте начинает
 # игру, телефоны отвечают, телевизор показывает итог раунда.
-if tap_ui 'Настройки|Settings|Ayarlar' && wait_for 'vnxCONNECT'; then
-  tap_ui 'vnxCONNECT'
+if tap_ui 'Настройки|Settings|Ayarlar' && wait_for 'vnxAIRconnect'; then
+  tap_ui 'vnxAIRconnect'
   # Пока телефонов нет, кнопка пишет «Ждём игроков…».
   if wait_for 'Ждём игроков|Waiting for players|Oyuncular bekleniyor'; then
-    summary "- vnxCONNECT: QR-код и адрес для телефонов на экране"
+    summary "- vnxAIRconnect: QR-код и адрес для телефонов на экране"
     shot connect-lobby
     adb forward tcp:55555 tcp:55555 > /dev/null
-    if curl -s --max-time 5 http://127.0.0.1:55555/ | grep -q 'vnx<b>CONNECT</b>'; then
+    if curl -s --max-time 5 http://127.0.0.1:55555/ | grep -q 'vnx<b>AIR</b>connect'; then
       summary "- телевизор отдаёт телефонам страницу-пульт"
     else
       echo "::error::Телевизор не отдаёт страницу-пульт на порту 55555."
@@ -246,30 +246,30 @@ if tap_ui 'Настройки|Settings|Ayarlar' && wait_for 'vnxCONNECT'; then
             fail=1
           fi
         else
-          echo "::error::Итог раунда vnxCONNECT не показан."
+          echo "::error::Итог раунда vnxAIRconnect не показан."
           fail=1
         fi
       else
-        echo "::error::Игра vnxCONNECT не началась с пульта."
+        echo "::error::Игра vnxAIRconnect не началась с пульта."
         fail=1
       fi
     else
-      echo "::error::Телефоны не появились в лобби vnxCONNECT."
+      echo "::error::Телефоны не появились в лобби vnxAIRconnect."
       fail=1
     fi
     if wait $phones; then
       summary "- телефоны получили итог раунда и второй вопрос"
     else
-      echo "::error::Телефоны vnxCONNECT: $(tail -3 "$OUT/phones.log" | tr '\n' ' ')"
+      echo "::error::Телефоны vnxAIRconnect: $(tail -3 "$OUT/phones.log" | tr '\n' ' ')"
       fail=1
     fi
     key 4
   else
-    echo "::error::Экран vnxCONNECT не открылся."
+    echo "::error::Экран vnxAIRconnect не открылся."
     fail=1
   fi
 else
-  echo "::error::Нет пункта vnxCONNECT в настройках."
+  echo "::error::Нет пункта vnxAIRconnect в настройках."
   fail=1
 fi
 

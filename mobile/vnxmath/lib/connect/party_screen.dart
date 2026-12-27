@@ -23,12 +23,13 @@ import 'rejoin.dart';
 const partyRounds = 10;
 const partySeconds = 45;
 
-/// Секунды на загадку по её месту среди уровней: первая треть — 45,
-/// вторая — 60, последняя — 75.
+/// Секунды на загадку по номеру уровня: 1–20 — 45, 21–40 — 60, с 41-го —
+/// 75. Граница — по номеру, а не по доле списка: с новыми уровнями трудные
+/// загадки не должны получать меньше времени, чем раньше.
 int partySecondsFor(Puzzle p) {
   final i = levels.indexOf(p);
-  if (i < 0 || i < levels.length ~/ 3) return partySeconds;
-  return i < levels.length * 2 ~/ 3 ? 60 : 75;
+  if (i < 0 || i < 20) return partySeconds;
+  return i < 40 ? 60 : 75;
 }
 
 /// Подсказка — правило загадки — открывается, когда прошла половина
@@ -56,7 +57,7 @@ String partyText(Puzzle p, Lang lang) {
   return body == null ? task : '$task\n$body';
 }
 
-/// Загадка в истории vnxCONNECT — по номеру уровня.
+/// Загадка в истории vnxAIRconnect — по номеру уровня.
 String partyId(Puzzle p) => 'L${levels.indexOf(p) + 1}';
 
 /// Десять загадок из всех уровней: по одной из каждой «десятой» части,
@@ -76,7 +77,7 @@ List<Puzzle> partyPuzzles(List<String> seen, [math.Random? random]) {
   ];
 }
 
-/// Цвета vnxMATH для общих частей экрана vnxCONNECT.
+/// Цвета vnxMATH для общих частей экрана vnxAIRconnect.
 const partyLook = PartyLook(
   font: font,
   accent: Palette.mint,
@@ -128,7 +129,7 @@ class PartyController {
   Future<void> stop() => host.stop();
 }
 
-/// vnxCONNECT в vnxMATH: загадка на экране, числа с телефонов, побеждает
+/// vnxAIRconnect в vnxMATH: загадка на экране, числа с телефонов, побеждает
 /// тот, кто чаще первым отвечает верно. После каждого вопроса — разбор.
 class PartyScreen extends StatefulWidget {
   const PartyScreen({super.key, this.controller, this.questions});
@@ -344,7 +345,7 @@ class _PartyScreenState extends State<PartyScreen> {
       trigger: _cheers,
       count: 130,
       child: PageFrame(
-        title: 'vnxCONNECT · vnxMATH',
+        title: 'vnxAIRconnect · vnxMATH',
         maxWidth: 1120,
         // Всю игру в углу — адрес и QR: кто случайно вышел, вернётся.
         trailing: _url != null && _room.phase != RoomPhase.lobby

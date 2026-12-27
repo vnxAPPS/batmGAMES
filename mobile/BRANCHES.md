@@ -11,7 +11,7 @@ vnxapps.github.io/batmGAMES. В main попадает только провер�
 | Работа над игрой | `claude/<игра>-<задача>` | `claude/vnxmath-playgames` |
 | Новая игра | `claude/<игра>` | `claude/vnxinformatics` |
 | Сборки для скачивания (APK, AAB, картинки для Play) | `claude/<игра>-apk` | `claude/vnxmath-apk` |
-| Общее для серии (vnxCONNECT, сайт) | `claude/<область>-<задача>` | `claude/site-tests-fix` |
+| Общее для серии (vnxAIRconnect, сайт) | `claude/<область>-<задача>` | `claude/site-tests-fix` |
 
 `<игра>` — как в названии, строчными: vnxmath, vnxlogic, vnxbiology,
 vnxinformatics, vnxlight, vnxmatrix.

@@ -7,7 +7,7 @@
 
 Запуск из mobile/vnxmath:
     python tool/make_store_screens.py <папка со снимками эмулятора> [ru|en|tr]
-Результат — store/screenshots/<язык>/1-…png … 6-…png, 1080×1920.
+Результат — store/screenshots/<язык>/1-…png … 7-…png, 1080×1920.
 """
 import sys
 from pathlib import Path
@@ -18,39 +18,46 @@ from make_icons import DIM, MINT, STORE, TEXT, background, font
 
 W, H = 1080, 1920
 
-# Снимок эмулятора → имя файла и подписи (заголовок, пояснение) по языкам.
+# Снимок эмулятора (по концу имени: «…-home.png») → имя файла и подписи
+# (заголовок, пояснение) по языкам.
 SHOTS = [
-    ("01-home.png", "1-home.png", {
-        "ru": ("60 числовых загадок", "Найди закономерность и впиши ответ"),
-        "en": ("60 number riddles", "Spot the pattern and type the answer"),
-        "tr": ("60 sayı bilmecesi", "Kuralı bul ve cevabı yaz"),
+    ("home", "1-home.png", {
+        "ru": ("100 числовых загадок", "Найди закономерность и впиши ответ"),
+        "en": ("100 number riddles", "Spot the pattern and type the answer"),
+        "tr": ("100 sayı bilmecesi", "Kuralı bul ve cevabı yaz"),
     }),
-    ("02-level1.png", "2-task.png", {
+    ("daily", "2-daily.png", {
+        "ru": ("Загадка дня", "Новая каждый день — не прерывай серию"),
+        "en": ("A riddle of the day", "A new one every day — keep your streak"),
+        "tr": ("Günün bilmecesi", "Her gün yenisi — serini bozma"),
+    }),
+    ("level1", "3-task.png", {
         "ru": ("Задание в каждой загадке", "Понятно с первого взгляда"),
         "en": ("A clear task in every riddle", "You see what to do at a glance"),
         "tr": ("Her bilmecede açık bir görev", "Ne yapılacağı ilk bakışta belli"),
     }),
-    ("05-level2.png", "3-kinds.png", {
+    ("level2", "4-kinds.png", {
         "ru": ("Пять видов головоломок", "Ряды, пирамиды, фигуры, таблицы, треугольники"),
         "en": ("Five kinds of puzzles", "Sequences, pyramids, shapes, grids, triangles"),
         "tr": ("Beş tür bulmaca", "Diziler, piramitler, şekiller, tablolar, üçgenler"),
     }),
-    ("06-hint.png", "4-hint.png", {
+    ("hint", "5-hint.png", {
         "ru": ("Подсказка, если застрял", "А если нужно — и сам ответ"),
         "en": ("A hint when you are stuck", "And the answer itself, if you need it"),
         "tr": ("Takılırsan ipucu", "Gerekirse cevabın kendisi de"),
     }),
-    ("04-correct.png", "5-correct.png", {
+    ("correct", "6-correct.png", {
         "ru": ("Объяснение после ответа", "Видно, почему ответ верный"),
         "en": ("An explanation after each answer", "See why the answer is right"),
         "tr": ("Her cevaptan sonra açıklama", "Cevabın neden doğru olduğunu gör"),
     }),
-    ("07-levels.png", "6-levels.png", {
+    ("levels", "7-levels.png", {
         "ru": ("Без рекламы и интернета", "Прогресс хранится на телефоне"),
         "en": ("No ads, works offline", "Your progress stays on your phone"),
         "tr": ("Reklam yok, internetsiz çalışır", "İlerlemen telefonunda kalır"),
     }),
 ]
+
 
 
 def rounded(img, radius):
@@ -98,7 +105,10 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("*.png"):
         old.unlink()
-    for src, dst, captions in SHOTS:
+    for name, dst, captions in SHOTS:
         title, subtitle = captions[lang]
-        compose(src_dir / src, title, subtitle).save(out / dst)
+        # Номер снимка в прогоне CI меняется, когда добавляется шаг, поэтому
+        # снимок ищется по концу имени.
+        (src,) = sorted(src_dir.glob(f"[0-9][0-9]-{name}.png"))
+        compose(src, title, subtitle).save(out / dst)
     print("готово:", lang, ", ".join(s[1] for s in SHOTS))

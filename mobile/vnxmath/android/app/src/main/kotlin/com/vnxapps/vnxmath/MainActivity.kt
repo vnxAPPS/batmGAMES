@@ -34,7 +34,7 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "isTv" -> result.success(isTv())
-                    // vnxCONNECT на телефоне: системная камера сама читает
+                    // vnxAIRconnect на телефоне: системная камера сама читает
                     // QR-код с телевизора. Разрешение на камеру не нужно —
                     // снимает другое приложение, не мы.
                     "openCamera" -> result.success(

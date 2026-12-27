@@ -71,13 +71,13 @@ void _size(WidgetTester tester, Size size) {
 }
 
 void main() {
-  testWidgets('vnxCONNECT sits behind the home gear; a phone gets the join '
+  testWidgets('vnxAIRconnect sits behind the home gear; a phone gets the join '
       'screen, not a second QR code', (tester) async {
     _still(tester);
     _size(tester, const Size(411, 731));
     await tester.pumpWidget(await _app(const HomeScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('vnxCONNECT'), findsNothing, reason: 'hidden by default');
+    expect(find.text('vnxAIRconnect'), findsNothing, reason: 'hidden by default');
     await tester.tap(find.byKey(const Key('settings')));
     await tester.pumpAndSettle();
     expect(connectAvailable, isTrue, reason: 'tests run where dart:io is');
@@ -295,7 +295,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(lastScreenKey), '192.168.31.213:55555');
 
-    // Вышли из игры, снова открыли vnxCONNECT: одна кнопка — и обратно.
+    // Вышли из игры, снова открыли vnxAIRconnect: одна кнопка — и обратно.
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
       ProgressScope(
@@ -322,7 +322,9 @@ void main() {
 
   test('riddles get more time the harder they are', () {
     expect(partySecondsFor(levels.first), 45);
+    expect(partySecondsFor(levels[19]), 45);
     expect(partySecondsFor(levels[25]), 60);
+    expect(partySecondsFor(levels[40]), 75);
     expect(partySecondsFor(levels.last), 75);
     // Ряд 1, 2, 5, 14, 41 — тот, на который всем не хватило времени.
     final hard = levels.firstWhere(
@@ -347,7 +349,7 @@ void main() {
     },
   );
 
-  test('six vnxCONNECT games in a row never repeat a riddle', () {
+  test('ten vnxAIRconnect games in a row never repeat a riddle', () {
     var seen = <String>[];
     final shown = <String>{};
     for (var game = 0; game < levels.length ~/ partyRounds; game++) {

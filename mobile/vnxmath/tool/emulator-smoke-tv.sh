@@ -133,7 +133,21 @@ case $LOCALE in
   en-*) seen 'Play' || { echo "::error::Интерфейс не на английском ($LOCALE)."; fail=1; } ;;
 esac
 
-# «Играть» выбрано сразу — «ОК».
+# Первой выбрана загадка дня — «ОК» её открывает, «Назад» возвращает.
+key 23
+if wait_for 'Проверить|Check|Kontrol et'; then
+  summary "- «ОК» на загадке дня: загадка открылась"
+  shot daily
+else
+  echo "::error::«ОК» пульта не открыл загадку дня."
+  shot no-daily
+  fail=1
+fi
+key 4
+sleep 1
+
+# Стрелка вниз — «Играть», «ОК».
+key 20
 key 23
 if wait_for 'Уровень 1|Level 1|Seviye 1'; then
   summary "- «ОК» на «Играть»: открылся первый уровень"
@@ -153,7 +167,7 @@ key 20 20 20
 key 22 22
 shot check-focused
 # Рамка фокуса переехала с «1» на «Проверить» — снимки обязаны отличаться.
-if cmp -s "$OUT/tv-03-typed.png" "$OUT/tv-04-check-focused.png"; then
+if cmp -s "$OUT"/tv-*-typed.png "$OUT"/tv-*-check-focused.png; then
   echo "::error::После стрелок экран не изменился: рамки фокуса не видно."
   fail=1
 else
@@ -194,18 +208,18 @@ else
 fi
 key 4
 
-# vnxCONNECT: «Настройки» → vnxCONNECT. Два «телефона» подключаются к
+# vnxAIRconnect: «Настройки» → vnxAIRconnect. Два «телефона» подключаются к
 # серверу внутри приложения через проброс порта и вписывают числа, «ОК» на
 # пульте начинает игру, ведущий переходит ко второй загадке с телефона.
 sleep 1
-if tap_ui 'Настройки|Settings|Ayarlar' && wait_for 'vnxCONNECT'; then
-  tap_ui 'vnxCONNECT'
+if tap_ui 'Настройки|Settings|Ayarlar' && wait_for 'vnxAIRconnect'; then
+  tap_ui 'vnxAIRconnect'
   # Пока телефонов нет, кнопка пишет «Ждём игроков…».
   if wait_for 'Ждём игроков|Waiting for players|Oyuncular bekleniyor'; then
-    summary "- vnxCONNECT: QR-код и адрес для телефонов на экране"
+    summary "- vnxAIRconnect: QR-код и адрес для телефонов на экране"
     shot connect-lobby
     adb forward tcp:55555 tcp:55555 > /dev/null
-    if curl -s --max-time 5 http://127.0.0.1:55555/ | grep -q 'vnx<b>CONNECT</b>'; then
+    if curl -s --max-time 5 http://127.0.0.1:55555/ | grep -q 'vnx<b>AIR</b>connect'; then
       summary "- телевизор отдаёт телефонам страницу-пульт"
     else
       echo "::error::Телевизор не отдаёт страницу-пульт на порту 55555."
@@ -235,30 +249,30 @@ if tap_ui 'Настройки|Settings|Ayarlar' && wait_for 'vnxCONNECT'; then
             fail=1
           fi
         else
-          echo "::error::Итог раунда vnxCONNECT не показан."
+          echo "::error::Итог раунда vnxAIRconnect не показан."
           fail=1
         fi
       else
-        echo "::error::Игра vnxCONNECT не началась с пульта."
+        echo "::error::Игра vnxAIRconnect не началась с пульта."
         fail=1
       fi
     else
-      echo "::error::Телефоны не появились в лобби vnxCONNECT."
+      echo "::error::Телефоны не появились в лобби vnxAIRconnect."
       fail=1
     fi
     if wait $phones; then
       summary "- телефоны получили итог раунда и вторую загадку"
     else
-      echo "::error::Телефоны vnxCONNECT: $(tail -3 "$OUT/phones.log" | tr '\n' ' ')"
+      echo "::error::Телефоны vnxAIRconnect: $(tail -3 "$OUT/phones.log" | tr '\n' ' ')"
       fail=1
     fi
     key 4
   else
-    echo "::error::Экран vnxCONNECT не открылся."
+    echo "::error::Экран vnxAIRconnect не открылся."
     fail=1
   fi
 else
-  echo "::error::Нет пункта vnxCONNECT в настройках."
+  echo "::error::Нет пункта vnxAIRconnect в настройках."
   fail=1
 fi
 

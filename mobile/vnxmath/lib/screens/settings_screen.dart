@@ -13,7 +13,7 @@ import 'language_screen.dart';
 import 'page.dart';
 
 /// Настройки. Здесь живут функции, которые по умолчанию скрыты с главного
-/// экрана: vnxCONNECT — игра с друзьями, где телефоны служат пультами.
+/// экрана: vnxAIRconnect — игра с друзьями, где телефоны служат пультами.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -28,7 +28,7 @@ class SettingsScreen extends StatelessWidget {
           if (connectAvailable)
             LinkCard(
               key: const Key('vnxconnect'),
-              title: 'vnxCONNECT',
+              title: 'vnxAIRconnect',
               subtitle: l.connectHint,
               autofocus: true,
               highlight: true,

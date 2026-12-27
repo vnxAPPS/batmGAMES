@@ -46,7 +46,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
-      # Обещание «в интернет игра не ходит»: в коде игры и vnxCONNECT нет
+      # Обещание «в интернет игра не ходит»: в коде игры и vnxAIRconnect нет
       # исходящих подключений, только сервер для телефонов. Единственное
       # исключение — lanCheck (vnx_connect/lib/src/lan_check.dart): проверка
       # экрана в домашней сети, которая пускает только на частные адреса.
@@ -158,8 +158,11 @@ jobs:
           # найдено» или 429 на артефакты Kotlin, нужные самому Flutter. Это
           # сбой репозитория, не кода: повторяем с паузами 2 и 7 минут.
           build() {
-            flutter build appbundle --release --build-number=${{ steps.version.outputs.code }} &&
-            flutter build apk --release --build-number=${{ steps.version.outputs.code }}
+            # Версия и сборка видны в «О приложении»: так сразу понятно, что
+            # стоит на устройстве.
+            ids="--dart-define=VNX_VERSION=${{ steps.version.outputs.name }} --dart-define=VNX_BUILD=${{ steps.version.outputs.code }}"
+            flutter build appbundle --release --build-number=${{ steps.version.outputs.code }} $ids &&
+            flutter build apk --release --build-number=${{ steps.version.outputs.code }} $ids
           }
           for pause in 0 120 420; do
             if [ "$pause" -gt 0 ]; then
@@ -181,7 +184,7 @@ jobs:
           [ "$pkg" = "$APP_ID" ] || { echo "::error::Имя пакета $pkg, ожидалось $APP_ID"; exit 1; }
           echo "✓ имя пакета $pkg"
 
-          # Разрешения — только из списка. INTERNET нужен vnxCONNECT, чтобы
+          # Разрешения — только из списка. INTERNET нужен vnxAIRconnect, чтобы
           # экран игры принимал телефоны из домашней Wi-Fi-сети, и SDK Play
           # Games (достижения). Сам код игры в интернет не ходит (шаг «Без
           # исходящих подключений» в тестах). ACCESS_NETWORK_STATE добавляет
@@ -314,7 +317,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # «Телефоны» vnxCONNECT в проверке — скрипт на Node (WebSocket).
+      # «Телефоны» vnxAIRconnect в проверке — скрипт на Node (WebSocket).
       - uses: actions/setup-node@v4
         with:
           node-version: 22

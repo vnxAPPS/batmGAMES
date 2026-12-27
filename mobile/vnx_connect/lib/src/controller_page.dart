@@ -5,7 +5,7 @@ const controllerPage = r'''<!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#111A3D">
-<title>vnxCONNECT</title>
+<title>vnxAIRconnect</title>
 <style>
 :root{--bg1:#111A3D;--bg2:#050A1C;--text:#EAF1FF;--dim:#8D9BC0;--glass:#ffffff14;--stroke:#ffffff26;--accent:#A98BFF;--mint:#3BE08C;--err:#FF6B81;--amber:#FFC857}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -50,7 +50,7 @@ li{background:#ffffff12;border:1px solid var(--stroke);border-radius:14px;paddin
 [hidden]{display:none!important}
 </style></head>
 <body><main>
-<header><div class="brand">vnx<b>CONNECT</b></div><div class="me" id="me"></div></header>
+<header><div class="brand">vnx<b>AIR</b>connect</div><div class="me" id="me"></div></header>
 <section id="qbar" class="qbar" hidden><button id="qbtn" aria-expanded="false"><span class="qt" id="qshort"></span><span class="qa" aria-hidden="true">&#9660;</span></button><div class="qf" id="qfull"></div></section>
 <section id="join" class="card" hidden>
   <h1 id="joinTitle"></h1><p id="joinText"></p>

@@ -49,11 +49,44 @@ class L10n {
   String get next => _s('Дальше', 'Next', 'Devam');
   String get allDone =>
       _s('Все уровни решены!', 'All levels solved!', 'Bütün seviyeler çözüldü!');
-  String get allDoneText => _s(
-    'Ты прошёл все 60 загадок. Новые уровни уже в работе.',
-    'You have solved all 60 riddles. New levels are on the way.',
-    '60 bilmecenin hepsini çözdün. Yeni seviyeler yolda.',
+  String allDoneText(int total) => _s(
+    'Все $total загадок решены! А загадка дня — новая каждый день.',
+    'All $total riddles solved! And the riddle of the day is new every day.',
+    '$total bilmecenin hepsi çözüldü! Günün bilmecesi ise her gün yenileniyor.',
   );
+
+  // Загадка дня — стандарт серии, как в vnxINFORMATICS.
+  String get daily => _s('Загадка дня', 'Riddle of the day', 'Günün bilmecesi');
+  String dailyNumber(int n) => _s(
+    'Загадка дня №$n',
+    'Riddle of the day #$n',
+    'Günün bilmecesi #$n',
+  );
+  String get dailyNew => _s(
+    'Новая загадка каждый день',
+    'A new riddle every day',
+    'Her gün yeni bir bilmece',
+  );
+  String get dailySolved => _s(
+    'Разгадана! Завтра будет новая',
+    'Solved! A new one comes tomorrow',
+    'Çözüldü! Yarın yenisi gelecek',
+  );
+  String get dailyMissed => _s(
+    'Сегодня с ответом. Завтра будет новая',
+    'Answer shown today. A new one comes tomorrow',
+    'Bugün cevaba bakıldı. Yarın yenisi gelecek',
+  );
+  String streak(int n) =>
+      _s('Дней подряд: $n', 'Day streak: $n', 'Üst üste $n gün');
+  String get done => _s('Готово', 'Done', 'Tamam');
+
+  /// «Версия 0.7.0 · сборка 520000» — что именно установлено.
+  String versionLine(String version, String build) {
+    final v = _s('Версия $version', 'Version $version', 'Sürüm $version');
+    if (build.isEmpty) return v;
+    return '$v · ${_s('сборка', 'build', 'derleme')} $build';
+  }
   String get home => _s('На главную', 'Home', 'Ana sayfa');
   String get locked => _s(
     'Сначала реши предыдущий уровень',
@@ -95,7 +128,7 @@ class L10n {
     return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
   }
 
-  // --- vnxCONNECT: игра компанией, телефоны — пульты ------------------------
+  // --- vnxAIRconnect: игра компанией, телефоны — пульты ------------------------
 
   /// Дробь с запятой по-русски и по-турецки, с точкой по-английски.
   String _decimal(double v) {
@@ -127,9 +160,9 @@ class L10n {
     'Arkadaşlarla oyna: bilmece ekranda, cevaplar telefonlardan',
   );
   String get connectWebOnly => _s(
-    'vnxCONNECT работает в приложении на телевизоре, планшете или телефоне.',
-    'vnxCONNECT works in the app on a TV, tablet or phone.',
-    'vnxCONNECT televizyon, tablet ya da telefondaki uygulamada çalışır.',
+    'vnxAIRconnect работает в приложении на телевизоре, планшете или телефоне.',
+    'vnxAIRconnect works in the app on a TV, tablet or phone.',
+    'vnxAIRconnect televizyon, tablet ya da telefondaki uygulamada çalışır.',
   );
   String get connectStarting => _s(
     'Запускаем игру в домашней сети…',
@@ -204,7 +237,7 @@ class L10n {
   );
   String withSeconds(String label, int s) => '$label · $s';
 
-  /// Имя игрока, который не ввёл своё (vnxCONNECT).
+  /// Имя игрока, который не ввёл своё (vnxAIRconnect).
   String playerN(int n) => _s('Игрок $n', 'Player $n', 'Oyuncu $n');
   String roundOf(int i, int n) =>
       _s('Загадка $i из $n', 'Riddle $i of $n', 'Bilmece $i / $n');
@@ -239,13 +272,13 @@ class L10n {
   String get leaveGame => _s('Выйти', 'Leave', 'Çık');
   String pointsShort(int n) => '+$n';
 
-  // vnxCONNECT на телефоне: присоединиться к игре на телевизоре.
+  // vnxAIRconnect на телефоне: присоединиться к игре на телевизоре.
   String get joinTitle =>
       _s('Играть с телефона', 'Play from your phone', 'Telefondan oyna');
   String get joinIntro => _s(
-    'Загадки показывает телевизор или планшет: откройте там vnxMATH → ⚙ Настройки → vnxCONNECT. На экране появится QR-код.',
-    'The riddles are shown on a TV or tablet: open vnxMATH there → ⚙ Settings → vnxCONNECT. A QR code appears on the screen.',
-    'Bilmeceler televizyonda ya da tablette görünür: orada vnxMATH → ⚙ Ayarlar → vnxCONNECT’i aç. Ekranda bir QR kod belirir.',
+    'Загадки показывает телевизор или планшет: откройте там vnxMATH → ⚙ Настройки → vnxAIRconnect. На экране появится QR-код.',
+    'The riddles are shown on a TV or tablet: open vnxMATH there → ⚙ Settings → vnxAIRconnect. A QR code appears on the screen.',
+    'Bilmeceler televizyonda ya da tablette görünür: orada vnxMATH → ⚙ Ayarlar → vnxAIRconnect’i aç. Ekranda bir QR kod belirir.',
   );
   String get openCamera =>
       _s('Открыть камеру', 'Open the camera', 'Kamerayı aç');
@@ -276,9 +309,9 @@ class L10n {
     'Adres ekrandaki gibi görünür: 192.168.31.213:55555.',
   );
   String joinUnreachable(String address) => _s(
-    'Телефон не достучался до экрана $address. Чаще всего мешает VPN на телефоне — выключите его. Ещё проверьте: телефон в той же Wi-Fi-сети (не гостевой), на экране открыт vnxCONNECT, адрес совпадает.',
-    'The phone couldn’t reach the screen at $address. Most often a VPN on the phone is in the way: turn it off. Also check that the phone is on the same Wi-Fi (not a guest one), vnxCONNECT is open on the screen and the address matches.',
-    'Telefon $address adresindeki ekrana ulaşamadı. Çoğu zaman telefondaki VPN engel olur: kapat. Ayrıca telefonun aynı Wi-Fi ağında (misafir ağında değil) olduğunu, ekranda vnxCONNECT’in açık olduğunu ve adresin aynı olduğunu kontrol et.',
+    'Телефон не достучался до экрана $address. Чаще всего мешает VPN на телефоне — выключите его. Ещё проверьте: телефон в той же Wi-Fi-сети (не гостевой), на экране открыт vnxAIRconnect, адрес совпадает.',
+    'The phone couldn’t reach the screen at $address. Most often a VPN on the phone is in the way: turn it off. Also check that the phone is on the same Wi-Fi (not a guest one), vnxAIRconnect is open on the screen and the address matches.',
+    'Telefon $address adresindeki ekrana ulaşamadı. Çoğu zaman telefondaki VPN engel olur: kapat. Ayrıca telefonun aynı Wi-Fi ağında (misafir ağında değil) olduğunu, ekranda vnxAIRconnect’in açık olduğunu ve adresin aynı olduğunu kontrol et.',
   );
   String get joinOpening => _s(
     'Связь есть — открываем пульт в браузере.',

@@ -9,8 +9,8 @@
       "url": "vnxmath/play/",
       "title": { "ru": "vnxMATH", "en": "vnxMATH" },
       "description": {
-        "ru": "60 числовых загадок: найди закономерность и впиши число.",
-        "en": "60 number riddles: spot the pattern, fill in the number."
+        "ru": "100 числовых загадок и загадка дня: найди закономерность и впиши число.",
+        "en": "100 number riddles and a riddle of the day: spot the pattern, fill in the number."
       },
       "emoji": "∑",
       "icon": "vnxmath/logo.png",
