@@ -8,8 +8,8 @@ https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxmath-apk/vnxMATH-p
 **APK для приставки и телефонов (ставить вручную):**
 https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxmath-apk/vnxMATH.apk
 
-- Версия 0.7.0, сборка 518356 (26 декабря 2026, ветка
-  `claude/vnxmath-daily-store`), имя пакета `com.vnxapps.math`, подписано
+- Версия 0.7.0, сборка 519289 (27 декабря 2026, ветка
+  `claude/vnxairconnect-store`), имя пакета `com.vnxapps.math`, подписано
   ключом загрузки vnxAPPS.
 - **Порядок в Google Play:** можно сразу 0.7.0 — она заменит 0.4.0–0.6.0,
   если их ещё не выпустили.
@@ -34,8 +34,10 @@ https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxmath-apk/vnxMATH.a
     «Дней подряд». Повторов нет — ни между днями, ни с уровнями.
   - **100 уровней** вместо 60: новые правила рядов, таблиц и
     треугольников, звезда в уравнениях. Прогресс игроков сохраняется.
-  - **vnxCONNECT**: 10 игр подряд без повтора загадок (было 6); время
-    на ответ у прежних уровней не изменилось.
+  - **vnxCONNECT теперь vnxAIRconnect** — новое имя в настройках, на ТВ
+    и на странице-пульте; игра и адрес прежние. 10 игр подряд без
+    повтора загадок (было 6); время на ответ у прежних уровней не
+    изменилось.
   - Версия и сборка — в «О приложении»; на ТВ длинный ряд — в одну
     строку.
 - Раньше (0.6.0):
@@ -61,8 +63,8 @@ https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxmath-apk/vnxMATH.a
 - APK с GitHub не ставится поверх vnxMATH из Google Play: у Play своя
   подпись. Для приставки без Play — APK, для всех остальных — обновление
   из Play.
-- SHA-256 APK: `d4651364454fc28057a66bfdf18475dd188eb7273ea571be43a3c10b1bc57065`
-- SHA-256 AAB: `f1a2472a89e73338076800594c5571d3a9821d2e656a327757b342f89c0eeaf5`
+- SHA-256 APK: `79e5712c45c0c56d1b031fbf3eb4e14bbdafdb266af3bd851a16e799df85ea32`
+- SHA-256 AAB: `33eec82e1127b4b0809335d50c0c50877ab8628a18348a87b8753cc7455d690c`
 
 ## Картинки для страницы в Google Play
 
@@ -72,4 +74,4 @@ https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxmath-apk/vnxMATH-p
 То же по файлам — в папке `store/`. В начале имени каждого файла — язык
 страницы, куда его загружать (`en-US`, `ru-RU`, `tr-TR`; `ALL` — один на
 все языки), что куда — в `store/README.txt`. Сняты на эмуляторах в CI со
-сборки 0.7.0 (518356); скриншоты телефона — с подписью сверху.
+сборки 0.7.0 (519289); скриншоты телефона — с подписью сверху.
