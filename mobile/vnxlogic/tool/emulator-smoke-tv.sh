@@ -202,7 +202,7 @@ if tap_ui 'Настройки|Settings' && wait_for 'vnxCONNECT'; then
     summary "- vnxCONNECT: QR-код и адрес для телефонов на экране"
     shot connect-lobby
     adb forward tcp:55555 tcp:55555 > /dev/null
-    if curl -s --max-time 5 http://127.0.0.1:55555/ | grep -q 'vnx<b>CONNECT</b>'; then
+    if curl -s --max-time 5 http://127.0.0.1:55555/ | grep -q 'vnx<b>AIR</b>connect'; then
       summary "- телевизор отдаёт телефонам страницу-пульт"
     else
       echo "::error::Телевизор не отдаёт страницу-пульт на порту 55555."
