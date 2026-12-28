@@ -8,9 +8,20 @@ https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxmath-apk/vnxMATH-p
 **APK для приставки и телефонов (ставить вручную):**
 https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxmath-apk/vnxMATH.apk
 
-- Версия 0.7.0, сборка 519289 (27 декабря 2026, ветка
-  `claude/vnxairconnect-store`), имя пакета `com.vnxapps.math`, подписано
+- **AAB** для Google Play — версия 0.7.0, сборка 519289 (27 декабря 2026,
+  ветка `claude/vnxairconnect-store`), без изменений. **APK** — версия
+  0.7.0, сборка 520821 (28 декабря 2026, ветка
+  `claude/vnxairconnect-phones`). Имя пакета `com.vnxapps.math`, подписано
   ключом загрузки vnxAPPS.
+- Новое в сборке 520821 — телефоны в игре vnxAIRconnect:
+  - загадка и подсказка — целиком на языке телефона
+    (выбранном внизу страницы или языке системы), даже если язык
+    переключили посреди вопроса;
+  - в конце игры у каждого — своё место крупно, с медалью, и вся итоговая
+    таблица, своя строка выделена;
+  - на iPhone «Играть», нажатое до связи с телевизором, больше не
+    теряется (кнопка пишет «Подключаемся…» и сама впускает в игру);
+    зависшее подключение пробуется заново через 5, 10, 15 с.
 - **Порядок в Google Play:** можно сразу 0.7.0 — она заменит 0.4.0–0.6.0,
   если их ещё не выпустили.
 - **Перед загрузкой 0.7.0** (в ней сервисы Google Play Games из 0.5.0):
@@ -63,7 +74,7 @@ https://raw.githubusercontent.com/vnxAPPS/batmGAMES/claude/vnxmath-apk/vnxMATH.a
 - APK с GitHub не ставится поверх vnxMATH из Google Play: у Play своя
   подпись. Для приставки без Play — APK, для всех остальных — обновление
   из Play.
-- SHA-256 APK: `79e5712c45c0c56d1b031fbf3eb4e14bbdafdb266af3bd851a16e799df85ea32`
+- SHA-256 APK: `fb69880550eb48c330237f8a3a044baa783ac061564f921d493e0ab9ab5d1b1a`
 - SHA-256 AAB: `33eec82e1127b4b0809335d50c0c50877ab8628a18348a87b8753cc7455d690c`
 
 ## Картинки для страницы в Google Play
