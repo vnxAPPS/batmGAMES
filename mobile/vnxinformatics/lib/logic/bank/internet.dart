@@ -280,6 +280,7 @@ const internet = <Question>[
     id: "net-browser-odd",
     category: Category.internet,
     difficulty: 1,
+    group: Tr("браузеры", "web browsers", "web tarayıcısıdır"),
     right: Tr.same("Windows"),
     wrong: [Tr.same("Chrome"), Tr.same("Firefox"), Tr.same("Safari")],
     why: Tr(
@@ -481,6 +482,7 @@ const internet = <Question>[
     id: "net-malware-odd",
     category: Category.internet,
     difficulty: 3,
+    group: Tr("вредоносные программы", "kinds of malware", "kötü amaçlı yazılımdır"),
     right: Tr("Брандмауэр", "Firewall", "Güvenlik duvarı"),
     wrong: [
       Tr("Троян", "Trojan", "Truva atı"),
@@ -998,6 +1000,7 @@ const internet = <Question>[
     id: "net-safe-odd",
     category: Category.internet,
     difficulty: 2,
+    group: Tr("способы защититься", "ways to stay safe", "güvenliği artırır"),
     right: Tr(
       "Открыть ссылку из СМС о выигрыше",
       "Tap a link in a text about a prize",

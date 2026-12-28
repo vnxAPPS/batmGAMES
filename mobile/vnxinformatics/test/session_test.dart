@@ -25,6 +25,19 @@ void main() {
       expect(errors, isEmpty);
     });
 
+    test('"odd one out" always names what the other three are', () {
+      final odd = [for (final q in bank) if (q.kind == Kind.odd) q];
+      expect(odd, hasLength(14));
+      for (final q in odd) {
+        expect(q.prompt.ru, startsWith('Три из четырёх — ${q.group!.ru}.'));
+        expect(q.prompt.en, startsWith('Three of the four are ${q.group!.en}.'));
+        expect(q.prompt.tr, startsWith('Bunlardan üçü ${q.group!.tr}.'));
+      }
+      final mp3 = bank.firstWhere((q) => q.id == 'pc-mp3');
+      expect(mp3.prompt.ru, 'Три из четырёх — форматы картинок. Что здесь лишнее?');
+      expect(mp3.options[mp3.answer].text.en, '.mp3');
+    });
+
     test('ids are unique and say their rubric', () {
       final ids = {for (final q in bank) q.id};
       expect(ids.length, bank.length);

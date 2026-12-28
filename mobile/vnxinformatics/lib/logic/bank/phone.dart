@@ -776,6 +776,7 @@ const phone = <Question>[
     id: "ph-parts-odd",
     category: Category.phone,
     difficulty: 1,
+    group: Tr("части смартфона", "built into every smartphone", "her akıllı telefonun içinde vardır"),
     right: Tr("Флешка", "USB stick", "USB bellek"),
     wrong: [
       Tr("Камера", "Camera", "Kamera"),
@@ -792,6 +793,7 @@ const phone = <Question>[
     id: "ph-os-odd",
     category: Category.phone,
     difficulty: 2,
+    group: Tr("системы для смартфонов", "smartphone systems", "akıllı telefon sistemidir"),
     right: Tr.same("Windows"),
     wrong: [Tr.same("Android"), Tr.same("iOS"), Tr.same("HarmonyOS")],
     why: Tr(
@@ -986,6 +988,7 @@ const phone = <Question>[
     id: "ph-lock-odd",
     category: Category.phone,
     difficulty: 1,
+    group: Tr("способы защитить телефон", "ways to protect a phone", "telefonu korur"),
     right: Tr("Свайп без кода", "Swipe with no code", "Kodsuz kaydırma"),
     wrong: [
       Tr("Отпечаток пальца", "Fingerprint", "Parmak izi"),

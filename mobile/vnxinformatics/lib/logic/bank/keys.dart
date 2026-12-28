@@ -827,6 +827,7 @@ const keys = <Question>[
     id: "kb-clipboard-odd",
     category: Category.keys,
     difficulty: 1,
+    group: Tr("сочетания для буфера обмена", "clipboard shortcuts", "pano kısayoludur"),
     right: Tr.same("Ctrl + P"),
     wrong: [Tr.same("Ctrl + C"), Tr.same("Ctrl + X"), Tr.same("Ctrl + V")],
     why: Tr(
@@ -839,6 +840,7 @@ const keys = <Question>[
     id: "kb-mac-odd",
     category: Category.keys,
     difficulty: 2,
+    group: Tr("сочетания клавиш Mac", "Mac shortcuts", "Mac kısayoludur"),
     right: Tr.same("Win + D"),
     wrong: [
       Tr("Cmd + пробел", "Cmd + Space", "Cmd + Boşluk"),
@@ -855,6 +857,7 @@ const keys = <Question>[
     id: "kb-tabs-odd",
     category: Category.keys,
     difficulty: 3,
+    group: Tr("сочетания для вкладок браузера", "browser tab shortcuts", "tarayıcı sekmesi kısayoludur"),
     right: Tr.same("Win + L"),
     wrong: [
       Tr.same("Ctrl + T"),

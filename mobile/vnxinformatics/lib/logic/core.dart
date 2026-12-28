@@ -48,7 +48,7 @@ enum Kind {
   /// «Правда или миф?» — верно ли утверждение.
   fact,
 
-  /// «Кто здесь лишний?» — верный вариант и есть лишний.
+  /// «Что здесь лишнее?» — верный вариант и есть лишний; признак назван.
   odd,
 
   /// «Что больше, надёжнее, быстрее?» — два варианта.
@@ -84,10 +84,13 @@ const factOptions = [
   TextOption(Tr('Миф', 'Myth', 'Yanlış')),
 ];
 
-const oddPrompt = Tr(
-  'Кто здесь лишний?',
-  'Which one is the odd one out?',
-  'Hangisi gruba uymuyor?',
+/// Вопрос «что лишнее» с признаком: [group] — что такое трое остальных.
+/// Без признака у четвёрки часто два честных ответа (рядом с JPG и PNG
+/// лишним можно счесть и MP3, и анимированный GIF).
+Tr oddPrompt(Tr group) => Tr(
+  'Три из четырёх — ${group.ru}. Что здесь лишнее?',
+  'Three of the four are ${group.en}. Which one is the odd one out?',
+  'Bunlardan üçü ${group.tr}. Hangisi gruba uymuyor?',
 );
 
 /// Вопрос викторины. Верный вариант пишется отдельно от неверных, а его
@@ -103,6 +106,7 @@ class Question {
     required this.wrong,
     required this.why,
   }) : kind = Kind.choice,
+       group = null,
        other = null,
        statement = null,
        truth = null;
@@ -116,6 +120,7 @@ class Question {
     required Tr this.other,
     required this.why,
   }) : kind = Kind.compare,
+       group = null,
        wrong = const [],
        statement = null,
        truth = null;
@@ -124,6 +129,7 @@ class Question {
     required this.id,
     required this.category,
     required this.difficulty,
+    required Tr this.group,
     required Tr this.right,
     required this.wrong,
     required this.why,
@@ -141,6 +147,7 @@ class Question {
     required bool this.truth,
     required this.why,
   }) : kind = Kind.fact,
+       group = null,
        ask = null,
        other = null,
        right = null,
@@ -156,6 +163,9 @@ class Question {
 
   /// Вопрос для выбора и сравнения.
   final Tr? ask;
+
+  /// «Что лишнее»: что такое трое остальных — «устройства ввода».
+  final Tr? group;
   final Tr? right;
   final List<Tr> wrong;
 
@@ -174,7 +184,7 @@ class Question {
 
   Tr get prompt => switch (kind) {
     Kind.fact => factPrompt,
-    Kind.odd => oddPrompt,
+    Kind.odd => oddPrompt(group!),
     Kind.choice || Kind.compare => ask!,
   };
 

@@ -34,6 +34,15 @@ enum JoinRefusal {
   stale,
 }
 
+/// Вопрос на одном языке: текст и варианты в том же порядке, что и у
+/// [PartyQuestion.options].
+class PartyText {
+  const PartyText({this.text, this.options = const []});
+
+  final String? text;
+  final List<String> options;
+}
+
 /// Вопрос раунда, каким его видит комната: варианты, верный ответ и
 /// короткий текст вопроса. Целиком вопрос показывает телевизор; текст на
 /// телефоне — свёрнутая строка, чтобы перечитать, не поднимая глаз.
@@ -46,12 +55,16 @@ class PartyQuestion {
     required this.answer,
     this.text,
     this.numeric = false,
+    this.translations = const {},
   });
 
   /// Числовой вопрос: ответ — число, введённое на телефоне.
-  const PartyQuestion.number(this.answer, {this.text})
-    : options = const [],
-      numeric = true;
+  const PartyQuestion.number(
+    this.answer, {
+    this.text,
+    this.translations = const {},
+  }) : options = const [],
+       numeric = true;
 
   final List<String> options;
   final int answer;
@@ -59,6 +72,11 @@ class PartyQuestion {
 
   /// Текст вопроса для телефонов (условие и сам вопрос).
   final String? text;
+
+  /// Тот же вопрос на каждом языке игры (`ru`, `en`, `tr`): телефон
+  /// показывает его на своём языке целиком — и текст, и варианты. [text] и
+  /// [options] — язык экрана, на случай если у телефона языка нет.
+  final Map<String, PartyText> translations;
 
   /// Самое большое по модулю число, которое принимаем в ответ.
   static const maxNumber = 9999999;
@@ -147,10 +165,14 @@ class PartyRoom {
   /// (сложные загадки vnxMATH). Видна и на экране, и на телефонах.
   String? hint;
 
+  /// Подсказка на каждом языке игры, как [PartyQuestion.translations].
+  Map<String, String> hints = const {};
+
   /// Открыть подсказку к текущему вопросу.
-  void showHint(String text) {
+  void showHint(String text, {Map<String, String> translations = const {}}) {
     if (phase != RoomPhase.question || hint == text) return;
     hint = text;
+    hints = translations;
     _changed();
   }
 
@@ -291,6 +313,7 @@ class PartyRoom {
   void ask(PartyQuestion q) {
     autoNextAt = null;
     hint = null;
+    hints = const {};
     question = q;
     round += 1;
     answers.clear();
@@ -359,6 +382,7 @@ class PartyRoom {
     round = 0;
     question = null;
     hint = null;
+    hints = const {};
     last = null;
     autoNextAt = null;
     answers.clear();

@@ -147,6 +147,7 @@ const computer = <Question>[
     id: "pc-input-odd",
     category: Category.computer,
     difficulty: 1,
+    group: Tr("устройства ввода", "input devices", "giriş aygıtıdır"),
     right: Tr("Монитор", "Monitor", "Monitör"),
     wrong: [
       Tr("Клавиатура", "Keyboard", "Klavye"),
@@ -184,6 +185,7 @@ const computer = <Question>[
     id: "pc-os-odd",
     category: Category.computer,
     difficulty: 1,
+    group: Tr("операционные системы", "operating systems", "işletim sistemidir"),
     right: Tr.same("Microsoft Word"),
     wrong: [Tr.same("Windows"), Tr.same("macOS"), Tr.same("Linux")],
     why: Tr(
@@ -254,6 +256,7 @@ const computer = <Question>[
     id: "pc-mp3",
     category: Category.computer,
     difficulty: 1,
+    group: Tr("форматы картинок", "image formats", "resim biçimidir"),
     right: Tr.same(".mp3"),
     wrong: [Tr.same(".jpg"), Tr.same(".png"), Tr.same(".gif")],
     why: Tr(
@@ -709,6 +712,7 @@ const computer = <Question>[
     id: "pc-hw-sw",
     category: Category.computer,
     difficulty: 3,
+    group: Tr("«железо», детали компьютера", "hardware, parts of a computer", "donanımdır, yani bilgisayarın parçasıdır"),
     right: Tr("Браузер", "Web browser", "Web tarayıcısı"),
     wrong: [
       Tr("Процессор", "Processor", "İşlemci"),
@@ -1092,6 +1096,7 @@ const computer = <Question>[
     id: "pc-storage-odd",
     category: Category.computer,
     difficulty: 2,
+    group: Tr("устройства для хранения файлов", "devices that store files", "dosya saklayan aygıttır"),
     right: Tr("Процессор", "Processor", "İşlemci"),
     wrong: [
       Tr("Флешка", "USB stick", "USB bellek"),

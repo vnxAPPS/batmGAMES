@@ -36,6 +36,21 @@ int partySecondsFor(Question q, L10n l) =>
 String partyQuestionText(Question q, L10n l) =>
     [for (final line in q.premises) l.t(line), l.t(q.prompt)].join('\n');
 
+/// Вопрос для комнаты: на языке экрана и на каждом языке игры — телефон
+/// показывает его на своём языке целиком, с вариантами.
+PartyQuestion partyQuestion(Question q, L10n l) => PartyQuestion(
+  options: [for (final o in q.options) l.t(o.text)],
+  answer: q.answer,
+  text: partyQuestionText(q, l),
+  translations: {
+    for (final lang in Lang.values)
+      lang.name: PartyText(
+        text: partyQuestionText(q, L10n(lang)),
+        options: [for (final o in q.options) o.text.of(lang)],
+      ),
+  },
+);
+
 /// Вопросы игры: рубрики вперемешку, сложность растёт. Сначала — вопросы,
 /// которых ещё не было ([seen]): несколько игр подряд без повторов.
 List<Question> partyQuestions(List<String> seen, [math.Random? random]) =>
@@ -243,13 +258,7 @@ class _PartyScreenState extends State<PartyScreen> {
     _stopAutoNext();
     final l = L10n.of(context);
     final q = _questions[_room.round];
-    _room.ask(
-      PartyQuestion(
-        options: [for (final o in q.options) l.t(o.text)],
-        answer: q.answer,
-        text: partyQuestionText(q, l),
-      ),
-    );
+    _room.ask(partyQuestion(q, l));
     _left = partySecondsFor(q, l);
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {

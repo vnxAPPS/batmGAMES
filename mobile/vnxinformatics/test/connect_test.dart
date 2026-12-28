@@ -8,7 +8,9 @@ import 'package:vnx_connect/vnx_connect.dart';
 import 'package:vnxinformatics/connect/connect.dart';
 import 'package:vnxinformatics/connect/join_screen.dart';
 import 'package:vnxinformatics/connect/party_screen.dart';
+import 'package:vnxinformatics/l10n.dart';
 import 'package:vnxinformatics/logic/bank.dart';
+import 'package:vnxinformatics/logic/core.dart';
 import 'package:vnxinformatics/results.dart';
 import 'package:vnxinformatics/results_scope.dart';
 import 'package:vnxinformatics/screens/home_screen.dart';
@@ -517,5 +519,18 @@ void main() {
     );
     await tester.pump();
     expect(party.room.join('')!.name, 'Игрок 1');
+  });
+
+  test('every question reaches phones whole in all three languages', () {
+    for (final q in bank) {
+      final pq = partyQuestion(q, const L10n(Lang.ru));
+      expect(pq.translations.keys, ['ru', 'en', 'tr'], reason: q.id);
+      for (final lang in Lang.values) {
+        final t = pq.translations[lang.name]!;
+        expect(t.options, [for (final o in q.options) o.text.of(lang)]);
+        expect(t.text, contains(q.prompt.of(lang)), reason: q.id);
+      }
+      expect(pq.options, pq.translations['ru']!.options);
+    }
   });
 }
