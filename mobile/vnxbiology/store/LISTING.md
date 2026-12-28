@@ -2,7 +2,7 @@
 
 Готовый текст для Play Console. Ответы анкет основаны на коде: в приложении
 нет рекламы, аналитики и аккаунтов, и оно само никуда не подключается.
-Разрешение INTERNET есть только ради vnxCONNECT — приёма телефонов из
+Разрешение INTERNET есть только ради vnxAIRconnect — приёма телефонов из
 домашней Wi-Fi-сети (CI проверяет и список разрешений, и что в коде нет
 исходящих подключений, кроме проверки экрана по частному адресу домашней
 сети — она в интернет не пускает).
@@ -37,7 +37,7 @@
 > • Вопросы «кто лишний» и «кто живёт дольше»
 > • Сразу «Верно» или «Неверно»: попробуй ещё раз или посмотри разбор
 > • Рекорд в каждом режиме и звание — от «Новичка» до «Знатока природы»
-> • vnxCONNECT: играйте компанией — вопрос на экране телевизора, ответы с телефонов. Нужен общий Wi-Fi, на телефоны ничего ставить не надо
+> • vnxAIRconnect: играйте компанией — вопрос на экране телевизора, ответы с телефонов. Нужен общий Wi-Fi, на телефоны ничего ставить не надо
 > • На русском, английском и турецком
 > • Без рекламы и покупок, работает без интернета, на телефоне и телевизоре
 > • Не собирает никаких данных
@@ -61,7 +61,7 @@
 > • “Odd one out” and “which lives longer” questions
 > • Instant “Correct” or “Incorrect”: try again or see the explanation
 > • A best score for every mode and a title from Beginner to Nature expert
-> • vnxCONNECT: play together — the question on the TV, answers from phones. Shared Wi-Fi needed, nothing to install on the phones
+> • vnxAIRconnect: play together — the question on the TV, answers from phones. Shared Wi-Fi needed, nothing to install on the phones
 > • In English, Russian and Turkish
 > • No ads or purchases, works offline, on phones and TVs
 > • Collects no data at all
@@ -85,7 +85,7 @@
 > • “Hangisi gruba uymuyor” ve “hangisi daha uzun yaşar” soruları
 > • Anında “Doğru” ya da “Yanlış”: bir daha dene ya da açıklamaya bak
 > • Her mod için rekor ve “Acemi”den “Doğa uzmanı”na unvan
-> • vnxCONNECT: birlikte oynayın — soru televizyonda, cevaplar telefonlardan. Ortak Wi-Fi gerekir, telefonlara bir şey kurmak gerekmez
+> • vnxAIRconnect: birlikte oynayın — soru televizyonda, cevaplar telefonlardan. Ortak Wi-Fi gerekir, telefonlara bir şey kurmak gerekmez
 > • Türkçe, İngilizce ve Rusça
 > • Reklam ve satın alma yok, internetsiz çalışır, telefonda ve televizyonda
 > • Hiçbir veri toplamaz
@@ -97,9 +97,9 @@
 | Политика конфиденциальности | `https://vnxapps.github.io/batmGAMES/vnxbiology/privacy.html` (страница появится после слияния ветки `claude/vnxbiology` в `main`) |
 | Доступ к приложению | Все функции доступны без особого доступа |
 | Реклама | Нет рекламы |
-| Возрастной рейтинг | Анкета IARC: «Викторина / образование», на все вопросы о насилии, страхе, азартных играх, общении, покупках — «Нет». vnxCONNECT показывает на общем экране имена, которые игроки в той же комнате вводят на своих телефонах; переписки и обмена через интернет нет. **Владельцу проверить** ответ про взаимодействие пользователей при заполнении |
+| Возрастной рейтинг | Анкета IARC: «Викторина / образование», на все вопросы о насилии, страхе, азартных играх, общении, покупках — «Нет». vnxAIRconnect показывает на общем экране имена, которые игроки в той же комнате вводят на своих телефонах; переписки и обмена через интернет нет. **Владельцу проверить** ответ про взаимодействие пользователей при заполнении |
 | Целевая аудитория | 13–15, 16–17, 18+ (как у vnxMATH; детскую аудиторию — позже, отдельным обновлением) |
-| Безопасность данных | Данные не собираются и не передаются. Имена и ответы игроков vnxCONNECT живут только в памяти устройства до конца игры и не покидают его — по правилам Google это не «сбор». **Владельцу подтвердить** при заполнении анкеты |
+| Безопасность данных | Данные не собираются и не передаются. Имена и ответы игроков vnxAIRconnect живут только в памяти устройства до конца игры и не покидают его — по правилам Google это не «сбор». **Владельцу подтвердить** при заполнении анкеты |
 
 ## Тестирование: по шагам
 

@@ -21,7 +21,7 @@ abstract final class Palette {
   static const textDim = Color(0xFF8FB5A9);
   static const error = Color(0xFFFF6B81);
 
-  /// Цвета букв A–D как на пульте vnxCONNECT (он общий для всей серии):
+  /// Цвета букв A–D как на пульте vnxAIRconnect (он общий для всей серии):
   /// игроки сверяют экран и телефон по цвету.
   static const letters = [
     Color(0xFFA98BFF),

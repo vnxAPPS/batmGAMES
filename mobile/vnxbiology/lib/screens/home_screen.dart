@@ -27,7 +27,7 @@ class HomeScreen extends StatelessWidget {
     final day = Daily.dayNumber((now ?? DateTime.now)());
     final dailyDone = results.dailyDone(day);
     final streak = results.streakOn(day);
-    // Справа вверху: настройки (там vnxCONNECT и язык) и «О приложении».
+    // Справа вверху: настройки (там vnxAIRconnect и язык) и «О приложении».
     final about = Row(
       mainAxisSize: MainAxisSize.min,
       children: [

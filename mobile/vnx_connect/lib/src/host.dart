@@ -7,7 +7,7 @@ import 'controller_page.dart';
 import 'lan_check.dart';
 import 'room.dart';
 
-/// Сервер vnxCONNECT на телевизоре. Отдаёт телефонам страницу-пульт и
+/// Сервер vnxAIRconnect на телевизоре. Отдаёт телефонам страницу-пульт и
 /// держит с ними WebSocket. Работает только пока открыт экран игры, слушает
 /// домашнюю сеть и никуда не подключается сам — кроме самопроверки по
 /// собственному адресу ([lanCheck]).
@@ -80,7 +80,7 @@ class ConnectHost {
     return server.port;
   }
 
-  /// Запустить так, чтобы телефоны точно попали в vnxCONNECT по [ip]: на
+  /// Запустить так, чтобы телефоны точно попали в vnxAIRconnect по [ip]: на
   /// каждом порту сервер проверяет себя по этому адресу. Если порт уже
   /// слушает другая программа приставки, берём следующий. `null` — по
   /// этому адресу до себя не достучаться.
@@ -105,7 +105,7 @@ class ConnectHost {
   }
 
   /// Самопроверка: подключиться к своему же адресу в домашней сети и
-  /// убедиться, что отвечает vnxCONNECT этого запуска.
+  /// убедиться, что отвечает vnxAIRconnect этого запуска.
   Future<bool> reachable(String ip) async =>
       (await lanCheck(ip, port))?.contains('vnxc-ok $_nonce') ?? false;
 
@@ -281,19 +281,53 @@ class ConnectHost {
       if (q != null && q.numeric && room.phase != RoomPhase.lobby)
         'numeric': true,
       if (q?.text case final text? when room.phase != RoomPhase.lobby)
-        'text': text.length > PartyQuestion.maxText
-            ? '${text.substring(0, PartyQuestion.maxText)}…'
-            : text,
+        'text': _clip(text),
+      if (q != null && room.phase != RoomPhase.lobby)
+        if (_translations(q) case final i18n when i18n.isNotEmpty) 'i18n': i18n,
       if (room.hint case final hint? when room.phase == RoomPhase.question)
         'hint': hint,
+      if (room.phase == RoomPhase.question && room.hints.isNotEmpty)
+        'hints': {
+          for (final e in room.hints.entries)
+            if (_isLang(e.key)) e.key: _clip(e.value),
+        },
       'answered': a?.option,
       if (room.phase == RoomPhase.reveal && last != null) ...{
         'right': last.right,
         'points': last.points[p.id] ?? 0,
         'first': last.first?.name,
       },
-      if (room.phase == RoomPhase.over && room.players.isNotEmpty)
+      if (room.phase == RoomPhase.over && room.players.isNotEmpty) ...{
         'winner': room.standings.first.name,
+        // Итоговая таблица на каждом телефоне: место, имя, очки; равные
+        // очки — одно место.
+        'standings': [
+          for (final o in room.standings)
+            {
+              'name': o.name,
+              'score': o.score,
+              'place': room.placeOf(o),
+              if (o == p) 'me': true,
+            },
+        ],
+      },
     };
   }
+
+  static String _clip(String text) => text.length > PartyQuestion.maxText
+      ? '${text.substring(0, PartyQuestion.maxText)}…'
+      : text;
+
+  static bool _isLang(String code) => RegExp(r'^[a-z]{2}$').hasMatch(code);
+
+  /// Вопрос на каждом языке для телефона. Язык, где вариантов не столько
+  /// же, сколько у вопроса, не уходит: телефон покажет язык экрана.
+  static Map<String, Object?> _translations(PartyQuestion q) => {
+    for (final e in q.translations.entries)
+      if (_isLang(e.key) && e.value.options.length == q.options.length)
+        e.key: {
+          if (e.value.text case final text?) 'text': _clip(text),
+          'options': e.value.options,
+        },
+  };
 }

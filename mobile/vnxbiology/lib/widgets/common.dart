@@ -528,7 +528,7 @@ class _MarkPainter extends CustomPainter {
   bool shouldRepaint(_MarkPainter old) => false;
 }
 
-/// Карточка-ссылка: режим, загадка дня, vnxCONNECT.
+/// Карточка-ссылка: режим, загадка дня, vnxAIRconnect.
 class LinkCard extends StatelessWidget {
   const LinkCard({
     super.key,

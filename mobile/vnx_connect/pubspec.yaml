@@ -1,5 +1,5 @@
 name: vnx_connect
-description: "vnxCONNECT: игра на телевизоре, телефоны — пульты через домашний Wi-Fi. Без серверов в интернете."
+description: "vnxAIRconnect: игра на телевизоре, телефоны — пульты через домашний Wi-Fi. Без серверов в интернете."
 publish_to: 'none'
 version: 0.1.0
 

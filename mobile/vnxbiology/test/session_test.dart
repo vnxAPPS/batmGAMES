@@ -206,7 +206,7 @@ void main() {
     expect(r.best(Mode.flora), 70);
   });
 
-  test('vnxCONNECT games and quizzes in a row take fresh questions first', () {
+  test('vnxAIRconnect games and quizzes in a row take fresh questions first', () {
     var seen = <String>[];
     final shown = <String>{};
     final games = bank.length ~/ partyRounds;

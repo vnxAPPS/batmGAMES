@@ -62,7 +62,7 @@ void main() {
     final body = await res.transform(utf8.decoder).join();
     expect(res.statusCode, 200);
     expect(res.headers.contentType?.mimeType, 'text/html');
-    expect(body, contains('vnx<b>CONNECT</b>'));
+    expect(body, contains('vnx<b>AIR</b>connect'));
     expect(body, isNot(contains('http')), reason: 'no outside files');
     final missing = await (await client.get('127.0.0.1', port, '/x')).close();
     expect(missing.statusCode, 404);
@@ -352,11 +352,115 @@ void main() {
     await a.ws.close();
   });
 
+  test(
+    'phones get the question, the options and the hint in every language',
+    () async {
+      final a = await Phone.connect(port);
+      a.send({'t': 'join', 'name': 'Аня'});
+      await a.until(() => a.state['phase'] == 'lobby');
+      expect(a.state.containsKey('i18n'), isFalse);
+      host.room.ask(
+        const PartyQuestion(
+          options: ['Да', 'Нет'],
+          answer: 0,
+          text: 'Все кошки?',
+          translations: {
+            'ru': PartyText(text: 'Все кошки?', options: ['Да', 'Нет']),
+            'en': PartyText(text: 'All cats?', options: ['Yes', 'No']),
+            'tr': PartyText(text: 'Bütün kediler?', options: ['Evet', 'Hayır']),
+            // Не тот язык и не столько вариантов — не уходят на телефон.
+            'xx-bad': PartyText(text: '?', options: ['a', 'b']),
+            'de': PartyText(text: 'Alle Katzen?', options: ['Ja']),
+          },
+        ),
+      );
+      await a.until(() => a.state['phase'] == 'question');
+      expect(a.state['i18n'], {
+        'ru': {
+          'text': 'Все кошки?',
+          'options': ['Да', 'Нет'],
+        },
+        'en': {
+          'text': 'All cats?',
+          'options': ['Yes', 'No'],
+        },
+        'tr': {
+          'text': 'Bütün kediler?',
+          'options': ['Evet', 'Hayır'],
+        },
+      });
+      host.room.showHint(
+        'Подумай о собаках',
+        translations: {'en': 'Think of dogs', 'tr': 'Köpekleri düşün'},
+      );
+      await a.until(() => a.state['hints'] != null);
+      expect(a.state['hints'], {
+        'en': 'Think of dogs',
+        'tr': 'Köpekleri düşün',
+      });
+      host.room.reveal();
+      await a.until(() => a.state['phase'] == 'reveal');
+      expect(
+        (a.state['i18n'] as Map)['en'],
+        isNotNull,
+        reason: 'the result keeps the question in the phone language',
+      );
+      expect(a.state.containsKey('hints'), isFalse);
+      host.room.ask(const PartyQuestion(options: ['x', 'y'], answer: 1));
+      expect(host.room.hints, isEmpty, reason: 'a new question, no old hint');
+      await a.until(() => a.state['round'] == 2);
+      expect(a.state.containsKey('i18n'), isFalse);
+      await a.ws.close();
+    },
+  );
+
+  test('every phone gets the final standings, with its own row', () async {
+    final a = await Phone.connect(port);
+    a.send({'t': 'join', 'name': 'Аня'});
+    await a.until(() => a.state['phase'] == 'lobby');
+    final b = await Phone.connect(port);
+    b.send({'t': 'join', 'name': 'Боря'});
+    await b.until(() => b.state['phase'] == 'lobby');
+    final c = await Phone.connect(port);
+    c.send({'t': 'join', 'name': 'Вика'});
+    await c.until(() => c.state['phase'] == 'lobby');
+    host.room.ask(const PartyQuestion(options: ['x', 'y'], answer: 0));
+    await a.until(() => a.state['phase'] == 'question');
+    b.send({'t': 'answer', 'round': 1, 'option': 0});
+    await b.until(() => b.state['answered'] == 0);
+    c.send({'t': 'answer', 'round': 1, 'option': 1});
+    await c.until(() => c.state['answered'] == 1);
+    host.room.reveal();
+    await a.until(() => a.state['phase'] == 'reveal');
+    expect(a.state.containsKey('standings'), isFalse);
+    host.room.finish();
+    await a.until(() => a.state['phase'] == 'over');
+    await c.until(() => c.state['phase'] == 'over');
+    expect(a.state['standings'], [
+      {'name': 'Боря', 'score': 3, 'place': 1},
+      {'name': 'Аня', 'score': 0, 'place': 2, 'me': true},
+      {'name': 'Вика', 'score': 0, 'place': 2},
+    ]);
+    expect(
+      (c.state['standings'] as List).where((r) => (r as Map)['me'] == true),
+      [
+        {'name': 'Вика', 'score': 0, 'place': 2, 'me': true},
+      ],
+    );
+    expect(a.state['place'], 2);
+    for (final p in [a, b, c]) {
+      await p.ws.close();
+    }
+  });
+
   test('the controller page has the question strip and the replaced view', () {
     expect(controllerPage, contains('id="qbar"'));
     expect(controllerPage, contains('vnxc-q-open'));
     expect(controllerPage, contains('e.code===4001'));
     expect(controllerPage, contains("m.why==='stale'"));
+    expect(controllerPage, contains('id="fRows"'), reason: 'final table');
+    expect(controllerPage, contains('s.i18n'), reason: 'phone language');
+    expect(controllerPage, contains('wantJoin'), reason: 'early Play tap');
     expect(ConnectHost.pingInterval, const Duration(seconds: 10));
   });
 }

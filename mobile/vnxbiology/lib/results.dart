@@ -37,7 +37,7 @@ class Results extends ChangeNotifier {
   int _streak;
   List<String> _seen;
 
-  /// Вопросы, которые уже выпадали в викторинах и в vnxCONNECT, от давних
+  /// Вопросы, которые уже выпадали в викторинах и в vnxAIRconnect, от давних
   /// к свежим: следующая игра берёт сначала невиденные.
   List<String> get seen => List.unmodifiable(_seen);
 

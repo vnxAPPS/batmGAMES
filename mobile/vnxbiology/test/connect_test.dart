@@ -8,7 +8,9 @@ import 'package:vnx_connect/vnx_connect.dart';
 import 'package:vnxbiology/connect/connect.dart';
 import 'package:vnxbiology/connect/join_screen.dart';
 import 'package:vnxbiology/connect/party_screen.dart';
+import 'package:vnxbiology/l10n.dart';
 import 'package:vnxbiology/logic/bank.dart';
+import 'package:vnxbiology/logic/core.dart';
 import 'package:vnxbiology/results.dart';
 import 'package:vnxbiology/results_scope.dart';
 import 'package:vnxbiology/screens/home_screen.dart';
@@ -65,19 +67,19 @@ void _size(WidgetTester tester, Size size) {
 }
 
 void main() {
-  testWidgets('vnxCONNECT is hidden in settings, one tap from the home gear', (
+  testWidgets('vnxAIRconnect is hidden in settings, one tap from the home gear', (
     tester,
   ) async {
     _still(tester);
     _size(tester, const Size(411, 731));
     await tester.pumpWidget(await _app(const HomeScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('vnxCONNECT'), findsNothing, reason: 'hidden by default');
+    expect(find.text('vnxAIRconnect'), findsNothing, reason: 'hidden by default');
     await tester.tap(find.byKey(const Key('settings')));
     await tester.pumpAndSettle();
     expect(connectAvailable, isTrue, reason: 'tests run where dart:io is');
     expect(find.byKey(const Key('vnxconnect')), findsOneWidget);
-    expect(find.text('vnxCONNECT'), findsOneWidget);
+    expect(find.text('vnxAIRconnect'), findsOneWidget);
 
     // На телефоне — не второй QR-код, а вход в игру на телевизоре.
     await tester.tap(find.byKey(const Key('vnxconnect')));
@@ -418,7 +420,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(lastScreenKey), '192.168.31.213:55555');
 
-      // Вышли из игры, снова открыли vnxCONNECT: одна кнопка — и обратно.
+      // Вышли из игры, снова открыли vnxAIRconnect: одна кнопка — и обратно.
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
         ResultsScope(
@@ -517,5 +519,22 @@ void main() {
     );
     await tester.pump();
     expect(party.room.join('')!.name, 'Игрок 1');
+  });
+
+  test('every question reaches phones whole in all three languages', () {
+    for (final q in bank) {
+      final pq = partyQuestion(q, const L10n(Lang.ru));
+      expect(pq.translations.keys, ['ru', 'en', 'tr'], reason: q.id);
+      for (final lang in Lang.values) {
+        final t = pq.translations[lang.name]!;
+        expect(t.options, [for (final o in q.options) o.text.of(lang)]);
+        expect(t.text, contains(q.prompt.of(lang)), reason: q.id);
+        for (final line in q.premises) {
+          expect(t.text, contains(line.of(lang)), reason: q.id);
+        }
+      }
+      expect(pq.options, pq.translations['ru']!.options);
+      expect(pq.text, pq.translations['ru']!.text);
+    }
   });
 }
