@@ -193,6 +193,12 @@ void main() {
       await tester.pump();
       expect(find.byKey(const Key('party-hint')), findsOneWidget);
       expect(room.hint, q2.hint.en);
+      // Телефон с другим языком видит подсказку на своём.
+      expect(room.hints, {
+        'ru': q2.hint.ru,
+        'en': q2.hint.en,
+        'tr': q2.hint.tr,
+      });
       expect(tester.takeException(), isNull);
       for (var i = 0; i < total ~/ 2; i++) {
         await tester.pump(const Duration(seconds: 1));
@@ -348,6 +354,21 @@ void main() {
       expect(opText('×', Lang.ru), '×');
     },
   );
+
+  test('every riddle reaches phones in all three languages', () {
+    for (final p in levels) {
+      final q = partyQuestion(p, Lang.en);
+      expect(q.numeric, isTrue);
+      expect(q.answer, p.answer);
+      expect(q.text, partyText(p, Lang.en));
+      expect(q.translations.keys, ['ru', 'en', 'tr']);
+      for (final l in Lang.values) {
+        expect(q.translations[l.name]!.text, partyText(p, l));
+        expect(q.translations[l.name]!.text, contains(p.task.of(l)));
+      }
+      expect(partyHints(p)['tr'], p.hint.tr);
+    }
+  });
 
   test('ten vnxAIRconnect games in a row never repeat a riddle', () {
     var seen = <String>[];

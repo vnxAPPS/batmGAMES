@@ -57,6 +57,21 @@ String partyText(Puzzle p, Lang lang) {
   return body == null ? task : '$task\n$body';
 }
 
+/// Загадка для комнаты: число вместо «?», текст на языке экрана и на
+/// каждом языке игры — телефон показывает его на своём языке.
+PartyQuestion partyQuestion(Puzzle p, Lang lang) => PartyQuestion.number(
+  p.answer,
+  text: partyText(p, lang),
+  translations: {
+    for (final l in Lang.values) l.name: PartyText(text: partyText(p, l)),
+  },
+);
+
+/// Подсказка загадки на каждом языке игры — для телефонов.
+Map<String, String> partyHints(Puzzle p) => {
+  for (final l in Lang.values) l.name: p.hint.of(l),
+};
+
 /// Загадка в истории vnxAIRconnect — по номеру уровня.
 String partyId(Puzzle p) => 'L${levels.indexOf(p) + 1}';
 
@@ -276,14 +291,16 @@ class _PartyScreenState extends State<PartyScreen> {
     final q = _questions[_room.round];
     // Ответ — число вместо «?»: телефоны вводят его, вариантов нет.
     final lang = L10n.of(context).lang;
-    _room.ask(PartyQuestion.number(q.answer, text: partyText(q, lang)));
+    _room.ask(partyQuestion(q, lang));
     final total = partySecondsFor(q);
     _left = total;
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() => _left -= 1);
-      if (partyHintDue(total, _left)) _room.showHint(q.hint.of(lang));
+      if (partyHintDue(total, _left)) {
+        _room.showHint(q.hint.of(lang), translations: partyHints(q));
+      }
       if (_left <= 0) _reveal();
     });
   }

@@ -8,7 +8,9 @@ import 'package:vnx_connect/vnx_connect.dart';
 import 'package:vnxlogic/connect/connect.dart';
 import 'package:vnxlogic/connect/join_screen.dart';
 import 'package:vnxlogic/connect/party_screen.dart';
+import 'package:vnxlogic/l10n.dart';
 import 'package:vnxlogic/logic/bank.dart';
+import 'package:vnxlogic/logic/core.dart';
 import 'package:vnxlogic/results.dart';
 import 'package:vnxlogic/results_scope.dart';
 import 'package:vnxlogic/screens/home_screen.dart';
@@ -563,5 +565,22 @@ void main() {
     // Вопрос уходит и на телефоны — строкой, которую можно развернуть.
     expect(room.question!.text, contains(q.prompt.ru));
     expect(tester.takeException(), isNull);
+  });
+
+  test('every question reaches phones whole in all three languages', () {
+    for (final q in bank) {
+      final pq = partyQuestion(q, const L10n(Lang.ru));
+      expect(pq.translations.keys, ['ru', 'en', 'tr'], reason: q.id);
+      for (final lang in Lang.values) {
+        final t = pq.translations[lang.name]!;
+        expect(t.options, [for (final o in q.options) o.text.of(lang)]);
+        expect(t.text, contains(q.prompt.of(lang)), reason: q.id);
+        for (final line in q.premises) {
+          expect(t.text, contains(line.of(lang)), reason: q.id);
+        }
+      }
+      expect(pq.options, pq.translations['ru']!.options);
+      expect(pq.text, pq.translations['ru']!.text);
+    }
   });
 }
