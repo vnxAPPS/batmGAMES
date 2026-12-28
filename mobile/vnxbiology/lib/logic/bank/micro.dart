@@ -127,6 +127,7 @@ const micro = <Question>[
     id: "mi-virus-odd",
     category: Category.micro,
     difficulty: 2,
+    group: Tr("бактерии", "bacteria", "bakteridir"),
     right: Tr("Вирус гриппа", "Flu virus", "Grip virüsü"),
     wrong: [
       Tr("Кишечная палочка", "E. coli", "E. coli bakterisi"),
@@ -346,6 +347,7 @@ const micro = <Question>[
     id: "mi-cellparts",
     category: Category.micro,
     difficulty: 3,
+    group: Tr("части клетки", "parts of a cell", "hücrenin parçasıdır"),
     right: Tr("Эритроцит", "Red blood cell", "Alyuvar"),
     wrong: [
       Tr("Митохондрия", "Mitochondrion", "Mitokondri"),
@@ -798,6 +800,7 @@ const micro = <Question>[
     id: "mi-no-nucleus",
     category: Category.micro,
     difficulty: 2,
+    group: Tr("клетки с ядром", "cells with a nucleus", "çekirdekli hücredir"),
     right: Tr("Бактерия", "Bacterium", "Bakteri"),
     wrong: [
       Tr("Амёба", "Amoeba", "Amip"),
@@ -814,6 +817,7 @@ const micro = <Question>[
     id: "mi-unicellular-odd",
     category: Category.micro,
     difficulty: 1,
+    group: Tr("одноклеточные", "single-celled", "tek hücrelidir"),
     right: Tr("Муравей", "Ant", "Karınca"),
     wrong: [
       Tr("Бактерия", "Bacterium", "Bakteri"),
@@ -821,9 +825,9 @@ const micro = <Question>[
       Tr("Инфузория-туфелька", "Paramecium", "Terliksi hayvan"),
     ],
     why: Tr(
-      "Бактерия, амёба и инфузория-туфелька — одноклеточные, их видно только в микроскоп. Муравей — многоклеточное насекомое.",
-      "Bacteria, amoebas and paramecia are single-celled and visible only under a microscope. An ant is a many-celled insect.",
-      "Bakteri, amip ve terliksi hayvan tek hücrelidir, ancak mikroskopla görülür. Karınca ise çok hücreli bir böcektir.",
+      "Бактерия, амёба и инфузория-туфелька — одноклеточные, их видно только в микроскоп. Муравей — многоклеточное насекомое. А по устройству клетки лишней была бы бактерия: у неё нет ядра (это прокариот), у остальных оно есть.",
+      "Bacteria, amoebas and paramecia are single-celled and visible only under a microscope. An ant is a many-celled insect. By cell structure, though, the bacterium would be the odd one out: it has no nucleus (it is a prokaryote), while the others do.",
+      "Bakteri, amip ve terliksi hayvan tek hücrelidir, ancak mikroskopla görülür. Karınca ise çok hücreli bir böcektir. Hücre yapısına bakılsaydı bakteri gruba uymazdı: onun çekirdeği yoktur (prokaryottur), ötekilerin vardır.",
     ),
   ),
   Question.fact(

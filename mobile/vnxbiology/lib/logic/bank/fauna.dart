@@ -44,6 +44,7 @@ const fauna = <Question>[
     id: "fa-shark",
     category: Category.fauna,
     difficulty: 1,
+    group: Tr("млекопитающие", "mammals", "memelidir"),
     right: Tr("Акула", "Shark", "Köpek balığı"),
     wrong: [
       Tr("Дельфин", "Dolphin", "Yunus"),
@@ -163,6 +164,7 @@ const fauna = <Question>[
     id: "fa-frog",
     category: Category.fauna,
     difficulty: 2,
+    group: Tr("пресмыкающиеся", "reptiles", "sürüngendir"),
     right: Tr("Лягушка", "Frog", "Kurbağa"),
     wrong: [
       Tr("Черепаха", "Turtle", "Kaplumbağa"),
@@ -371,6 +373,7 @@ const fauna = <Question>[
     id: "fa-tick",
     category: Category.fauna,
     difficulty: 3,
+    group: Tr("насекомые", "insects", "böcektir"),
     right: Tr("Клещ", "Tick", "Kene"),
     wrong: [
       Tr("Муравей", "Ant", "Karınca"),
@@ -752,6 +755,7 @@ const fauna = <Question>[
     id: "fa-hen",
     category: Category.fauna,
     difficulty: 1,
+    group: Tr("млекопитающие", "mammals", "memelidir"),
     right: Tr("Курица", "Hen", "Tavuk"),
     wrong: [
       Tr("Корова", "Cow", "İnek"),
@@ -768,6 +772,7 @@ const fauna = <Question>[
     id: "fa-earthworm",
     category: Category.fauna,
     difficulty: 2,
+    group: Tr("насекомые", "insects", "böcektir"),
     right: Tr("Дождевой червь", "Earthworm", "Toprak solucanı"),
     wrong: [
       Tr("Жук", "Beetle", "Kın kanatlı böcek"),
@@ -784,6 +789,7 @@ const fauna = <Question>[
     id: "fa-seahorse",
     category: Category.fauna,
     difficulty: 3,
+    group: Tr("млекопитающие", "mammals", "memelidir"),
     right: Tr("Морской конёк", "Seahorse", "Denizatı"),
     wrong: [
       Tr("Дельфин", "Dolphin", "Yunus"),

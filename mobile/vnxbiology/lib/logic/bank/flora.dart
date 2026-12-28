@@ -184,6 +184,7 @@ const flora = <Question>[
     id: "fl-moss",
     category: Category.flora,
     difficulty: 1,
+    group: Tr("цветковые растения", "flowering plants", "çiçekli bitkidir"),
     right: Tr("Мох", "Moss", "Yosun"),
     wrong: [
       Tr("Ромашка", "Daisy", "Papatya"),
@@ -200,6 +201,7 @@ const flora = <Question>[
     id: "fl-fern",
     category: Category.flora,
     difficulty: 2,
+    group: Tr("хвойные", "conifers", "iğne yapraklıdır"),
     right: Tr("Папоротник", "Fern", "Eğrelti otu"),
     wrong: [
       Tr("Сосна", "Pine", "Çam"),
@@ -320,6 +322,7 @@ const flora = <Question>[
     id: "fl-potato",
     category: Category.flora,
     difficulty: 2,
+    group: Tr("корнеплоды", "plants whose root we eat", "kökü yenen bitkidir"),
     right: Tr("Картофель", "Potato", "Patates"),
     wrong: [
       Tr("Морковь", "Carrot", "Havuç"),

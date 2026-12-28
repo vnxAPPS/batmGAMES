@@ -48,7 +48,11 @@ enum Kind {
   /// «Правда или миф?» — верно ли утверждение.
   fact,
 
-  /// «Кто здесь лишний?» — верный вариант и есть лишний.
+  /// «Кто здесь лишний?» — верный вариант и есть лишний. Признак всегда
+  /// назван («Три из четырёх — млекопитающие»): иначе почти у каждой
+  /// четвёрки находится второй честный ответ (бактерия — единственный
+  /// прокариот рядом с амёбой и инфузорией, тюлень — единственный выходит
+  /// на сушу).
   odd,
 
   /// «Кто больше, дольше, быстрее?» — два варианта.
@@ -84,10 +88,11 @@ const factOptions = [
   TextOption(Tr('Миф', 'Myth', 'Yanlış')),
 ];
 
-const oddPrompt = Tr(
-  'Кто здесь лишний?',
-  'Which one is the odd one out?',
-  'Hangisi gruba uymuyor?',
+/// Вопрос «кто лишний» с признаком: [group] — кто такие трое остальных.
+Tr oddPrompt(Tr group) => Tr(
+  'Три из четырёх — ${group.ru}. Кто здесь лишний?',
+  'Three of the four are ${group.en}. Which one is the odd one out?',
+  'Bunlardan üçü ${group.tr}. Hangisi gruba uymuyor?',
 );
 
 /// Вопрос викторины. Верный вариант пишется отдельно от неверных, а его
@@ -103,6 +108,7 @@ class Question {
     required this.wrong,
     required this.why,
   }) : kind = Kind.choice,
+       group = null,
        other = null,
        statement = null,
        truth = null;
@@ -116,6 +122,7 @@ class Question {
     required Tr this.other,
     required this.why,
   }) : kind = Kind.compare,
+       group = null,
        wrong = const [],
        statement = null,
        truth = null;
@@ -124,6 +131,7 @@ class Question {
     required this.id,
     required this.category,
     required this.difficulty,
+    required Tr this.group,
     required Tr this.right,
     required this.wrong,
     required this.why,
@@ -141,6 +149,7 @@ class Question {
     required bool this.truth,
     required this.why,
   }) : kind = Kind.fact,
+       group = null,
        ask = null,
        other = null,
        right = null,
@@ -156,6 +165,9 @@ class Question {
 
   /// Вопрос для выбора и сравнения.
   final Tr? ask;
+
+  /// «Кто лишний»: кто такие трое остальных — «млекопитающие».
+  final Tr? group;
   final Tr? right;
   final List<Tr> wrong;
 
@@ -174,7 +186,7 @@ class Question {
 
   Tr get prompt => switch (kind) {
     Kind.fact => factPrompt,
-    Kind.odd => oddPrompt,
+    Kind.odd => oddPrompt(group!),
     Kind.choice || Kind.compare => ask!,
   };
 

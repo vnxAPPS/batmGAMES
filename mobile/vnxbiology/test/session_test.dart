@@ -24,6 +24,26 @@ void main() {
       expect(errors, isEmpty);
     });
 
+    test('"odd one out" always names what the other three are', () {
+      // Без признака у четвёрки почти всегда два честных ответа: рядом с
+      // амёбой и инфузорией муравей — многоклеточный, а бактерия —
+      // единственный прокариот.
+      final odd = [for (final q in bank) if (q.kind == Kind.odd) q];
+      expect(odd, hasLength(15));
+      for (final q in odd) {
+        expect(q.group, isNotNull, reason: q.id);
+        expect(q.prompt.ru, startsWith('Три из четырёх — ${q.group!.ru}.'));
+        expect(q.prompt.en, startsWith('Three of the four are ${q.group!.en}.'));
+        expect(q.prompt.tr, startsWith('Bunlardan üçü ${q.group!.tr}.'));
+        for (final s in q.group!.all) {
+          expect(s.trim(), isNotEmpty, reason: q.id);
+        }
+      }
+      final ant = bank.firstWhere((q) => q.id == 'mi-unicellular-odd');
+      expect(ant.prompt.ru, 'Три из четырёх — одноклеточные. Кто здесь лишний?');
+      expect(ant.options[ant.answer].text.ru, 'Муравей');
+    });
+
     test('ids are unique and say their rubric', () {
       final ids = {for (final q in bank) q.id};
       expect(ids.length, bank.length);

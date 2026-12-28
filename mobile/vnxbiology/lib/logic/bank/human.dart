@@ -322,6 +322,7 @@ const human = <Question>[
     id: "hu-digestive",
     category: Category.human,
     difficulty: 2,
+    group: Tr("части пищеварительной системы", "parts of the digestive system", "sindirim sistemine aittir"),
     right: Tr("Лёгкие", "Lungs", "Akciğerler"),
     wrong: [
       Tr("Желудок", "Stomach", "Mide"),
@@ -874,6 +875,7 @@ const human = <Question>[
     id: "hu-senses-odd",
     category: Category.human,
     difficulty: 2,
+    group: Tr("органы чувств", "sense organs", "duyu organıdır"),
     right: Tr("Печень", "Liver", "Karaciğer"),
     wrong: [
       Tr("Глаза", "Eyes", "Gözler"),
